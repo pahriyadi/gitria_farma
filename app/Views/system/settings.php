@@ -153,11 +153,11 @@
                                 </div>
                                 <div class="col-md-4 form-group mb-3">
                                     <label class="text-xs font-weight-bold text-dark">Email Resmi Layanan Pasien:</label>
-                                    <input type="email" name="settings[clinic_email]" id="input-clinic-email" class="form-control form-control-sm" value="<?= esc(clinic_setting('clinic_email')) ?>" placeholder="info@sawamawamedicalcenter.id">
+                                    <input type="email" name="settings[clinic_email]" id="input-clinic-email" class="form-control form-control-sm" value="<?= esc(clinic_setting('clinic_email')) ?>" placeholder="gitriaclinic@gmail.com">
                                 </div>
                                 <div class="col-md-4 form-group mb-3">
                                     <label class="text-xs font-weight-bold text-dark">Website Resmi:</label>
-                                    <input type="text" name="settings[clinic_website]" id="input-clinic-website" class="form-control form-control-sm" value="<?= esc(clinic_setting('clinic_website')) ?>" placeholder="www.sawamawamedicalcenter.id">
+                                    <input type="text" name="settings[clinic_website]" id="input-clinic-website" class="form-control form-control-sm" value="<?= esc(clinic_setting('clinic_website')) ?>" placeholder="www.gitriaclinic.com">
                                 </div>
                             </div>
 
@@ -1056,7 +1056,7 @@
                                                 <li class="mb-2">Pada bagian <strong>Authorized JavaScript origins</strong>, tambahkan URI berikut (tanpa garis miring <code>/</code> di akhir):
                                                     <div class="mt-1 p-2 bg-white border rounded font-monospace text-dark">
                                                         http://localhost<br>
-                                                        https://sawamawamedicalcenter.id
+                                                        https://gitriaclinic.com
                                                     </div>
                                                 </li>
                                                 <li class="mb-2">Pastikan status di <strong>OAuth consent screen</strong> sudah <strong>In production</strong>.</li>

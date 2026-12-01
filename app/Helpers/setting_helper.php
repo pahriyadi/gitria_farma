@@ -41,6 +41,14 @@ if (!function_exists('clinic_setting')) {
                         $db->table('system_settings')->where('setting_key', 'clinic_footer_note')->update(['setting_value' => $newNote]);
                         $cachedSettings['clinic_footer_note'] = $newNote;
                     }
+                    if (isset($cachedSettings['clinic_email']) && stripos($cachedSettings['clinic_email'], 'sawamawa') !== false) {
+                        $db->table('system_settings')->where('setting_key', 'clinic_email')->update(['setting_value' => 'gitriaclinic@gmail.com']);
+                        $cachedSettings['clinic_email'] = 'gitriaclinic@gmail.com';
+                    }
+                    if (isset($cachedSettings['clinic_website']) && stripos($cachedSettings['clinic_website'], 'sawamawa') !== false) {
+                        $db->table('system_settings')->where('setting_key', 'clinic_website')->update(['setting_value' => 'www.gitriaclinic.com']);
+                        $cachedSettings['clinic_website'] = 'www.gitriaclinic.com';
+                    }
                 }
             } catch (\Exception $e) {
                 // Fallback default
@@ -54,8 +62,8 @@ if (!function_exists('clinic_setting')) {
             'clinic_tagline'        => 'Pusat Layanan Medis Terpadu & Terpercaya',
             'clinic_address'        => 'Kelurahan Brang Biji, Sumbawa Besar, NTB',
             'clinic_phone'          => '(0371) 23456 / 081122334455',
-            'clinic_email'          => 'info@sawamawamedicalcenter.id',
-            'clinic_website'        => 'www.sawamawamedicalcenter.id',
+            'clinic_email'          => 'gitriaclinic@gmail.com',
+            'clinic_website'        => 'www.gitriaclinic.com',
             'clinic_license_number' => '445/012/DINKES/2024',
             'clinic_license'        => '445/012/DINKES/2024',
             'clinic_faskes_code'    => '52040101',

@@ -1,12 +1,11 @@
 <?php
 /**
  * =========================================================================
- * GITHUB WEBHOOK AUTO-DEPLOY SCRIPT - SAWAMAWA MEDICAL CENTER
+ * GITHUB WEBHOOK AUTO-DEPLOY SCRIPT - GITRIA KLINIK (gitriaclinic.com)
  * =========================================================================
- * Endpoint   : https://appsdemo-albiandra-project.my.id/deploy.php
- *              (atau https://sawamawamedicalcenter.id/deploy.php)
- * Path Server: /home/n1579664/public_html/appsdemo-albiandra-project.my.id
+ * Endpoint   : https://gitriaclinic.com/deploy.php
  * Repositori : https://github.com/pahriyadi/gitria_farma.git
+ * Email Admin: gitriaclinic@gmail.com
  * Fungsi     : Menarik update otomatis (git pull origin main) & migrasi DB
  * =========================================================================
  */
@@ -47,7 +46,7 @@ if ($github_event === 'ping') {
     http_response_code(200);
     echo json_encode([
         'status'  => 'success',
-        'message' => 'Pong! Webhook Sawamawa Medical Center berhasil terhubung.'
+        'message' => 'Pong! Webhook Gitria Klinik (gitriaclinic.com) berhasil terhubung.'
     ], JSON_PRETTY_PRINT);
     exit;
 }
@@ -119,21 +118,28 @@ if (file_exists('/usr/local/cpanel/3rdparty/bin/git')) {
     $git_bin = '/usr/bin/git';
 }
 
-$php_bin = 'php';
-if (file_exists('/usr/local/bin/php')) {
-    $php_bin = '/usr/local/bin/php';
+$php_bin = defined('PHP_BINARY') && PHP_BINARY ? PHP_BINARY : 'php';
+if (stripos($php_bin, 'fpm') !== false || stripos($php_bin, 'lsphp') !== false || stripos($php_bin, 'cgi') !== false) {
+    if (file_exists('/usr/local/bin/php')) {
+        $php_bin = '/usr/local/bin/php';
+    } elseif (file_exists('/usr/bin/php')) {
+        $php_bin = '/usr/bin/php';
+    } else {
+        $php_bin = 'php';
+    }
 }
 
 // Tarik update dari GitHub & jalankan migration/seeder jika ada
 $cmd = "{$git_bin} fetch origin main && {$git_bin} reset --hard origin/main && {$git_bin} pull origin main";
 $pull_result = run_command_in_dir($cmd, $repo_dir);
 
-// Eksekusi seeder / spark migrate secara aman (opsional jika spark tersedia)
+// Eksekusi migrate & seeder secara aman (opsional jika spark tersedia)
 $spark_output = '';
 if ($pull_result['code'] === 0 && file_exists($repo_dir . '/spark')) {
-    $spark_cmd = "{$php_bin} spark db:seed VoidSystemSeeder";
-    $spark_run = run_command_in_dir($spark_cmd, $repo_dir);
-    $spark_output = "\n--- Spark Seeder Output ---\n" . $spark_run['output'];
+    $migrate_run = run_command_in_dir("{$php_bin} spark migrate", $repo_dir);
+    $spark_run   = run_command_in_dir("{$php_bin} spark db:seed UpdateV2120Seeder", $repo_dir);
+    $spark_output = "\n--- Spark Migrate Output ---\n" . $migrate_run['output']
+                  . "\n--- Spark Seeder Output ---\n" . $spark_run['output'];
 }
 
 if (!is_dir($log_dir)) {
