@@ -129,9 +129,37 @@ if (stripos($php_bin, 'fpm') !== false || stripos($php_bin, 'lsphp') !== false |
     }
 }
 
-// Tarik update dari GitHub & jalankan migration/seeder jika ada
+// Tarik update dari GitHub & jalankan migration/seeder jika shell function tersedia
 $cmd = "{$git_bin} fetch origin main && {$git_bin} reset --hard origin/main && {$git_bin} pull origin main";
 $pull_result = run_command_in_dir($cmd, $repo_dir);
+
+// Jika web PHP menonaktifkan proc_open/exec/shell_exec (seperti di Hostinger), antrekan via flag file Cron Job
+if ($pull_result['method'] === 'cron_queue') {
+    $cache_dir = dirname($flag_file);
+    if (!is_dir($cache_dir)) {
+        @mkdir($cache_dir, 0775, true);
+    }
+    $written = @file_put_contents($flag_file, date('Y-m-d H:i:s') . ' WITA | ' . ($is_valid_manual ? 'manual' : ($github_event ?: 'webhook')) . "\n");
+
+    if (!is_dir($log_dir)) {
+        @mkdir($log_dir, 0775, true);
+    }
+    if (is_dir($log_dir) && is_writable($log_dir)) {
+        @file_put_contents($log_file, '[' . date('Y-m-d H:i:s') . " WITA] Queued deploy trigger for Cron Job.\n", FILE_APPEND);
+    }
+
+    http_response_code($written !== false ? 200 : 500);
+    echo json_encode([
+        'status'    => ($written !== false ? 'queued' : 'error'),
+        'timestamp' => date('Y-m-d H:i:s') . ' WITA',
+        'method'    => 'cron_queue',
+        'flag_file' => 'writable/cache/.deploy_trigger',
+        'message'   => ($written !== false
+            ? 'Web PHP membatasi exec/proc_open. Trigger deploy berhasil diantrekan ke Cron Job Hostinger.'
+            : 'Gagal menulis file trigger deploy di writable/cache/.deploy_trigger.')
+    ], JSON_PRETTY_PRINT);
+    exit;
+}
 
 // Eksekusi migrate & seeder secara aman (opsional jika spark tersedia)
 $spark_output = '';
