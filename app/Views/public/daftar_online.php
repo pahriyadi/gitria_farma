@@ -40,13 +40,16 @@
 
         html, body {
             max-width: 100%;
-            overflow-x: hidden;
+            overflow-x: clip;
             position: relative;
         }
 
         body {
             font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #FFFEFB;
+            background-image:
+                radial-gradient(circle at 88% 12%, rgba(228, 182, 65, 0.12) 0%, transparent 40%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%230B6F68' stroke-opacity='0.05' stroke-width='1'%3E%3Cpath d='M28 0l28 16.3v32.7L28 65.3 0 49V16.3L28 0zm0 98l28-16.3V49L28 32.7 0 49v32.7L28 98z'/%3E%3C/g%3E%3C/svg%3E");
             color: var(--text-main);
             margin: 0;
             padding: 0;
@@ -138,13 +141,15 @@
             opacity: 0.9;
         }
 
-        /* Main Registration Card */
+        /* Main Registration Card (Frosted Glassmorphism Efek Kaca) */
         .reg-card {
-            background: #ffffff;
-            border: 1px solid var(--card-border);
+            background: rgba(255, 254, 251, 0.78);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.85);
             border-radius: var(--radius-lg);
             padding: 36px 32px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            box-shadow: 0 22px 44px -10px rgba(6, 63, 60, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
             margin-top: -28px;
             margin-bottom: 50px;
             position: relative;

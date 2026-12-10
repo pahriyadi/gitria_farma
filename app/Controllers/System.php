@@ -2576,5 +2576,157 @@ class System extends BaseController
             'token_hash' => csrf_hash(),
         ]);
     }
+
+    // =========================================================================
+    // PUSAT PENGATURAN & LIVE PREVIEW LANDING PAGE
+    // =========================================================================
+
+    /**
+     * Studio Pengaturan Landing Page (Preview Tengah + Pengaturan Tab Kanan)
+     */
+    public function landingPage()
+    {
+        if (!session()->has('user_id')) {
+            return redirect()->to(base_url('login'));
+        }
+
+        helper('setting');
+
+        return view('system/landing_page', [
+            'title'       => 'Pusat Pengaturan Landing Page',
+            'active_menu' => 'system-landing-page',
+            'lp'          => landing_page_config(),
+            'lpDefaults'  => landing_page_defaults(),
+        ]);
+    }
+
+    /**
+     * Simpan Konfigurasi Landing Page ke system_settings (AJAX JSON)
+     */
+    public function saveLandingPage()
+    {
+        if (!session()->has('user_id')) {
+            return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi berakhir.']);
+        }
+
+        helper('setting');
+        $db       = \Config\Database::connect('default');
+        $defaults = landing_page_defaults();
+        $rawBody  = $this->request->getJSON(true);
+        $payload  = is_array($rawBody) ? $rawBody : $this->request->getPost();
+
+        if (!is_array($payload) || empty($payload)) {
+            return $this->response->setStatusCode(400)->setJSON(['status' => 'error', 'message' => 'Data pengaturan kosong.']);
+        }
+
+        foreach ($defaults as $key => $defaultVal) {
+            if (!array_key_exists($key, $payload)) {
+                continue;
+            }
+
+            $val = $payload[$key];
+            if (is_array($defaultVal)) {
+                $encoded = json_encode(is_array($val) ? array_values($val) : $defaultVal, JSON_UNESCAPED_UNICODE);
+                $storeVal = $encoded !== false ? $encoded : '[]';
+            } else {
+                $storeVal = is_scalar($val) ? (string) $val : (string) $defaultVal;
+            }
+
+            $exists = $db->table('system_settings')->where('setting_key', $key)->countAllResults();
+            if ($exists > 0) {
+                $db->table('system_settings')
+                   ->where('setting_key', $key)
+                   ->update([
+                       'setting_group' => 'landing_page',
+                       'setting_value' => $storeVal,
+                       'updated_at'    => date('Y-m-d H:i:s'),
+                   ]);
+            } else {
+                $db->table('system_settings')->insert([
+                    'setting_group' => 'landing_page',
+                    'setting_key'   => $key,
+                    'setting_value' => $storeVal,
+                    'description'   => 'Landing Page Studio: ' . $key,
+                    'created_at'    => date('Y-m-d H:i:s'),
+                ]);
+            }
+        }
+
+        clear_setting_cache();
+        $this->logAudit('UPDATE', 'LandingPage', 'Memperbarui konfigurasi tampilan Landing Page publik.');
+
+        return $this->response->setJSON([
+            'status'     => 'success',
+            'message'    => 'Pengaturan Landing Page berhasil disimpan dan langsung aktif di halaman publik.',
+            'csrf_token' => csrf_token(),
+            'csrf_hash'  => csrf_hash(),
+        ]);
+    }
+
+    /**
+     * Reset seluruh pengaturan Landing Page ke nilai default
+     */
+    public function resetLandingPage()
+    {
+        if (!session()->has('user_id')) {
+            return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi berakhir.']);
+        }
+
+        helper('setting');
+        $db       = \Config\Database::connect('default');
+        $defaults = landing_page_defaults();
+
+        $db->table('system_settings')->where('setting_group', 'landing_page')->delete();
+        clear_setting_cache();
+        $this->logAudit('RESET', 'LandingPage', 'Mereset konfigurasi Landing Page ke bawaan sistem.');
+
+        return $this->response->setJSON([
+            'status'     => 'success',
+            'message'    => 'Pengaturan Landing Page dikembalikan ke default.',
+            'config'     => $defaults,
+            'csrf_token' => csrf_token(),
+            'csrf_hash'  => csrf_hash(),
+        ]);
+    }
+
+    /**
+     * Upload foto galeri Indoor/Outdoor dari Studio Landing Page
+     */
+    public function uploadLandingGallery()
+    {
+        if (!session()->has('user_id')) {
+            return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi berakhir.']);
+        }
+
+        $file = $this->request->getFile('image');
+        if (!$file || !$file->isValid() || $file->hasMoved()) {
+            return $this->response->setStatusCode(400)->setJSON(['status' => 'error', 'message' => 'File gambar tidak valid.']);
+        }
+
+        $ext = strtolower((string) $file->getExtension());
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            return $this->response->setStatusCode(400)->setJSON(['status' => 'error', 'message' => 'Format gambar harus JPG, PNG, atau WEBP.']);
+        }
+
+        if ($file->getSizeByUnit('mb') > 5) {
+            return $this->response->setStatusCode(400)->setJSON(['status' => 'error', 'message' => 'Ukuran gambar maksimal 5 MB.']);
+        }
+
+        $uploadDir = FCPATH . 'uploads/landing_gallery/';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0775, true);
+        }
+
+        $newName = $file->getRandomName();
+        $file->move($uploadDir, $newName);
+
+        return $this->response->setJSON([
+            'status'     => 'success',
+            'image_url'  => 'uploads/landing_gallery/' . $newName,
+            'full_url'   => base_url('uploads/landing_gallery/' . $newName),
+            'csrf_token' => csrf_token(),
+            'csrf_hash'  => csrf_hash(),
+        ]);
+    }
 }
 

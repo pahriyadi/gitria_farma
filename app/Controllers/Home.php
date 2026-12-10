@@ -66,7 +66,8 @@ class Home extends BaseController
             'isOnlineOpen'  => is_online_registration_open(),
             'openTime'      => clinic_setting('online_registration_open_time', '06:00'),
             'closeTime'     => clinic_setting('online_registration_close_time', '21:00'),
-            'closedMessage' => clinic_setting('online_registration_closed_message', 'Pendaftaran online saat ini sedang ditutup di luar jam operasional. Jam pendaftaran online dibuka setiap hari pukul 06.00 - 21.00 WITA.')
+            'closedMessage' => clinic_setting('online_registration_closed_message', 'Pendaftaran online saat ini sedang ditutup di luar jam operasional. Jam pendaftaran online dibuka setiap hari pukul 06.00 - 21.00 WITA.'),
+            'lp'            => landing_page_config(),
         ];
 
         return view('public/landing', $data);

@@ -278,6 +278,10 @@ $routes->group('', ['filter' => 'auth'], function($routes) {
     $routes->get('system/notifications/toggle-rule/(:num)', 'System::toggleNotificationRule/$1');
     $routes->get('system/notifications/receipts/(:num)', 'System::notificationReceipts/$1');
     $routes->match(['GET', 'POST'], 'system/settings', 'System::settings');
+    $routes->get('system/landing-page', 'System::landingPage');
+    $routes->post('system/landing-page/save', 'System::saveLandingPage');
+    $routes->post('system/landing-page/reset', 'System::resetLandingPage');
+    $routes->post('system/landing-page/upload-gallery', 'System::uploadLandingGallery');
     $routes->post('system/test-wa-gateway', 'System::testWaGateway');
     $routes->post('system/test-satusehat', 'System::testSatuSehat');
     $routes->match(['GET', 'POST'], 'system/articles', 'System::articles');

@@ -782,6 +782,12 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
                                 </a>
                             </li>
                             <li class="nav-item">
+                                <a href="<?= base_url('system/landing-page') ?>" class="nav-link <?= ($active_menu ?? '') === 'system-landing-page' || $currUri === 'system/landing-page' ? 'active' : '' ?>">
+                                    <i class="fas fa-palette nav-icon text-teal"></i>
+                                    <p>Studio Landing Page <span class="badge badge-info right font-weight-bold">LIVE</span></p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
                                 <a href="<?= base_url('system/users') ?>" class="nav-link <?= ($active_menu ?? '') === 'system-users' || $currUri === 'system/users' ? 'active' : '' ?>">
                                     <i class="fas fa-users-gear nav-icon text-primary"></i>
                                     <p>Pengguna &amp; RBAC</p>

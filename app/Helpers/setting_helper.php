@@ -461,3 +461,317 @@ if (!function_exists('clinic_active_queue_count')) {
         }
     }
 }
+
+if (!function_exists('landing_page_defaults')) {
+    /**
+     * Default konfigurasi seluruh section pada Landing Page publik.
+     */
+    function landing_page_defaults(): array
+    {
+        return [
+            'lp_topbar_visible'        => '1',
+            'lp_topbar_badge'          => 'IGD 24 JAM',
+            'lp_topbar_satusehat'      => 'SATUSEHAT Kemenkes RI',
+            'lp_hero_badge'            => 'Ekosistem Kesehatan & Estetika PT. ARM ERA KORPORAT',
+            'lp_hero_title_line1'      => 'Kesehatan & Kecantikan Terpadu,',
+            'lp_hero_title_highlight'  => 'Klinik, Derma & Farma Modern',
+            'lp_hero_subtitle'         => 'Di bawah naungan PT. ARM ERA KORPORAT, kami menghadirkan layanan kesehatan terintegrasi: Gitria Klinik (Poli & Tindakan Medis), Gitria Derma (Skincare racikan resmi online & offline), dan Gitria Farma (Instalasi Farmasi terpadu).',
+            'lp_hero_stat1_val'        => '24 Jam',
+            'lp_hero_stat1_label'      => 'Siaga Medis & IGD',
+            'lp_hero_stat2_label'      => 'Spesialis & Umum',
+            'lp_hero_stat3_val'        => '3 Unit',
+            'lp_hero_stat3_label'      => 'Klinik • Derma • Farma',
+            'lp_units_visible'         => '1',
+            'lp_units_tag'             => 'PT. ARM ERA KORPORAT',
+            'lp_units_title'           => '3 Unit Terintegrasi Dalam Satu Ekosistem',
+            'lp_units_desc'            => 'Sinergi layanan kesehatan, perawatan kulit klinis, dan farmasi modern untuk memberikan solusi menyeluruh bagi keluarga Anda.',
+            'lp_units_items'           => [
+                [
+                    'name'       => 'GITRIA KLINIK',
+                    'subtitle'   => 'Layanan Medis & Poliklinik Terpadu',
+                    'desc'       => 'Unit pelayanan kesehatan utama dengan poliklinik umum & spesialis, tindakan medis, laboratorium diagnostik, rawat inap observasi, serta IGD 24 jam.',
+                    'highlights' => 'Poliklinik Spesialis & Umum|Tindakan Medis & Lab|IGD 24 Jam & Rawat Inap',
+                    'badge'      => 'Unit Layanan Klinik',
+                    'icon'       => 'fas fa-hospital-user',
+                    'accent'     => '#0B6F68',
+                    'cta_text'   => 'Daftar Antrean Poli',
+                    'cta_link'   => '#layanan',
+                    'active'     => true,
+                ],
+                [
+                    'name'       => 'GITRIA DERMA',
+                    'subtitle'   => 'Skincare & Estetika Buatan Sendiri',
+                    'desc'       => 'Unit kecantikan dan perawatan kulit dengan formulasi produk skincare racikan sendiri yang aman dan teruji. Melayani pembelian langsung (offline) di klinik maupun pemesanan online.',
+                    'highlights' => 'Produk Skincare Buatan Sendiri|Penjualan Online & Offline|Konsultasi Estetika Klinis',
+                    'badge'      => 'Unit Skincare & Estetika',
+                    'icon'       => 'fas fa-sparkles',
+                    'accent'     => '#D97706',
+                    'cta_text'   => 'Konsultasi & Order',
+                    'cta_link'   => 'https://api.whatsapp.com/send?text=Halo%20Gitria%20Derma,%20saya%20ingin%20konsultasi%20produk%20skincare.',
+                    'active'     => true,
+                ],
+                [
+                    'name'       => 'GITRIA FARMA',
+                    'subtitle'   => 'Instalasi Farmasi & Apotek Modern',
+                    'desc'       => 'Unit farmasi terintegrasi e-Resep langsung dari ruang dokter, penyediaan obat resmi terjamin keasliannya, konseling apoteker, serta distribusi stok farmasi.',
+                    'highlights' => 'Terhubung e-Resep Dokter|Obat Resmi & Teruji BPOM|Konseling Apoteker Profesional',
+                    'badge'      => 'Unit Farmasi & Apotek',
+                    'icon'       => 'fas fa-prescription-bottle-medical',
+                    'accent'     => '#0F766E',
+                    'cta_text'   => 'Info Layanan Farmasi',
+                    'cta_link'   => '#layanan',
+                    'active'     => true,
+                ],
+            ],
+            'lp_layanan_visible'       => '1',
+            'lp_layanan_tag'           => 'Fasilitas & Layanan',
+            'lp_layanan_title'         => 'Layanan Medis Terintegrasi Modern',
+            'lp_layanan_desc'          => 'Pusat kesehatan komprehensif didukung fasilitas mutakhir dan tenaga medis berdedikasi tinggi.',
+            'lp_layanan_items'         => [
+                [
+                    'title'      => 'Poliklinik Spesialis & Umum',
+                    'desc'       => 'Pelayanan rawat jalan dokter spesialis penyakit dalam, anak, gigi, dan umum dengan rekam medis digital terintegrasi.',
+                    'icon'       => 'fas fa-stethoscope',
+                    'bg_color'   => '#ccfbf1',
+                    'text_color' => '#0f766e',
+                    'active'     => true,
+                ],
+                [
+                    'title'      => 'Instalasi Farmasi E-Resep',
+                    'desc'       => 'Resep obat digital langsung terhubung dari ruang dokter ke instalasi farmasi. Cepat, tepat dosis, dan bebas antre lama.',
+                    'icon'       => 'fas fa-pills',
+                    'bg_color'   => '#e0e7ff',
+                    'text_color' => '#4338ca',
+                    'active'     => true,
+                ],
+                [
+                    'title'      => 'Laboratorium Diagnostik',
+                    'desc'       => 'Pemeriksaan darah lengkap, tes urin, profil lipid, gula darah, dan uji diagnostik akurat standar Kemenkes RI.',
+                    'icon'       => 'fas fa-microscope',
+                    'bg_color'   => '#fee2e2',
+                    'text_color' => '#b91c1c',
+                    'active'     => true,
+                ],
+                [
+                    'title'      => 'Rawat Inap & Observasi',
+                    'desc'       => 'Ruang observasi dan rawat inap berstandar higienis dengan monitoring tanda vital perawat 24 jam.',
+                    'icon'       => 'fas fa-bed-pulse',
+                    'bg_color'   => '#fef3c7',
+                    'text_color' => '#b45309',
+                    'active'     => true,
+                ],
+                [
+                    'title'      => 'Resto Gizi & Diet Medis',
+                    'desc'       => 'Penyediaan menu bergizi terukur oleh ahli gizi klinis untuk mendukung pemulihan pasien dan santapan keluarga.',
+                    'icon'       => 'fas fa-utensils',
+                    'bg_color'   => '#dcfce7',
+                    'text_color' => '#15803d',
+                    'active'     => true,
+                ],
+                [
+                    'title'      => 'IGD 24 Jam & Homecare',
+                    'desc'       => 'Penanganan kegawatdaruratan medis darurat 24 jam setiap hari serta layanan perawat homecare ke rumah pasien.',
+                    'icon'       => 'fas fa-truck-medical',
+                    'bg_color'   => '#f3e8ff',
+                    'text_color' => '#7e22ce',
+                    'active'     => true,
+                ],
+            ],
+            'lp_dokter_visible'        => '1',
+            'lp_dokter_tag'            => 'Tim Medis Profesional',
+            'lp_dokter_title'          => 'Jadwal Praktek Dokter',
+            'lp_dokter_desc'           => 'Dokter spesialis dan dokter umum bersertifikat resmi Surat Izin Praktik (SIP) siap memberikan pelayanan medis prima.',
+            'lp_artikel_visible'       => '1',
+            'lp_artikel_tag'           => 'Informasi & Edukasi',
+            'lp_artikel_title'         => 'Artikel & Berita Kesehatan',
+            'lp_artikel_desc'          => 'Tips kesehatan terpercaya dan pembaruan informasi layanan dari tim medis kami.',
+            'lp_alur_visible'          => '1',
+            'lp_alur_tag'              => 'Alur Pelayanan Pasien',
+            'lp_alur_title'            => 'Panduan 4 Langkah Pendaftaran Berobat',
+            'lp_alur_desc'             => 'Kemudahan pendaftaran mandiri dari rumah untuk pasien baru maupun pasien lama yang telah memiliki Nomor Rekam Medis (No. RM).',
+            'lp_alur_items'            => [
+                [
+                    'num'   => '01',
+                    'title' => 'Daftar Mandiri',
+                    'desc'  => 'Daftar melalui formulir online di website ini atau lewat Kiosk APM Mandiri saat tiba di klinik.',
+                    'icon'  => 'fas fa-laptop-medical',
+                ],
+                [
+                    'num'   => '02',
+                    'title' => 'Nomor Antrean & QR',
+                    'desc'  => 'Dapatkan tiket nomor antrean digital lengkap dengan estimasi jam pelayanan dokter.',
+                    'icon'  => 'fas fa-qrcode',
+                ],
+                [
+                    'num'   => '03',
+                    'title' => 'Pemeriksaan Medis',
+                    'desc'  => 'Skrining tanda vital oleh perawat, dilanjutkan konsultasi & tindakan medis oleh dokter.',
+                    'icon'  => 'fas fa-stethoscope',
+                ],
+                [
+                    'num'   => '04',
+                    'title' => 'E-Resep & Kasir',
+                    'desc'  => 'Resep otomatis tersalurkan ke Instalasi Farmasi. Pembayaran mudah via Tunai, QRIS, atau Kartu Debit.',
+                    'icon'  => 'fas fa-prescription-bottle-medical',
+                ],
+            ],
+            'lp_tarif_visible'         => '1',
+            'lp_tarif_tag'             => 'Transparansi Biaya',
+            'lp_tarif_title'           => 'Katalog Tarif Layanan & Tindakan',
+            'lp_tarif_desc'            => 'Biaya pelayanan terstandar, transparan, dan terjangkau untuk seluruh masyarakat.',
+            'lp_gallery_visible'       => '1',
+            'lp_gallery_tag'           => 'Galeri Fasilitas',
+            'lp_gallery_title'         => 'Suasana Indoor & Outdoor Kami',
+            'lp_gallery_desc'          => 'Kenali kenyamanan ruang pelayanan indoor dan area outdoor lingkungan PT. ARM ERA KORPORAT sebelum berkunjung.',
+            'lp_gallery_items'         => [
+                [
+                    'title'     => 'Fasad Gedung Utama PT. ARM ERA KORPORAT',
+                    'category'  => 'outdoor',
+                    'caption'   => 'Tampak depan gedung terpadu Gitria Klinik, Gitria Derma & Gitria Farma di Kelurahan Brang Biji, Sumbawa Besar.',
+                    'image_url' => '',
+                    'active'    => true,
+                ],
+                [
+                    'title'     => 'Area Parkir & Akses IGD 24 Jam',
+                    'category'  => 'outdoor',
+                    'caption'   => 'Akses kendaraan yang luas, ramah kursi roda, dan jalur khusus kegawatdaruratan 24 jam.',
+                    'image_url' => '',
+                    'active'    => true,
+                ],
+                [
+                    'title'     => 'Lobby & Ruang Tunggu Eksekutif',
+                    'category'  => 'indoor',
+                    'caption'   => 'Ruang tunggu ber-AC yang bersih, nyaman, dan dilengkapi layar monitor antrean real-time.',
+                    'image_url' => '',
+                    'active'    => true,
+                ],
+                [
+                    'title'     => 'Ruang Poli & Tindakan Gitria Klinik',
+                    'category'  => 'indoor',
+                    'caption'   => 'Ruang pemeriksaan dokter umum dan spesialis berstandar higienis dengan rekam medis digital.',
+                    'image_url' => '',
+                    'active'    => true,
+                ],
+                [
+                    'title'     => 'Showroom & Konsultasi Gitria Derma',
+                    'category'  => 'indoor',
+                    'caption'   => 'Galeri produk skincare buatan sendiri serta ruang konsultasi perawatan kulit profesional.',
+                    'image_url' => '',
+                    'active'    => true,
+                ],
+                [
+                    'title'     => 'Instalasi Farmasi Modern Gitria Farma',
+                    'category'  => 'indoor',
+                    'caption'   => 'Area penyiapan obat e-Resep cepat, penyimpanan terkendali suhu, dan layanan informasi obat.',
+                    'image_url' => '',
+                    'active'    => true,
+                ],
+            ],
+            'lp_footer_desc'           => 'Unit usaha terintegrasi di bawah PT. ARM ERA KORPORAT: Gitria Klinik (Poliklinik & Tindakan), Gitria Derma (Skincare Online & Offline), serta Gitria Farma (Instalasi Farmasi) di Sumbawa Besar, NTB.',
+            'lp_footer_satusehat'      => 'Terintegrasi SATUSEHAT Kemenkes RI',
+            'lp_footer_copyright'      => '2026 PT. ARM ERA KORPORAT',
+            'lp_wa_greeting'           => 'Halo Admin Gitria Klinik, saya ingin berkonsultasi mengenai layanan medis.',
+        ];
+    }
+}
+
+if (!function_exists('ensure_landing_page_settings')) {
+    /**
+     * Memastikan tabel system_settings dan seluruh default pengaturan Landing Page
+     * otomatis tersedia di database saat halaman pertama kali dibuka.
+     */
+    function ensure_landing_page_settings(): void
+    {
+        static $ensured = false;
+        if ($ensured) {
+            return;
+        }
+        $ensured = true;
+
+        try {
+            $db = \Config\Database::connect('default');
+
+            if (!$db->tableExists('system_settings')) {
+                $db->query("CREATE TABLE IF NOT EXISTS system_settings (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    setting_group VARCHAR(50) NOT NULL,
+                    setting_key VARCHAR(50) NOT NULL UNIQUE,
+                    setting_value TEXT NULL,
+                    description VARCHAR(255) NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
+            }
+
+            $defaults     = landing_page_defaults();
+            $existingRows = $db->table('system_settings')
+                               ->select('setting_key')
+                               ->like('setting_key', 'lp_', 'after')
+                               ->get()
+                               ->getResult();
+
+            $existingMap = [];
+            foreach ($existingRows as $row) {
+                $existingMap[$row->setting_key] = true;
+            }
+
+            $toInsert = [];
+            $now      = date('Y-m-d H:i:s');
+            foreach ($defaults as $key => $val) {
+                if (isset($existingMap[$key])) {
+                    continue;
+                }
+                $storeVal = is_array($val)
+                    ? (json_encode($val, JSON_UNESCAPED_UNICODE) ?: '[]')
+                    : (string) $val;
+
+                $toInsert[] = [
+                    'setting_group' => 'landing_page',
+                    'setting_key'   => $key,
+                    'setting_value' => $storeVal,
+                    'description'   => 'Landing Page Studio: ' . $key,
+                    'created_at'    => $now,
+                ];
+            }
+
+            if (!empty($toInsert)) {
+                $db->table('system_settings')->insertBatch($toInsert);
+                clear_setting_cache();
+            }
+        } catch (\Throwable $e) {
+            // Abaikan error DB agar halaman publik tetap dapat dirender dengan nilai default
+        }
+    }
+}
+
+if (!function_exists('landing_page_config')) {
+    /**
+     * Mengambil konfigurasi Landing Page tergabung dengan default.
+     */
+    function landing_page_config(): array
+    {
+        ensure_landing_page_settings();
+
+        $defaults = landing_page_defaults();
+        $config   = [];
+
+        foreach ($defaults as $key => $defaultVal) {
+            if (is_array($defaultVal)) {
+                $raw = clinic_setting($key, '');
+                if (is_string($raw) && trim($raw) !== '') {
+                    $decoded = json_decode($raw, true);
+                    $config[$key] = is_array($decoded) ? $decoded : $defaultVal;
+                } else {
+                    $config[$key] = $defaultVal;
+                }
+            } else {
+                $val = clinic_setting($key, $defaultVal);
+                $config[$key] = ($val === '' && in_array($key, ['lp_topbar_visible', 'lp_units_visible', 'lp_layanan_visible', 'lp_dokter_visible', 'lp_artikel_visible', 'lp_alur_visible', 'lp_tarif_visible', 'lp_gallery_visible'], true))
+                    ? $defaultVal
+                    : $val;
+            }
+        }
+
+        return $config;
+    }
+}

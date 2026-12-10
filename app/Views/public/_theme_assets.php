@@ -3,10 +3,12 @@
     /* SHARED PUBLIC THEME & PAPER DARK MODE (GITRIA KLINIK)        */
     /* ====================================================================== */
     .btn-public-theme {
-        background: rgba(13, 148, 136, 0.08);
-        border: 1px solid rgba(13, 148, 136, 0.25);
-        color: #0d9488;
-        border-radius: 20px;
+        background: rgba(255, 254, 251, 0.72);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(11, 111, 104, 0.28);
+        color: #0B6F68;
+        border-radius: 9999px;
         padding: 5px 12px;
         font-size: 12.5px;
         font-weight: 600;
@@ -14,10 +16,12 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
+        box-shadow: 0 2px 8px rgba(6, 63, 60, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
         transition: all 0.2s ease;
     }
     .btn-public-theme:hover {
-        background: rgba(13, 148, 136, 0.16);
+        background: rgba(251, 248, 239, 0.92);
+        border-color: #0B6F68;
     }
 
     body.dark-mode {
@@ -45,8 +49,10 @@
     }
     body.dark-mode .navbar-main,
     body.dark-mode .navbar-custom {
-        background: rgba(24, 27, 31, 0.94) !important;
-        border-bottom: 1px solid #374151 !important;
+        background: rgba(24, 27, 31, 0.78) !important;
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
     }
     body.dark-mode .navbar-main .nav-link {
         color: #d1d5db !important;
@@ -61,8 +67,10 @@
     body.dark-mode .patient-type-card,
     body.dark-mode .patient-type-select-wa,
     body.dark-mode .category-pill {
-        background: #1f2328 !important;
-        border-color: #374151 !important;
+        background: rgba(31, 35, 40, 0.74) !important;
+        backdrop-filter: blur(18px) saturate(175%);
+        -webkit-backdrop-filter: blur(18px) saturate(175%);
+        border-color: rgba(255, 255, 255, 0.12) !important;
         color: #f0f6fc !important;
     }
     body.dark-mode .category-pill.active,
@@ -139,6 +147,13 @@
     /* Daftar Online Specific Dark Mode Overrides (mengatasi inline background & pseudo-element) */
     body.dark-mode .reg-header-banner::after {
         background: #14171a !important;
+    }
+    body.dark-mode .reg-card {
+        background: rgba(31, 35, 40, 0.78) !important;
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        box-shadow: 0 22px 44px -10px rgba(0, 0, 0, 0.45) !important;
     }
     body.dark-mode .step-heading {
         color: #f0f6fc !important;
