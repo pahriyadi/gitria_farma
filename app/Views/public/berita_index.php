@@ -19,25 +19,26 @@
 
     <style>
         :root {
-            --primary: #0d9488;
-            --primary-dark: #0f766e;
-            --dark-slate: #0f172a;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --bg-light: #f8fafc;
-            --card-border: #e2e8f0;
-            --radius-lg: 12px;
+            --primary: #0B6F68;
+            --primary-dark: #07534F;
+            --dark-slate: #16302F;
+            --text-main: #16302F;
+            --text-muted: #355250;
+            --bg-light: #FFFEFB;
+            --card-border: #E8E4D8;
+            --radius-lg: 16px;
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
             color: var(--text-main);
             background-color: var(--bg-light);
             line-height: 1.6;
         }
 
         .navbar-main {
-            background: #ffffff;
+            background: rgba(255, 254, 251, 0.88);
+            backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--card-border);
             padding: 12px 0;
             position: sticky;

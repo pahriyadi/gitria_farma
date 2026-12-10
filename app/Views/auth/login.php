@@ -51,19 +51,18 @@
             zoom: 90%;
         }
 
-        /* macOS Big Sur Dynamic Artistic Wallpaper Background */
+        /* ARM ERA / Gitria Clinic Deep Forest Teal & Warm Gold Ambient Wallpaper */
         .macos-wallpaper-bg {
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
             bottom: 0;
-            background: 
-                radial-gradient(circle at 15% 15%, rgba(0, 122, 255, 0.45) 0%, transparent 40%),
-                radial-gradient(circle at 85% 20%, rgba(255, 45, 85, 0.35) 0%, transparent 45%),
-                radial-gradient(circle at 50% 85%, rgba(52, 199, 89, 0.3) 0%, transparent 50%),
-                radial-gradient(circle at 85% 85%, rgba(255, 149, 0, 0.35) 0%, transparent 45%),
-                linear-gradient(135deg, #1e3c72 0%, #2a5298 35%, #7928ca 70%, #ff0080 100%);
+            background:
+                radial-gradient(circle at 18% 18%, rgba(228, 182, 65, 0.28) 0%, transparent 42%),
+                radial-gradient(circle at 85% 22%, rgba(21, 133, 124, 0.45) 0%, transparent 48%),
+                radial-gradient(circle at 50% 88%, rgba(241, 189, 38, 0.22) 0%, transparent 50%),
+                linear-gradient(135deg, #042927 0%, #063F3C 40%, #0B6F68 78%, #15857C 100%);
             background-size: cover;
             background-position: center;
             z-index: -2;
@@ -129,15 +128,15 @@
             z-index: 10;
         }
 
-        /* macOS Window Container Card */
+        /* macOS Window Container Card (Warm Ivory ARM ERA) */
         .macos-window-card {
-            background: rgba(255, 255, 255, 0.88);
+            background: rgba(255, 254, 251, 0.94);
             backdrop-filter: blur(35px) saturate(190%);
             -webkit-backdrop-filter: blur(35px) saturate(190%);
-            border: 1px solid rgba(255, 255, 255, 0.7);
-            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            border-radius: 22px;
             overflow: hidden;
-            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+            box-shadow: 0 30px 70px rgba(4, 41, 39, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
             transition: all 0.3s ease;
         }
 
@@ -178,8 +177,8 @@
         /* Left Side: Clinic Showcase Panel */
         .macos-showcase-panel {
             padding: 44px 36px;
-            background: linear-gradient(180deg, rgba(240, 246, 255, 0.5) 0%, rgba(255, 255, 255, 0.3) 100%);
-            border-right: 1px solid rgba(0, 0, 0, 0.06);
+            background: linear-gradient(180deg, #FBF8EF 0%, #FFFEFB 100%);
+            border-right: 1px solid rgba(22, 48, 47, 0.08);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -190,13 +189,13 @@
             width: 64px;
             height: 64px;
             border-radius: 18px;
-            background: linear-gradient(180deg, #007aff 0%, #0056b3 100%);
+            background: linear-gradient(180deg, #0B6F68 0%, #07534F 100%);
             display: flex;
             align-items: center;
             justify-content: center;
             color: #ffffff;
             font-size: 28px;
-            box-shadow: 0 8px 20px rgba(0, 122, 255, 0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+            box-shadow: 0 8px 20px rgba(11, 111, 104, 0.35), inset 0 1px 0 rgba(255,255,255,0.4);
             margin-bottom: 20px;
         }
 
@@ -205,23 +204,23 @@
             height: 64px;
             border-radius: 18px;
             object-fit: contain;
-            background: #ffffff;
+            background: #FFFEFB;
             padding: 6px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 8px 20px rgba(22, 48, 47, 0.1);
             margin-bottom: 20px;
         }
 
         .showcase-heading {
             font-size: 26px;
             font-weight: 800;
-            color: #1d1d1f;
+            color: #16302F;
             line-height: 1.25;
             letter-spacing: -0.02em;
             margin-bottom: 12px;
         }
 
         .showcase-text-blue {
-            color: #007aff;
+            color: #0B6F68;
         }
 
         .showcase-subtext {
@@ -318,7 +317,7 @@
         .macos-input-icon {
             position: absolute;
             left: 14px;
-            color: #007aff;
+            color: #0B6F68;
             font-size: 13px;
             z-index: 5;
         }
@@ -326,21 +325,21 @@
         .macos-form-control {
             width: 100%;
             height: 42px;
-            background: rgba(255, 255, 255, 0.92) !important;
-            border: 1px solid rgba(0, 0, 0, 0.14) !important;
+            background: rgba(255, 254, 251, 0.94) !important;
+            border: 1px solid rgba(22, 48, 47, 0.16) !important;
             border-radius: 10px !important;
             padding: 8px 14px 8px 38px !important;
             font-size: 13px !important;
             font-weight: 500 !important;
-            color: #1d1d1f !important;
+            color: #16302F !important;
             box-shadow: inset 0 1px 2px rgba(0,0,0,0.03);
             transition: all 0.15s ease;
         }
 
         .macos-form-control:focus {
             background: #ffffff !important;
-            border-color: #007aff !important;
-            box-shadow: 0 0 0 3.5px rgba(0, 122, 255, 0.25) !important;
+            border-color: #0B6F68 !important;
+            box-shadow: 0 0 0 3.5px rgba(11, 111, 104, 0.22) !important;
             outline: none !important;
         }
 
@@ -361,13 +360,13 @@
             color: #007aff;
         }
 
-        /* macOS Action Submit Button */
+        /* macOS Action Submit Button (Deep Forest Teal ARM ERA) */
         .macos-btn-submit {
             width: 100%;
             height: 44px;
-            background: linear-gradient(180deg, #007aff 0%, #0062cc 100%) !important;
-            border: 1px solid #0056b3 !important;
-            border-radius: 10px !important;
+            background: linear-gradient(180deg, #0B6F68 0%, #07534F 100%) !important;
+            border: 1px solid #063F3C !important;
+            border-radius: 9999px !important;
             color: #ffffff !important;
             font-weight: 600 !important;
             font-size: 13.5px !important;
@@ -375,15 +374,15 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.35) !important;
+            box-shadow: 0 4px 12px rgba(11, 111, 104, 0.35) !important;
             transition: all 0.15s ease;
             cursor: pointer;
             margin-top: 10px;
         }
 
         .macos-btn-submit:hover {
-            background: linear-gradient(180deg, #1a88ff 0%, #007aff 100%) !important;
-            box-shadow: 0 4px 14px rgba(0, 122, 255, 0.45) !important;
+            background: linear-gradient(180deg, #15857C 0%, #0B6F68 100%) !important;
+            box-shadow: 0 6px 16px rgba(11, 111, 104, 0.45) !important;
             transform: translateY(-1px);
         }
 

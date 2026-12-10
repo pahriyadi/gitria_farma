@@ -23,17 +23,18 @@
 
     <style>
         :root {
-            --brand-primary: #0d9488;
-            --brand-dark: #0f766e;
-            --brand-light: #14b8a6;
-            --brand-subtle: #f0fdf4;
-            --dark-slate: #0f172a;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --bg-light: #f8fafc;
-            --card-border: #e2e8f0;
-            --radius-md: 10px;
-            --radius-lg: 16px;
+            --brand-primary: #0B6F68;
+            --brand-dark: #07534F;
+            --brand-light: #15857C;
+            --brand-subtle: #FBF8EF;
+            --gold: #E4B641;
+            --dark-slate: #16302F;
+            --text-main: #16302F;
+            --text-muted: #355250;
+            --bg-light: #FBF8EF;
+            --card-border: #E8E4D8;
+            --radius-md: 12px;
+            --radius-lg: 18px;
             --radius-xl: 24px;
         }
 
@@ -44,8 +45,8 @@
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #f1f5f9;
+            font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #FFFEFB;
             color: var(--text-main);
             margin: 0;
             padding: 0;
@@ -54,7 +55,7 @@
 
         /* Glass Navbar */
         .navbar-custom {
-            background: rgba(255, 255, 255, 0.98);
+            background: rgba(255, 254, 251, 0.88);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--card-border);
             padding: 12px 0;
@@ -70,10 +71,13 @@
             letter-spacing: -0.4px;
         }
 
-        /* Hero Header Banner */
+        /* Hero Header Banner (Deep Forest Teal + Hexagonal Pattern) */
         .reg-header-banner {
-            background: linear-gradient(135deg, #042f2e 0%, #0f766e 100%);
-            color: #ffffff;
+            background-color: #063F3C;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%23E4B641' stroke-opacity='0.12' stroke-width='1'%3E%3Cpath d='M28 0l28 16.3v32.7L28 65.3 0 49V16.3L28 0zm0 98l28-16.3V49L28 32.7 0 49v32.7L28 98z'/%3E%3C/g%3E%3C/svg%3E"),
+                linear-gradient(135deg, #063F3C 0%, #0B6F68 100%);
+            color: #FFFEFB;
             padding: 38px 0 52px;
             position: relative;
             overflow: hidden;
@@ -85,7 +89,7 @@
             left: 0;
             right: 0;
             height: 24px;
-            background: #f1f5f9;
+            background: #FFFEFB;
             border-radius: 24px 24px 0 0;
         }
 
