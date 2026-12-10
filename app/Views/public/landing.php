@@ -1553,27 +1553,6 @@
             const text = `*${currentArticleTitle}*\nBaca selengkapnya artikel kesehatan dari <?= esc(clinic_setting('clinic_name', 'Gitria Klinik'), 'js') ?> di:\n${shareUrl}`;
             window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
         });
-
-        // Public Landing Dark / Light Mode Toggle (Selaras dengan Sistem ERP)
-        function applyPublicTheme(theme) {
-            const isDark = theme === 'dark';
-            $('body').toggleClass('dark-mode', isDark);
-            if (isDark) {
-                $('#icon-public-theme').removeClass('fa-moon').addClass('fa-sun');
-                $('#label-public-theme').text('Mode Terang');
-            } else {
-                $('#icon-public-theme').removeClass('fa-sun').addClass('fa-moon');
-                $('#label-public-theme').text('Mode Gelap');
-            }
-        }
-        const savedPublicTheme = localStorage.getItem('public_theme') || localStorage.getItem('theme') || 'light';
-        applyPublicTheme(savedPublicTheme);
-
-        $('#btn-public-theme-toggle').on('click', function() {
-            const nextTheme = $('body').hasClass('dark-mode') ? 'light' : 'dark';
-            localStorage.setItem('public_theme', nextTheme);
-            applyPublicTheme(nextTheme);
-        });
     });
 </script>
 
