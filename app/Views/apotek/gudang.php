@@ -3,25 +3,59 @@
 <?= $this->section('content') ?>
 <style>
     /* =========================================================================
-       PAPER WHITE & PAPER DARK STYLESHEET (/apotek/gudang)
+       GUDANG FARMASI: BEE HONEY FROSTED GLASS & DARK GLASS THEME
        ========================================================================= */
     :root {
-        --gudang-border-light: #b8b8b8;
-        --gudang-border-dark: #374151;
-        --gudang-card-dark: #1f2328;
-        --gudang-sub-dark: #181b1f;
+        --gudang-border-dark: rgba(212, 168, 67, 0.25);
+        --gudang-card-dark: rgba(15, 23, 42, 0.55);
+        --gudang-sub-dark: rgba(30, 41, 59, 0.65);
     }
 
-    /* Cards in Paper Dark */
+    /* Cards & Helpers in Light Mode */
+    body:not(.dark-mode) .content .card.bg-white {
+        background: rgba(255, 254, 251, 0.34) !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.65) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+    }
+    body:not(.dark-mode) .content .card-header.bg-white {
+        background: transparent !important;
+        border-bottom-color: rgba(212, 168, 67, 0.28) !important;
+    }
+    body:not(.dark-mode) .content .bg-light:not(input),
+    body:not(.dark-mode) .modal .bg-light:not(input) {
+        background-color: rgba(255, 254, 251, 0.28) !important;
+        border-color: rgba(212, 168, 67, 0.30) !important;
+        color: #1f2937 !important;
+    }
+    body:not(.dark-mode) .content .form-control,
+    body:not(.dark-mode) .modal .form-control {
+        background-color: rgba(255, 254, 251, 0.38) !important;
+        border-color: rgba(13, 148, 136, 0.25) !important;
+        color: #1f2937 !important;
+    }
+    body:not(.dark-mode) .content .form-control:focus,
+    body:not(.dark-mode) .modal .form-control:focus {
+        background-color: rgba(255, 255, 255, 0.70) !important;
+        border-color: #0d9488 !important;
+    }
+
+    /* Cards in Dark Mode */
     body.dark-mode .card,
-    .dark-mode .card {
+    .dark-mode .card,
+    body.dark-mode .card.bg-white,
+    .dark-mode .card.bg-white {
         background-color: var(--gudang-card-dark) !important;
         border-color: var(--gudang-border-dark) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .card-header,
-    .dark-mode .card-header {
-        background-color: var(--gudang-card-dark) !important;
+    .dark-mode .card-header,
+    body.dark-mode .card-header.bg-white,
+    .dark-mode .card-header.bg-white {
+        background-color: transparent !important;
         border-bottom-color: var(--gudang-border-dark) !important;
     }
     body.dark-mode .card-body,
@@ -43,7 +77,7 @@
         color: #cbd5e1 !important;
     }
 
-    /* Filter & Box Elements */
+    /* Filter & Box Elements in Dark Mode */
     body.dark-mode .bg-light,
     .dark-mode .bg-light {
         background-color: var(--gudang-sub-dark) !important;
@@ -53,27 +87,27 @@
 
     /* Nav Pills */
     .nav-pills .nav-link {
-        border-radius: 4px;
+        border-radius: 8px;
         transition: all 0.2s ease;
     }
     body:not(.dark-mode) .nav-pills .nav-link:not(.active) {
-        color: #4b5563;
+        color: #1f2937;
         background-color: transparent;
     }
     body.dark-mode .nav-pills .nav-link:not(.active),
     .dark-mode .nav-pills .nav-link:not(.active) {
-        color: #9ca3af !important;
+        color: #cbd5e1 !important;
         background-color: transparent;
     }
     .nav-pills .nav-link.active {
-        background-color: #0d9488 !important;
+        background: linear-gradient(135deg, #0d9488, #0f766e) !important;
         color: #ffffff !important;
     }
 
     /* Modals in Dark Mode */
     body.dark-mode .modal-content,
     .dark-mode .modal-content {
-        background-color: var(--gudang-card-dark) !important;
+        background-color: rgba(15, 23, 42, 0.85) !important;
         border: 1px solid var(--gudang-border-dark) !important;
         color: #f3f4f6 !important;
     }
@@ -81,12 +115,12 @@
     .dark-mode .modal-header,
     body.dark-mode .modal-footer,
     .dark-mode .modal-footer {
-        border-color: var(--gudang-border-dark) !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
     }
     body.dark-mode .form-control,
     .dark-mode .form-control {
         background-color: var(--gudang-sub-dark) !important;
-        border-color: var(--gudang-border-dark) !important;
+        border-color: rgba(255, 255, 255, 0.14) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .form-control:focus,
@@ -94,73 +128,25 @@
         border-color: #0d9488 !important;
     }
 
-    /* Excel-style Tables (No Striped, Strict Borders) */
-    .table,
-    table.dataTable {
-        border-collapse: collapse !important;
-        width: 100% !important;
-    }
-    body:not(.dark-mode) .table,
-    body:not(.dark-mode) table.dataTable {
-        border: 1.5px solid #a0a0a0 !important;
-        background-color: #ffffff !important;
-    }
-    body.dark-mode .table,
-    body.dark-mode table.dataTable,
-    .dark-mode .table,
-    .dark-mode table.dataTable {
-        border: 1.5px solid var(--gudang-border-dark) !important;
-        background-color: var(--gudang-card-dark) !important;
-        color: #f3f4f6 !important;
-    }
-    body:not(.dark-mode) .table thead th,
-    body:not(.dark-mode) table.dataTable thead th {
-        background-color: #ffffff !important;
-        color: #1f2937 !important;
-        border: 1px solid #b0b0b0 !important;
-        font-weight: 700 !important;
-    }
-    body.dark-mode .table thead th,
-    body.dark-mode table.dataTable thead th,
-    .dark-mode .table thead th,
-    .dark-mode table.dataTable thead th {
-        background-color: var(--gudang-sub-dark) !important;
-        color: #f3f4f6 !important;
-        border: 1px solid var(--gudang-border-dark) !important;
-        font-weight: 700 !important;
-    }
-    body:not(.dark-mode) .table td,
-    body:not(.dark-mode) table.dataTable td {
-        border: 1px solid var(--gudang-border-light) !important;
-        color: #374151 !important;
-        background-color: #ffffff;
-    }
-    body.dark-mode .table td,
-    body.dark-mode table.dataTable td,
-    .dark-mode .table td,
-    .dark-mode table.dataTable td {
-        border: 1px solid var(--gudang-border-dark) !important;
-        color: #e5e7eb !important;
-        background-color: var(--gudang-card-dark) !important;
-    }
-    body.dark-mode .table-hover tbody tr:hover td,
-    .dark-mode .table-hover tbody tr:hover td {
-        background-color: #262b32 !important;
+    /* Badge Teal Contrast */
+    .badge-teal {
+        background: linear-gradient(135deg, #0d9488, #0f766e) !important;
+        color: #ffffff !important;
     }
 </style>
 
 <div class="row mb-3">
     <div class="col-md-12">
-        <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 12px;">
             <div>
                 <h4 class="font-weight-bold text-dark mb-0"><i class="fas fa-warehouse text-teal mr-2"></i> Gudang Farmasi & Multi-Depo Pelayanan</h4>
                 <small class="text-muted">Pemisahan stok fisik antara Gudang Induk Logistik dengan Depo Apotek, Depo UGD, dan Depo Rawat Inap serta mutasi transfer antar-lokasi</small>
             </div>
-            <div>
-                <button type="button" class="btn btn-teal btn-sm font-weight-bold shadow-sm mr-2" data-toggle="modal" data-target="#modalTransferStok">
+            <div class="d-flex flex-wrap align-items-center" style="gap: 6px; flex-shrink: 0;">
+                <button type="button" class="btn btn-teal btn-sm font-weight-bold shadow-sm" data-toggle="modal" data-target="#modalTransferStok">
                     <i class="fas fa-dolly-flatbed mr-1"></i> + Buat Mutasi Transfer Stok
                 </button>
-                <a href="<?= base_url('apotek/stok') ?>" class="btn btn-outline-dark btn-sm font-weight-bold shadow-sm mr-1">
+                <a href="<?= base_url('apotek/stok') ?>" class="btn btn-outline-dark btn-sm font-weight-bold shadow-sm">
                     <i class="fas fa-boxes-stacked mr-1"></i> Master Stok Global
                 </a>
                 <a href="<?= base_url('procurement/po') ?>" class="btn btn-outline-secondary btn-sm font-weight-bold shadow-sm">

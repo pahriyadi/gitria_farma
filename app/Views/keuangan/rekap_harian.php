@@ -2,42 +2,52 @@
 
 <?= $this->section('content') ?>
 <style>
-/* CSS Variabel Rekap Harian Paper White / Paper Dark */
+/* CSS Variabel Rekap Harian Bee Honey Frosted Glass / Dark Glass */
 :root {
-    --rekap-bg: #ffffff;
     --rekap-text: #1f2937;
-    --rekap-muted: #6b7280;
-    --rekap-border: #b8b8b8;
-    --rekap-card-bg: #ffffff;
-    --rekap-head-bg: #f8fafc;
-    --rekap-hover-bg: #f1f5f9;
-    --rekap-input-bg: #ffffff;
-    --rekap-box-bg: #f8fafc;
+    --rekap-muted: #4b5563;
+    --rekap-border: rgba(212, 168, 67, 0.30);
+    --rekap-card-border: rgba(255, 255, 255, 0.65);
+    --rekap-card-bg: rgba(255, 254, 251, 0.34);
+    --rekap-head-bg: linear-gradient(135deg, rgba(254, 243, 199, 0.52), rgba(204, 251, 241, 0.42));
+    --rekap-td-bg: rgba(255, 254, 251, 0.24);
+    --rekap-hover-bg: rgba(254, 243, 199, 0.35);
+    --rekap-input-bg: rgba(255, 254, 251, 0.40);
+    --rekap-box-bg: rgba(255, 254, 251, 0.26);
 }
 
 body.dark-mode {
-    --rekap-bg: #14171a;
     --rekap-text: #f0f6fc;
     --rekap-muted: #9ca3af;
-    --rekap-border: #374151;
-    --rekap-card-bg: #1f2328;
-    --rekap-head-bg: #181b1f;
-    --rekap-hover-bg: #272c33;
-    --rekap-input-bg: #181b1f;
-    --rekap-box-bg: #181b1f;
+    --rekap-border: rgba(212, 168, 67, 0.25);
+    --rekap-card-border: rgba(212, 168, 67, 0.25);
+    --rekap-card-bg: rgba(15, 23, 42, 0.55);
+    --rekap-head-bg: rgba(15, 23, 42, 0.72);
+    --rekap-td-bg: rgba(15, 23, 42, 0.42);
+    --rekap-hover-bg: rgba(30, 41, 59, 0.65);
+    --rekap-input-bg: rgba(30, 41, 59, 0.65);
+    --rekap-box-bg: rgba(30, 41, 59, 0.55);
 }
 
 .rekap-card {
-    background-color: var(--rekap-card-bg) !important;
-    border: 1px solid var(--rekap-border) !important;
+    background: var(--rekap-card-bg) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--rekap-card-border) !important;
     color: var(--rekap-text) !important;
-    border-radius: 8px;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+}
+
+.rekap-card .card-header,
+.rekap-card .card-body {
+    background: transparent !important;
 }
 
 .rekap-box {
-    background-color: var(--rekap-box-bg) !important;
+    background: var(--rekap-box-bg) !important;
     border: 1px solid var(--rekap-border) !important;
-    border-radius: 8px;
+    border-radius: 12px;
     padding: 12px 14px;
 }
 
@@ -46,7 +56,7 @@ body.dark-mode {
     border-collapse: collapse !important;
     border: 1px solid var(--rekap-border) !important;
     color: var(--rekap-text) !important;
-    background-color: var(--rekap-card-bg) !important;
+    background: transparent !important;
 }
 
 .table-rekap th,
@@ -57,7 +67,7 @@ body.dark-mode {
 }
 
 .table-rekap thead th {
-    background-color: var(--rekap-head-bg) !important;
+    background: var(--rekap-head-bg) !important;
     color: var(--rekap-text) !important;
     font-weight: 700;
     font-size: 11px;
@@ -65,7 +75,11 @@ body.dark-mode {
     letter-spacing: 0.5px;
 }
 
-.table-rekap tbody tr:hover {
+.table-rekap tbody td {
+    background-color: var(--rekap-td-bg) !important;
+}
+
+.table-rekap tbody tr:hover td {
     background-color: var(--rekap-hover-bg) !important;
 }
 

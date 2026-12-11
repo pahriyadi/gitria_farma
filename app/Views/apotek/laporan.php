@@ -2,46 +2,51 @@
 
 <?= $this->section('content') ?>
 <style>
-    /* Theme Variables for Paper Light and Paper Dark */
+    /* Theme Variables for Bee Honey Frosted Glass & Dark Glass */
     :root {
-        --lp-canvas-bg: #f4f6f9;
-        --lp-card-bg: #ffffff;
-        --lp-border: #b8b8b8;
-        --lp-text: #212529;
-        --lp-text-muted: #6c757d;
-        --lp-th-bg: #f8fafc;
-        --lp-hover-bg: #f1f5f9;
-        --lp-box-bg: #f8fafc;
+        --lp-card-bg: rgba(255, 254, 251, 0.34);
+        --lp-box-bg: rgba(255, 254, 251, 0.26);
+        --lp-border: rgba(212, 168, 67, 0.30);
+        --lp-card-border: rgba(255, 255, 255, 0.65);
+        --lp-text: #1f2937;
+        --lp-text-muted: #4b5563;
+        --lp-th-bg: linear-gradient(135deg, rgba(254, 243, 199, 0.52), rgba(204, 251, 241, 0.42));
+        --lp-td-bg: rgba(255, 254, 251, 0.24);
+        --lp-hover-bg: rgba(254, 243, 199, 0.35);
     }
 
     body.dark-mode {
-        --lp-canvas-bg: #14171a;
-        --lp-card-bg: #1f2328;
-        --lp-border: #374151;
+        --lp-card-bg: rgba(15, 23, 42, 0.55);
+        --lp-box-bg: rgba(30, 41, 59, 0.55);
+        --lp-border: rgba(212, 168, 67, 0.25);
+        --lp-card-border: rgba(212, 168, 67, 0.25);
         --lp-text: #f0f6fc;
         --lp-text-muted: #9ca3af;
-        --lp-th-bg: #181b1f;
-        --lp-hover-bg: #262c36;
-        --lp-box-bg: #181b1f;
+        --lp-th-bg: rgba(15, 23, 42, 0.72);
+        --lp-td-bg: rgba(15, 23, 42, 0.42);
+        --lp-hover-bg: rgba(30, 41, 59, 0.65);
     }
 
     /* Container Card Styling */
     .lp-card {
-        background-color: var(--lp-card-bg) !important;
-        border: 1px solid var(--lp-border) !important;
-        border-radius: 4px;
+        background: var(--lp-card-bg) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid var(--lp-card-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
         transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .lp-header {
-        background-color: var(--lp-card-bg) !important;
+        background: transparent !important;
         border-bottom: 1px solid var(--lp-border) !important;
     }
 
     .lp-box {
-        background-color: var(--lp-box-bg) !important;
+        background: var(--lp-box-bg) !important;
         border: 1px solid var(--lp-border) !important;
-        border-radius: 4px;
+        border-radius: 12px !important;
     }
 
     .lp-text-adaptive {
@@ -52,7 +57,7 @@
         color: var(--lp-text-muted) !important;
     }
 
-    /* Strict Excel-Standard Table - No Zebra Stripes (desain_tabel.md) */
+    /* Table Styling */
     .table-lp {
         width: 100% !important;
         border-collapse: collapse !important;
@@ -62,7 +67,7 @@
     }
 
     .table-lp thead th {
-        background-color: var(--lp-th-bg) !important;
+        background: var(--lp-th-bg) !important;
         color: var(--lp-text) !important;
         border: 1px solid var(--lp-border) !important;
         padding: 9px 10px !important;
@@ -78,7 +83,7 @@
         padding: 7px 10px !important;
         font-size: 12.5px !important;
         vertical-align: middle !important;
-        background-color: var(--lp-card-bg) !important;
+        background-color: var(--lp-td-bg) !important;
         color: var(--lp-text) !important;
     }
 
@@ -86,8 +91,10 @@
         background-color: var(--lp-hover-bg) !important;
     }
 
+    body:not(.dark-mode) .lp-card .table-lp tfoot td,
+    body:not(.dark-mode) .lp-card .table-lp tfoot th,
     .table-lp tfoot td {
-        background-color: var(--lp-th-bg) !important;
+        background: var(--lp-th-bg) !important;
         color: var(--lp-text) !important;
         border: 1px solid var(--lp-border) !important;
         font-weight: 700;
@@ -97,8 +104,11 @@
     /* KPI Info Boxes */
     .lp-info-box {
         background: var(--lp-card-bg) !important;
-        border: 1px solid var(--lp-border) !important;
-        border-radius: 4px;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        border: 1px solid var(--lp-card-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
         padding: 12px 14px;
         display: flex;
         align-items: center;
@@ -112,7 +122,7 @@
     .lp-info-icon {
         width: 48px;
         height: 48px;
-        border-radius: 4px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -122,28 +132,40 @@
     }
 
     /* Nav Tabs Styling */
-    .nav-tabs {
+    .lp-card .nav-tabs {
         border-bottom: 1px solid var(--lp-border) !important;
     }
 
-    .nav-tabs .nav-link {
+    .lp-card .nav-tabs .nav-link {
         color: var(--lp-text-muted) !important;
         border: 1px solid transparent !important;
-        border-top-left-radius: 4px;
-        border-top-right-radius: 4px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
     }
 
-    .nav-tabs .nav-link.active {
-        color: #20c997 !important;
-        background-color: var(--lp-card-bg) !important;
-        border-color: var(--lp-border) var(--lp-border) transparent !important;
+    .lp-card .nav-tabs .nav-link.active {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #0d9488, #0f766e) !important;
+        border-color: transparent !important;
     }
 
-    /* Form Controls in Dark/Light */
+    /* Form Controls in Light/Dark Glass */
+    body:not(.dark-mode) .lp-card .form-control,
+    body:not(.dark-mode) .lp-card select {
+        background-color: rgba(255, 254, 251, 0.40) !important;
+        border-color: rgba(13, 148, 136, 0.25) !important;
+        color: #1f2937 !important;
+    }
+    body:not(.dark-mode) .lp-card .form-control:focus,
+    body:not(.dark-mode) .lp-card select:focus {
+        background-color: rgba(255, 255, 255, 0.72) !important;
+        border-color: #0d9488 !important;
+    }
+
     body.dark-mode .form-control,
     body.dark-mode select {
-        background-color: #181b1f !important;
-        border-color: #374151 !important;
+        background-color: rgba(30, 41, 59, 0.65) !important;
+        border-color: rgba(255, 255, 255, 0.14) !important;
         color: #f0f6fc !important;
     }
 

@@ -9,7 +9,8 @@ class Auth extends BaseController
     public function login()
     {
         $session = session();
-        if ($session->get('logged_in')) {
+        $isPreviewMode = ($this->request->getGet('lp_preview') === '1' && strtolower($this->request->getMethod()) === 'get');
+        if ($session->get('logged_in') && !$isPreviewMode) {
             return redirect()->to(base_url('dashboard'));
         }
 

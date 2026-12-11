@@ -572,12 +572,12 @@ function deleteCategory(id, name) {
 .nav-tabs-modern .nav-link:hover {
     color: #00796b;
     border-bottom: 3px solid #b2dfdb;
-    background-color: #f8f9fa;
+    background-color: rgba(254, 243, 199, 0.28);
 }
 body:not(.dark-mode) .nav-tabs-modern .nav-link.active {
-    color: #00796b !important;
-    border-bottom: 3px solid #20c997 !important;
-    background-color: #ffffff !important;
+    color: #0f766e !important;
+    border-bottom: 3px solid #0d9488 !important;
+    background-color: rgba(255, 254, 251, 0.45) !important;
 }
 body.dark-mode .nav-tabs-modern,
 .dark-mode .nav-tabs-modern {
@@ -654,41 +654,39 @@ body.dark-mode .nav-tabs-modern .nav-link.active,
 /* ========================================================================== */
 .table-clean-grid {
     border-collapse: collapse !important;
-    border: 1px solid #b8b8b8 !important;
+    border: 1px solid rgba(212, 168, 67, 0.30) !important;
 }
 .table-clean-grid th,
 .table-clean-grid td {
-    border: 1px solid #b8b8b8 !important;
+    border: 1px solid rgba(212, 168, 67, 0.25) !important;
 }
 .table-clean-grid thead th {
-    background-color: #f8fafc;
-    color: #334155;
-    border-bottom: 2px solid #b8b8b8 !important;
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.52), rgba(204, 251, 241, 0.42)) !important;
+    color: #1f2937 !important;
+    border-bottom: 2px solid rgba(212, 168, 67, 0.35) !important;
 }
 .aturan-header-badge {
-    background-color: #f1f5f9;
-    border: 1px solid #e2e8f0;
+    background-color: rgba(255, 254, 251, 0.36);
+    border: 1px solid rgba(212, 168, 67, 0.30);
 }
 .aturan-code-badge {
-    background-color: #eef2f6;
-    border: 1px solid #cbd5e1;
+    background-color: rgba(255, 254, 251, 0.42);
+    border: 1px solid rgba(212, 168, 67, 0.35);
     color: #0f172a;
 }
 .aturan-val-badge {
     background-color: rgba(0,0,0,0.15);
 }
 .aturan-alert-guide {
-    background-color: #f0fdfa;
-    border: 1px solid #ccfbf1;
+    background-color: rgba(240, 253, 250, 0.45);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(13, 148, 136, 0.25);
     color: #134e4a;
 }
-.aturan-template-box {
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
-}
+.aturan-template-box,
 .aturan-template-mode-box {
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background-color: rgba(255, 254, 251, 0.28);
+    border: 1px solid rgba(212, 168, 67, 0.30);
 }
 
 /* ========================================================================== */

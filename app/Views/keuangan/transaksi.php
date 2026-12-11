@@ -2,34 +2,44 @@
 
 <?= $this->section('content') ?>
 <style>
-/* CSS Variabel Kas & Rekening Bank Paper White / Paper Dark */
+/* CSS Variabel Kas & Rekening Bank Bee Honey Frosted Glass / Dark Glass */
 :root {
-    --tx-bg: #ffffff;
     --tx-text: #1f2937;
-    --tx-muted: #6b7280;
-    --tx-border: #b8b8b8;
-    --tx-card-bg: #ffffff;
-    --tx-head-bg: #f8fafc;
-    --tx-hover-bg: #f1f5f9;
-    --tx-input-bg: #ffffff;
+    --tx-muted: #4b5563;
+    --tx-border: rgba(212, 168, 67, 0.30);
+    --tx-card-border: rgba(255, 255, 255, 0.65);
+    --tx-card-bg: rgba(255, 254, 251, 0.34);
+    --tx-head-bg: linear-gradient(135deg, rgba(254, 243, 199, 0.52), rgba(204, 251, 241, 0.42));
+    --tx-td-bg: rgba(255, 254, 251, 0.24);
+    --tx-hover-bg: rgba(254, 243, 199, 0.35);
+    --tx-input-bg: rgba(255, 254, 251, 0.40);
 }
 
 body.dark-mode {
-    --tx-bg: #14171a;
     --tx-text: #f0f6fc;
     --tx-muted: #9ca3af;
-    --tx-border: #374151;
-    --tx-card-bg: #1f2328;
-    --tx-head-bg: #181b1f;
-    --tx-hover-bg: #272c33;
-    --tx-input-bg: #181b1f;
+    --tx-border: rgba(212, 168, 67, 0.25);
+    --tx-card-border: rgba(212, 168, 67, 0.25);
+    --tx-card-bg: rgba(15, 23, 42, 0.55);
+    --tx-head-bg: rgba(15, 23, 42, 0.72);
+    --tx-td-bg: rgba(15, 23, 42, 0.42);
+    --tx-hover-bg: rgba(30, 41, 59, 0.65);
+    --tx-input-bg: rgba(30, 41, 59, 0.65);
 }
 
 .tx-card {
-    background-color: var(--tx-card-bg) !important;
-    border: 1px solid var(--tx-border) !important;
+    background: var(--tx-card-bg) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--tx-card-border) !important;
     color: var(--tx-text) !important;
-    border-radius: 8px;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+}
+
+.tx-card .card-header,
+.tx-card .card-body {
+    background: transparent !important;
 }
 
 .table-transaksi {
@@ -37,7 +47,7 @@ body.dark-mode {
     border-collapse: collapse !important;
     border: 1px solid var(--tx-border) !important;
     color: var(--tx-text) !important;
-    background-color: var(--tx-card-bg) !important;
+    background: transparent !important;
 }
 
 .table-transaksi th,
@@ -48,7 +58,7 @@ body.dark-mode {
 }
 
 .table-transaksi thead th {
-    background-color: var(--tx-head-bg) !important;
+    background: var(--tx-head-bg) !important;
     color: var(--tx-text) !important;
     font-weight: 700;
     font-size: 11px;
@@ -56,7 +66,11 @@ body.dark-mode {
     letter-spacing: 0.5px;
 }
 
-.table-transaksi tbody tr:hover {
+.table-transaksi tbody td {
+    background-color: var(--tx-td-bg) !important;
+}
+
+.table-transaksi tbody tr:hover td {
     background-color: var(--tx-hover-bg) !important;
 }
 
@@ -71,31 +85,32 @@ body.dark-mode {
     box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.25) !important;
 }
 
-.nav-tabs .nav-link {
-    color: var(--tx-muted) !important;
-    border-color: transparent !important;
+.tx-card .nav-tabs {
+    border-bottom: 1px solid var(--tx-border) !important;
 }
 
-.nav-tabs .nav-link.active {
-    color: #0d9488 !important;
-    background-color: var(--tx-card-bg) !important;
-    border-color: var(--tx-border) var(--tx-border) var(--tx-card-bg) !important;
+.tx-card .nav-tabs .nav-link {
+    color: var(--tx-muted) !important;
+    border-color: transparent !important;
+    border-radius: 8px 8px 0 0;
+}
+
+.tx-card .nav-tabs .nav-link.active {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #0d9488, #0f766e) !important;
+    border-color: transparent !important;
     font-weight: 700;
 }
 
-body.dark-mode .nav-tabs .nav-link.active {
-    color: #2dd4bf !important;
-}
-
 body.dark-mode .modal-content {
-    background-color: var(--tx-card-bg) !important;
+    background-color: rgba(15, 23, 42, 0.85) !important;
     color: var(--tx-text) !important;
     border: 1px solid var(--tx-border) !important;
 }
 
 body.dark-mode .modal-header,
 body.dark-mode .modal-footer {
-    border-color: var(--tx-border) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
 }
 </style>
 

@@ -2,75 +2,38 @@
 
 <?= $this->section('content') ?>
 <style>
-/* CSS Variabel Bagan Akun Paper White / Paper Dark */
+/* CSS Variabel Bagan Akun Bee Honey Frosted Glass / Dark Glass */
 :root {
-    --acc-bg: #ffffff;
     --acc-text: #1f2937;
-    --acc-muted: #6b7280;
-    --acc-border: #b8b8b8;
-    --acc-card-bg: #ffffff;
-    --acc-head-bg: #f8fafc;
-    --acc-hover-bg: #f1f5f9;
+    --acc-muted: #4b5563;
+    --acc-border: rgba(212, 168, 67, 0.30);
+    --acc-card-bg: rgba(15, 23, 42, 0.55);
+    --acc-head-bg: rgba(15, 23, 42, 0.72);
+    --acc-hover-bg: rgba(30, 41, 59, 0.65);
 }
 
-body.dark-mode {
-    --acc-bg: #14171a;
-    --acc-text: #f0f6fc;
-    --acc-muted: #9ca3af;
-    --acc-border: #374151;
-    --acc-card-bg: #1f2328;
-    --acc-head-bg: #181b1f;
-    --acc-hover-bg: #272c33;
+body:not(.dark-mode) .nav-tabs-modern .nav-link.active {
+    background-color: rgba(255, 254, 251, 0.45) !important;
+    color: #0f766e !important;
+    border-bottom: 3px solid #0d9488 !important;
 }
 
 body.dark-mode .card {
     background-color: var(--acc-card-bg) !important;
     border-color: var(--acc-border) !important;
-    color: var(--acc-text) !important;
+    color: #f0f6fc !important;
 }
 
 body.dark-mode .card-header {
-    background-color: var(--acc-head-bg) !important;
+    background-color: transparent !important;
     border-color: var(--acc-border) !important;
-    color: var(--acc-text) !important;
+    color: #f0f6fc !important;
 }
 
 body.dark-mode .modal-content {
-    background-color: var(--acc-card-bg) !important;
-    color: var(--acc-text) !important;
+    background-color: rgba(15, 23, 42, 0.85) !important;
+    color: #f0f6fc !important;
     border-color: var(--acc-border) !important;
-}
-
-/* Strict Table Styling per desain_tabel.md */
-body:not(.dark-mode) .table-bordered {
-    border: 1px solid #b8b8b8 !important;
-    border-collapse: collapse !important;
-}
-body:not(.dark-mode) .table-bordered th,
-body:not(.dark-mode) .table-bordered td {
-    border: 1px solid #b8b8b8 !important;
-}
-body:not(.dark-mode) .table-bordered thead th {
-    background-color: #f8fafc !important;
-    color: #1f2937 !important;
-    border-color: #b8b8b8 !important;
-}
-
-body.dark-mode .table-bordered {
-    border: 1px solid #374151 !important;
-    border-collapse: collapse !important;
-    background-color: #1f2328 !important;
-    color: #f0f6fc !important;
-}
-body.dark-mode .table-bordered th,
-body.dark-mode .table-bordered td {
-    border: 1px solid #374151 !important;
-    color: #f0f6fc !important;
-}
-body.dark-mode .table-bordered thead th {
-    background-color: #181b1f !important;
-    border-color: #374151 !important;
-    color: #f0f6fc !important;
 }
 </style>
 <!-- Quick Switcher Tabs -->

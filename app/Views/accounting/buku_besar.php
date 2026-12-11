@@ -2,36 +2,52 @@
 
 <?= $this->section('content') ?>
 <style>
-/* CSS Variabel Buku Besar Paper White / Paper Dark */
+/* CSS Variabel Buku Besar Bee Honey Frosted Glass / Dark Glass */
 :root {
-    --acc-bg: #ffffff;
     --acc-text: #1f2937;
-    --acc-muted: #6b7280;
-    --acc-border: #b8b8b8;
-    --acc-card-bg: #ffffff;
-    --acc-head-bg: #f8fafc;
-    --acc-hover-bg: #f1f5f9;
-    --acc-subhead-bg: #f1f5f9;
-    --acc-input-bg: #ffffff;
+    --acc-muted: #4b5563;
+    --acc-border: rgba(212, 168, 67, 0.30);
+    --acc-card-border: rgba(255, 255, 255, 0.65);
+    --acc-card-bg: rgba(255, 254, 251, 0.34);
+    --acc-head-bg: linear-gradient(135deg, rgba(254, 243, 199, 0.52), rgba(204, 251, 241, 0.42));
+    --acc-td-bg: rgba(255, 254, 251, 0.24);
+    --acc-hover-bg: rgba(254, 243, 199, 0.35);
+    --acc-subhead-bg: rgba(254, 243, 199, 0.32);
+    --acc-input-bg: rgba(255, 254, 251, 0.40);
 }
 
 body.dark-mode {
-    --acc-bg: #14171a;
     --acc-text: #f0f6fc;
     --acc-muted: #9ca3af;
-    --acc-border: #374151;
-    --acc-card-bg: #1f2328;
-    --acc-head-bg: #181b1f;
-    --acc-hover-bg: #272c33;
-    --acc-subhead-bg: #21262d;
-    --acc-input-bg: #181b1f;
+    --acc-border: rgba(212, 168, 67, 0.25);
+    --acc-card-border: rgba(212, 168, 67, 0.25);
+    --acc-card-bg: rgba(15, 23, 42, 0.55);
+    --acc-head-bg: rgba(15, 23, 42, 0.72);
+    --acc-td-bg: rgba(15, 23, 42, 0.42);
+    --acc-hover-bg: rgba(30, 41, 59, 0.65);
+    --acc-subhead-bg: rgba(30, 41, 59, 0.65);
+    --acc-input-bg: rgba(30, 41, 59, 0.65);
+}
+
+body:not(.dark-mode) .nav-tabs-modern .nav-link.active {
+    background-color: rgba(255, 254, 251, 0.45) !important;
+    color: #0f766e !important;
+    border-bottom: 3px solid #0d9488 !important;
 }
 
 .acc-card {
-    background-color: var(--acc-card-bg) !important;
-    border: 1px solid var(--acc-border) !important;
+    background: var(--acc-card-bg) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--acc-card-border) !important;
     color: var(--acc-text) !important;
-    border-radius: 8px;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+}
+
+.acc-card .card-header,
+.acc-card .card-body {
+    background: transparent !important;
 }
 
 .table-buku-besar {
@@ -39,7 +55,7 @@ body.dark-mode {
     border-collapse: collapse !important;
     border: 1px solid var(--acc-border) !important;
     color: var(--acc-text) !important;
-    background-color: var(--acc-card-bg) !important;
+    background: transparent !important;
 }
 
 .table-buku-besar th,
@@ -50,7 +66,7 @@ body.dark-mode {
 }
 
 .table-buku-besar thead th {
-    background-color: var(--acc-head-bg) !important;
+    background: var(--acc-head-bg) !important;
     color: var(--acc-text) !important;
     font-weight: 700;
     font-size: 11px;
@@ -58,7 +74,11 @@ body.dark-mode {
     letter-spacing: 0.5px;
 }
 
-.table-buku-besar tbody tr:hover {
+.table-buku-besar tbody td {
+    background-color: var(--acc-td-bg) !important;
+}
+
+.table-buku-besar tbody tr:hover td {
     background-color: var(--acc-hover-bg) !important;
 }
 

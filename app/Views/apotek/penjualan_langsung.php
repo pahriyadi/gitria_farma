@@ -4,69 +4,78 @@
 
 <style>
     /* ========================================================================= */
-    /* KASIR APOTEK: PAPER WHITE & PAPER DARK COMPLIANCE                         */
+    /* KASIR APOTEK: BEE HONEY FROSTED GLASS & DARK GLASS THEME                  */
     /* ========================================================================= */
-    
-    /* Card overrides */
-    .card {
-        box-shadow: none !important;
-        border-radius: 4px !important;
+
+    /* Nested sub-cards & gray/white helper boxes inside Kasir Apotek */
+    body:not(.dark-mode) .card-clean-gray,
+    body:not(.dark-mode) #tab-kasir .card.bg-light,
+    body:not(.dark-mode) #tab-riwayat .card.bg-light,
+    body:not(.dark-mode) .modal .card.bg-light {
+        background: rgba(255, 254, 251, 0.24) !important;
+        backdrop-filter: blur(4px) !important;
+        -webkit-backdrop-filter: blur(4px) !important;
+        border: 1px solid rgba(212, 168, 67, 0.32) !important;
+        border-radius: 12px !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03) !important;
     }
-    body:not(.dark-mode) .card {
-        border: 1px solid #b8b8b8 !important;
-        background-color: #ffffff !important;
-    }
-    body.dark-mode .card,
-    .dark-mode .card {
-        border: 1px solid #374151 !important;
-        background-color: #1f2328 !important;
-        color: #f3f4f6 !important;
+    body:not(.dark-mode) .card-clean-gray > .card-body,
+    body:not(.dark-mode) #tab-kasir .card > .card-body,
+    body:not(.dark-mode) #tab-riwayat .card > .card-body {
+        background-color: transparent !important;
     }
 
-    /* Cards with clean gray background */
-    body:not(.dark-mode) .card-clean-gray {
-        background-color: #f8f9fa !important;
-        border: 1px solid #b8b8b8 !important;
-    }
     body.dark-mode .card-clean-gray,
-    .dark-mode .card-clean-gray {
-        background-color: #181b1f !important;
-        border: 1px solid #374151 !important;
+    .dark-mode .card-clean-gray,
+    body.dark-mode #tab-kasir .card.bg-light,
+    .dark-mode #tab-kasir .card.bg-light {
+        background-color: rgba(15, 23, 42, 0.50) !important;
+        border: 1px solid rgba(212, 168, 67, 0.25) !important;
         color: #f3f4f6 !important;
+        border-radius: 12px !important;
     }
 
-    /* Sub-panels in Summary */
-    body:not(.dark-mode) .panel-clean-box {
-        background-color: #ffffff !important;
-        border: 1px solid #b8b8b8 !important;
-        color: #333333 !important;
+    /* Sub-panels & inner white/light boxes */
+    body:not(.dark-mode) .panel-clean-box,
+    body:not(.dark-mode) #tab-kasir .bg-white,
+    body:not(.dark-mode) #tab-kasir .bg-light:not(input),
+    body:not(.dark-mode) #tab-riwayat .bg-light,
+    body:not(.dark-mode) .modal .bg-light,
+    body:not(.dark-mode) .modal .bg-white {
+        background-color: rgba(255, 254, 251, 0.28) !important;
+        border-color: rgba(212, 168, 67, 0.30) !important;
+        color: #1f2937 !important;
     }
     body.dark-mode .panel-clean-box,
     .dark-mode .panel-clean-box {
-        background-color: #1f2328 !important;
-        border: 1px solid #374151 !important;
+        background-color: rgba(30, 41, 59, 0.55) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
         color: #f3f4f6 !important;
     }
 
-    /* Nav Tabs */
+    /* Nav Tabs (#otc-tab) */
     #otc-tab {
-        border-bottom: 1px solid #b8b8b8;
+        border-bottom: 1px solid rgba(212, 168, 67, 0.30) !important;
+        padding: 8px 12px 0 12px;
+        background: transparent !important;
     }
     body.dark-mode #otc-tab,
     .dark-mode #otc-tab {
-        border-bottom: 1px solid #374151 !important;
+        border-bottom: 1px solid rgba(212, 168, 67, 0.22) !important;
     }
     body:not(.dark-mode) #otc-tab .nav-link {
-        color: #444444;
+        color: #1f2937;
+        border-radius: 8px 8px 0 0;
     }
     body.dark-mode #otc-tab .nav-link,
     .dark-mode #otc-tab .nav-link {
-        color: #9ca3af;
+        color: #cbd5e1;
+        border-radius: 8px 8px 0 0;
     }
     #otc-tab .nav-link.active {
-        background-color: #0d9488 !important;
+        background: linear-gradient(135deg, #0d9488, #0f766e) !important;
         color: #ffffff !important;
-        border-color: #0d9488 !important;
+        border-color: transparent !important;
     }
 
     /* Text adaptive */
@@ -75,14 +84,33 @@
         color: #f3f4f6 !important;
     }
     body:not(.dark-mode) .text-adaptive-dark {
-        color: #333333 !important;
+        color: #1f2937 !important;
     }
 
-    /* Inputs, Selects & Input Groups */
+    /* Inputs, Selects & Input Groups (Light + Dark Glass) */
+    body:not(.dark-mode) #tab-kasir .form-control,
+    body:not(.dark-mode) #tab-kasir .input-group-text,
+    body:not(.dark-mode) .modal .form-control,
+    body:not(.dark-mode) .modal .input-group-text {
+        background-color: rgba(255, 254, 251, 0.38) !important;
+        border-color: rgba(13, 148, 136, 0.25) !important;
+        color: #1f2937 !important;
+    }
+    body:not(.dark-mode) #tab-kasir .form-control:focus,
+    body:not(.dark-mode) .modal .form-control:focus {
+        background-color: rgba(255, 255, 255, 0.70) !important;
+        border-color: #0d9488 !important;
+    }
+    body:not(.dark-mode) #tab-kasir .form-control[readonly],
+    body:not(.dark-mode) #tab-kasir input.bg-light[readonly] {
+        background-color: rgba(254, 243, 199, 0.28) !important;
+        color: #374151 !important;
+    }
+
     body.dark-mode .form-control,
     .dark-mode .form-control {
-        background-color: #262b32 !important;
-        border-color: #374151 !important;
+        background-color: rgba(30, 41, 59, 0.65) !important;
+        border-color: rgba(255, 255, 255, 0.14) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .form-control:focus,
@@ -92,107 +120,52 @@
     }
     body.dark-mode .input-group-text,
     .dark-mode .input-group-text {
-        background-color: #262b32 !important;
-        border-color: #374151 !important;
-        color: #9ca3af !important;
+        background-color: rgba(30, 41, 59, 0.72) !important;
+        border-color: rgba(255, 255, 255, 0.14) !important;
+        color: #cbd5e1 !important;
     }
     body.dark-mode .form-control[readonly],
     .dark-mode .form-control[readonly] {
-        background-color: #181b1f !important;
+        background-color: rgba(15, 23, 42, 0.65) !important;
         color: #9ca3af !important;
     }
 
-    /* Modals */
+    /* Modals Dark Mode */
     body.dark-mode .modal-content,
     .dark-mode .modal-content {
-        background-color: #1f2328 !important;
-        border: 1px solid #374151 !important;
+        background-color: rgba(15, 23, 42, 0.85) !important;
+        border: 1px solid rgba(212, 168, 67, 0.25) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .modal-header,
     .dark-mode .modal-header,
     body.dark-mode .modal-footer,
     .dark-mode .modal-footer {
-        border-color: #374151 !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
     }
     body.dark-mode .modal-footer.bg-light,
     .dark-mode .modal-footer.bg-light {
-        background-color: #181b1f !important;
-    }
-
-    /* Tables (Strict Excel, No Striped) */
-    .table,
-    table.dataTable {
-        border-collapse: collapse !important;
-        width: 100% !important;
-    }
-    body:not(.dark-mode) .table,
-    body:not(.dark-mode) table.dataTable {
-        border: 1.5px solid #a0a0a0 !important;
-        background-color: #ffffff !important;
-    }
-    body.dark-mode .table,
-    body.dark-mode table.dataTable,
-    .dark-mode .table,
-    .dark-mode table.dataTable {
-        border: 1.5px solid #374151 !important;
-        background-color: #1f2328 !important;
-        color: #f3f4f6 !important;
-    }
-    body:not(.dark-mode) .table thead th,
-    body:not(.dark-mode) table.dataTable thead th {
-        background-color: #ffffff !important;
-        color: #333333 !important;
-        border: 1px solid #b0b0b0 !important;
-    }
-    body.dark-mode .table thead th,
-    body.dark-mode table.dataTable thead th,
-    .dark-mode .table thead th,
-    .dark-mode table.dataTable thead th {
-        background-color: #181b1f !important;
-        color: #f3f4f6 !important;
-        border: 1px solid #374151 !important;
-    }
-    body:not(.dark-mode) .table td,
-    body:not(.dark-mode) table.dataTable td {
-        border: 1px solid #b8b8b8 !important;
-        color: #444444 !important;
-        background-color: #ffffff;
-    }
-    body.dark-mode .table td,
-    body.dark-mode table.dataTable td,
-    .dark-mode .table td,
-    .dark-mode table.dataTable td {
-        border: 1px solid #374151 !important;
-        color: #f3f4f6 !important;
-        background-color: #1f2328 !important;
-    }
-    body:not(.dark-mode) .table-hover tbody tr:hover td {
-        background-color: #f0f7f3 !important;
-    }
-    body.dark-mode .table-hover tbody tr:hover td,
-    .dark-mode .table-hover tbody tr:hover td {
-        background-color: #262b32 !important;
+        background-color: rgba(15, 23, 42, 0.65) !important;
     }
     body.dark-mode .badge-light,
     .dark-mode .badge-light {
-        background-color: #262b32 !important;
-        border-color: #374151 !important;
+        background-color: rgba(30, 41, 59, 0.65) !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
         color: #d1d5db !important;
     }
     body.dark-mode .bg-light,
     .dark-mode .bg-light {
-        background-color: #181b1f !important;
+        background-color: rgba(15, 23, 42, 0.55) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .bg-white,
     .dark-mode .bg-white {
-        background-color: #1f2328 !important;
+        background-color: rgba(30, 41, 59, 0.55) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .border,
     .dark-mode .border {
-        border-color: #374151 !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
     }
     body.dark-mode .text-dark,
     .dark-mode .text-dark {
@@ -226,7 +199,7 @@
     <div class="container-fluid">
 
         <?php if (session()->getFlashdata('last_sale_id')): ?>
-            <div id="sale-success-banner" class="card mb-3 p-3" style="background:#ffffff; border:1px solid #b8b8b8; border-left:5px solid #0d9f4f; border-radius:4px; box-shadow:none; animation: slideInDown 0.3s ease-out;">
+            <div id="sale-success-banner" class="card mb-3 p-3" style="border-left:5px solid #0d9f4f !important; animation: slideInDown 0.3s ease-out;">
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
                     <div class="d-flex align-items-start mb-2 mb-md-0">
                         <span class="d-inline-flex align-items-center justify-content-center mr-3 mt-1" style="background:#e6f4ea; color:#076e34; width:38px; height:38px; border-radius:50%; font-size:18px; flex-shrink:0;">

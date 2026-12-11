@@ -768,49 +768,51 @@ function viewVoidDetail(id) {
 .nav-tabs-modern .nav-link:hover {
     color: #00796b;
     border-bottom: 3px solid #b2dfdb;
-    background-color: #f8f9fa;
+    background-color: rgba(254, 243, 199, 0.28);
 }
 body:not(.dark-mode) .nav-tabs-modern .nav-link.active {
-    color: #00796b !important;
-    border-bottom: 3px solid #20c997 !important;
-    background-color: #ffffff !important;
+    color: #0f766e !important;
+    border-bottom: 3px solid #0d9488 !important;
+    background-color: rgba(255, 254, 251, 0.45) !important;
 }
 
 /* ========================================================================== */
-/* STRICT TABLE CLEAN GRID SPECIFICATION (desain_tabel.md)                   */
+/* TABLE CLEAN GRID (BEE HONEY GLASS)                                        */
 /* ========================================================================== */
 .table-clean-grid {
     border-collapse: collapse !important;
-    border: 1px solid #b8b8b8 !important;
+    border: 1px solid rgba(212, 168, 67, 0.30) !important;
 }
 .table-clean-grid th,
 .table-clean-grid td {
-    border: 1px solid #b8b8b8 !important;
+    border: 1px solid rgba(212, 168, 67, 0.25) !important;
     vertical-align: middle;
 }
 .table-clean-grid thead th {
-    background-color: #f8fafc;
-    color: #334155;
-    border-bottom: 2px solid #b8b8b8 !important;
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.52), rgba(204, 251, 241, 0.42)) !important;
+    color: #1f2937 !important;
+    border-bottom: 2px solid rgba(212, 168, 67, 0.35) !important;
 }
 .void-alert-guide {
-    background-color: #fef2f2;
-    border: 1px solid #fecaca;
+    background-color: rgba(254, 242, 242, 0.50);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(254, 202, 202, 0.70);
     color: #991b1b;
 }
 .void-total-badge {
-    background-color: #fee2e2;
+    background-color: rgba(254, 226, 226, 0.60);
     color: #b91c1c;
-    border: 1px solid #fca5a5;
+    border: 1px solid rgba(252, 165, 165, 0.70);
 }
 .void-reason-badge {
-    background-color: #f1f5f9;
+    background-color: rgba(255, 254, 251, 0.38);
     color: #334155;
-    border: 1px solid #e2e8f0;
+    border: 1px solid rgba(212, 168, 67, 0.30);
 }
 .void-filter-card {
-    background-color: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: rgba(255, 254, 251, 0.34);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.65);
 }
 
 /* ========================================================================== */

@@ -214,6 +214,20 @@ if (!function_exists('clinic_latest_update_info')) {
             try {
                 $db = \Config\Database::connect('default');
                 if ($db->tableExists('system_updates')) {
+                    // Auto-seed log rilis v2.13.0 otomatis saat sistem pertama kali dibuka setelah deploy
+                    $hasV2130 = $db->table('system_updates')->where('version', 'v2.13.0')->countAllResults();
+                    if ($hasV2130 === 0 && class_exists(\App\Database\Seeds\UpdateV2130Seeder::class)) {
+                        try {
+                            ob_start();
+                            \Config\Database::seeder()->call(\App\Database\Seeds\UpdateV2130Seeder::class);
+                            ob_end_clean();
+                        } catch (\Throwable $se) {
+                            if (ob_get_level() > 0) {
+                                ob_end_clean();
+                            }
+                        }
+                    }
+
                     $row = $db->table('system_updates')
                               ->where('is_published', 1)
                               ->orderBy('release_date', 'DESC')
@@ -504,7 +518,7 @@ if (!function_exists('landing_page_defaults')) {
                     'desc'       => 'Unit kecantikan dan perawatan kulit dengan formulasi produk skincare racikan sendiri yang aman dan teruji. Melayani pembelian langsung (offline) di klinik maupun pemesanan online.',
                     'highlights' => 'Produk Skincare Buatan Sendiri|Penjualan Online & Offline|Konsultasi Estetika Klinis',
                     'badge'      => 'Unit Skincare & Estetika',
-                    'icon'       => 'fas fa-sparkles',
+                    'icon'       => 'fas fa-spa',
                     'accent'     => '#D97706',
                     'cta_text'   => 'Konsultasi & Order',
                     'cta_link'   => 'https://api.whatsapp.com/send?text=Halo%20Gitria%20Derma,%20saya%20ingin%20konsultasi%20produk%20skincare.',
@@ -671,6 +685,17 @@ if (!function_exists('landing_page_defaults')) {
             'lp_footer_satusehat'      => 'Terintegrasi SATUSEHAT Kemenkes RI',
             'lp_footer_copyright'      => '2026 PT. ARM ERA KORPORAT',
             'lp_wa_greeting'           => 'Halo Admin Gitria Klinik, saya ingin berkonsultasi mengenai layanan medis.',
+            'lp_logo_mode'             => 'logo_and_text',
+            'lp_logo_shape'            => 'auto',
+            'lp_logo_height'           => '42',
+            'lp_login_corp_badge'      => 'PT. ARM ERA KORPORAT',
+            'lp_login_heading_line1'   => 'Portal Manajemen',
+            'lp_login_heading_highlight' => 'Klinik, Derma & Farma',
+            'lp_login_subtext'         => 'Sistem informasi terintegrasi untuk operasional harian, Rekam Medis Elektronik (RME), produk skincare, farmasi e-Resep, dan akuntansi.',
+            'lp_login_form_title'      => 'Selamat Datang',
+            'lp_login_form_subtitle'   => 'Masukkan username dan kata sandi akun petugas Anda.',
+            'lp_login_trust_title'     => 'Autentikasi Terproteksi & Terenkripsi',
+            'lp_login_trust_desc'      => 'Proteksi Brute-Force, CSRF Token, dan Audit Log Terverifikasi.',
         ];
     }
 }

@@ -2,68 +2,72 @@
 
 <?= $this->section('content') ?>
 <style>
-    /* Theme Variables for Paper Light and Paper Dark */
+    /* Theme Variables for Bee Honey Frosted Glass & Dark Glass */
     :root {
-        --pos-canvas-bg: #f4f6f9;
-        --pos-card-bg: #ffffff;
-        --pos-card-header: #ffffff;
-        --pos-border: #b8b8b8;
-        --pos-border-td: #c8c8c8;
-        --pos-border-th: #b0b0b0;
-        --pos-text: #212529;
-        --pos-text-muted: #6c757d;
-        --pos-th-bg: #f8fafc;
-        --pos-hover-bg: #f0f7f3;
-        --pos-box-bg: #f8fafc;
-        --pos-input-bg: #ffffff;
+        --pos-card-bg: rgba(255, 254, 251, 0.34);
+        --pos-sub-bg: rgba(255, 254, 251, 0.24);
+        --pos-border: rgba(212, 168, 67, 0.30);
+        --pos-card-border: rgba(255, 255, 255, 0.65);
+        --pos-border-td: rgba(212, 168, 67, 0.25);
+        --pos-border-th: rgba(212, 168, 67, 0.30);
+        --pos-text: #1f2937;
+        --pos-text-muted: #4b5563;
+        --pos-th-bg: linear-gradient(135deg, rgba(254, 243, 199, 0.52), rgba(204, 251, 241, 0.42));
+        --pos-td-bg: rgba(255, 254, 251, 0.22);
+        --pos-hover-bg: rgba(254, 243, 199, 0.35);
+        --pos-box-bg: rgba(255, 254, 251, 0.26);
+        --pos-input-bg: rgba(255, 254, 251, 0.40);
     }
 
     body.dark-mode {
-        --pos-canvas-bg: #14171a;
-        --pos-card-bg: #1f2328;
-        --pos-card-header: #1f2328;
-        --pos-border: #374151;
-        --pos-border-td: #374151;
-        --pos-border-th: #374151;
+        --pos-card-bg: rgba(15, 23, 42, 0.55);
+        --pos-sub-bg: rgba(30, 41, 59, 0.50);
+        --pos-border: rgba(212, 168, 67, 0.25);
+        --pos-card-border: rgba(212, 168, 67, 0.25);
+        --pos-border-td: rgba(255, 255, 255, 0.12);
+        --pos-border-th: rgba(255, 255, 255, 0.14);
         --pos-text: #f0f6fc;
         --pos-text-muted: #9ca3af;
-        --pos-th-bg: #181b1f;
-        --pos-hover-bg: #262c36;
-        --pos-box-bg: #181b1f;
-        --pos-input-bg: #181b1f;
+        --pos-th-bg: rgba(15, 23, 42, 0.72);
+        --pos-td-bg: rgba(15, 23, 42, 0.42);
+        --pos-hover-bg: rgba(30, 41, 59, 0.65);
+        --pos-box-bg: rgba(30, 41, 59, 0.55);
+        --pos-input-bg: rgba(30, 41, 59, 0.65);
     }
 
     /* Container Card Styling */
     .pos-card {
-        background-color: var(--pos-card-bg) !important;
-        border: 1px solid var(--pos-border) !important;
-        border-radius: 4px !important;
-        box-shadow: none !important;
+        background: var(--pos-card-bg) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid var(--pos-card-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
         transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
     .pos-card .card-header {
-        background-color: var(--pos-card-header) !important;
+        background: transparent !important;
         border-bottom: 1px solid var(--pos-border) !important;
         color: var(--pos-text) !important;
     }
 
     .pos-card .card-body {
-        background-color: var(--pos-card-bg) !important;
+        background: transparent !important;
         color: var(--pos-text) !important;
     }
 
-    /* Table Specification compliant with desain_tabel.md (0 table-striped) */
+    /* Table Styling */
     .table-resto {
         border-collapse: collapse !important;
-        background-color: var(--pos-card-bg) !important;
+        background: transparent !important;
         width: 100% !important;
-        border: 1.5px solid var(--pos-border) !important;
+        border: 1px solid var(--pos-border) !important;
         margin-bottom: 0 !important;
     }
 
     .table-resto thead th {
-        background-color: var(--pos-th-bg) !important;
+        background: var(--pos-th-bg) !important;
         color: var(--pos-text) !important;
         border: 1px solid var(--pos-border-th) !important;
         font-weight: 600 !important;
@@ -72,7 +76,7 @@
     }
 
     .table-resto tbody td {
-        background-color: var(--pos-card-bg) !important;
+        background-color: var(--pos-td-bg) !important;
         color: var(--pos-text) !important;
         border: 1px solid var(--pos-border-td) !important;
         padding: 8px 10px !important;
@@ -85,33 +89,49 @@
 
     /* Product Cards Styling */
     .product-card-clickable {
-        background-color: var(--pos-card-bg) !important;
+        background: var(--pos-sub-bg) !important;
+        backdrop-filter: blur(4px) !important;
+        -webkit-backdrop-filter: blur(4px) !important;
         border: 1px solid var(--pos-border) !important;
-        border-radius: 4px !important;
-        box-shadow: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03) !important;
         cursor: pointer;
         transition: all 0.2s ease;
         color: var(--pos-text) !important;
     }
 
     .product-card-clickable:hover {
-        border-color: #0d9f4f !important;
-        background-color: var(--pos-hover-bg) !important;
+        border-color: #0d9488 !important;
+        background: var(--pos-hover-bg) !important;
         transform: translateY(-2px);
-        box-shadow: 0 4px 10px rgba(13, 159, 79, 0.15) !important;
+        box-shadow: 0 4px 12px rgba(13, 148, 136, 0.15) !important;
     }
 
     .pos-box {
-        background-color: var(--pos-box-bg) !important;
+        background: var(--pos-box-bg) !important;
         border: 1px solid var(--pos-border) !important;
-        border-radius: 4px !important;
+        border-radius: 12px !important;
         color: var(--pos-text) !important;
     }
 
-    /* Dark Mode Form & Modal Controls */
+    /* Form & Modal Controls (Light & Dark Glass) */
+    body:not(.dark-mode) .pos-card .form-control,
+    body:not(.dark-mode) .pos-card .input-group-text,
+    body:not(.dark-mode) .modal .form-control,
+    body:not(.dark-mode) .modal .input-group-text {
+        background-color: var(--pos-input-bg) !important;
+        border-color: rgba(13, 148, 136, 0.25) !important;
+        color: var(--pos-text) !important;
+    }
+    body:not(.dark-mode) .pos-card .form-control:focus,
+    body:not(.dark-mode) .modal .form-control:focus {
+        background-color: rgba(255, 255, 255, 0.72) !important;
+        border-color: #0d9488 !important;
+    }
+
     body.dark-mode .form-control {
         background-color: var(--pos-input-bg) !important;
-        border-color: var(--pos-border) !important;
+        border-color: rgba(255, 255, 255, 0.14) !important;
         color: var(--pos-text) !important;
     }
 
@@ -122,23 +142,23 @@
 
     body.dark-mode .input-group-text {
         background-color: var(--pos-th-bg) !important;
-        border-color: var(--pos-border) !important;
+        border-color: rgba(255, 255, 255, 0.14) !important;
         color: var(--pos-text-muted) !important;
     }
 
     body.dark-mode .modal-content {
-        background-color: var(--pos-card-bg) !important;
+        background-color: rgba(15, 23, 42, 0.85) !important;
         border: 1px solid var(--pos-border) !important;
         color: var(--pos-text) !important;
     }
 
     body.dark-mode .modal-header {
-        border-bottom: 1px solid var(--pos-border) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
     }
 
     body.dark-mode .modal-footer {
-        background-color: var(--pos-card-bg) !important;
-        border-top: 1px solid var(--pos-border) !important;
+        background-color: rgba(15, 23, 42, 0.65) !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
     }
 
     body.dark-mode .close {
@@ -150,7 +170,7 @@
     #categoryTabs .nav-link {
         color: var(--pos-text-muted);
         border: 1px solid transparent;
-        border-radius: 4px;
+        border-radius: 8px;
         padding: 6px 12px;
         font-size: 13px;
         margin-right: 4px;
@@ -165,9 +185,9 @@
     }
 
     #categoryTabs .nav-link.active {
-        background-color: #0d9488 !important;
+        background: linear-gradient(135deg, #0d9488, #0f766e) !important;
         color: #ffffff !important;
-        border-color: #0d9488 !important;
+        border-color: transparent !important;
     }
 
     body.dark-mode #categoryTabs .nav-link {
@@ -175,7 +195,7 @@
     }
 
     body.dark-mode #categoryTabs .nav-link.active {
-        background-color: #0d9488 !important;
+        background: linear-gradient(135deg, #0d9488, #0f766e) !important;
         color: #ffffff !important;
     }
 

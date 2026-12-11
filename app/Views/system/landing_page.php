@@ -191,6 +191,15 @@ $lpDefaults = $lpDefaults ?? landing_page_defaults();
     <div class="lp-preview-pane">
         <div class="lp-preview-toolbar">
             <div class="d-flex align-items-center flex-wrap" style="gap: 6px;">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Page Preview">
+                    <button type="button" class="btn btn-outline-primary active lp-page-btn" data-page="landing" title="Preview Landing Page">
+                        <i class="fas fa-globe mr-1"></i> Landing
+                    </button>
+                    <button type="button" class="btn btn-outline-primary lp-page-btn" data-page="login" title="Preview Halaman Login">
+                        <i class="fas fa-right-to-bracket mr-1"></i> Login
+                    </button>
+                </div>
+
                 <div class="btn-group btn-group-sm" role="group" aria-label="Viewport">
                     <button type="button" class="btn btn-outline-secondary active lp-vp-btn" data-vp="desktop" title="Tampilan Desktop">
                         <i class="fas fa-desktop"></i>
@@ -249,6 +258,7 @@ $lpDefaults = $lpDefaults ?? landing_page_defaults();
             <button type="button" class="lp-tab-btn" data-tab="tab-units"><i class="fas fa-sitemap mr-1"></i> Unit</button>
             <button type="button" class="lp-tab-btn" data-tab="tab-layanan"><i class="fas fa-grid-2 mr-1"></i> Layanan</button>
             <button type="button" class="lp-tab-btn" data-tab="tab-gallery"><i class="fas fa-images mr-1"></i> Galeri</button>
+            <button type="button" class="lp-tab-btn" data-tab="tab-login"><i class="fas fa-image mr-1"></i> Logo &amp; Login</button>
             <button type="button" class="lp-tab-btn" data-tab="tab-sections"><i class="fas fa-layer-group mr-1"></i> Lainnya</button>
             <button type="button" class="lp-tab-btn" data-tab="tab-footer"><i class="fas fa-shoe-prints mr-1"></i> Footer</button>
         </div>
@@ -422,6 +432,86 @@ $lpDefaults = $lpDefaults ?? landing_page_defaults();
                 <div id="lpGalleryItemsContainer"></div>
             </div>
 
+            <!-- TAB 2C: LOGO & HALAMAN LOGIN -->
+            <div class="lp-tab-panel" id="tab-login">
+                <div class="lp-group-card">
+                    <div class="lp-group-title"><span>Logo Perusahaan / Klinik</span></div>
+                    <?php $currentLogoUrl = clinic_logo(); ?>
+                    <div class="p-3 mb-2 text-center bg-white border rounded" style="min-height: 76px; display: flex; align-items: center; justify-content: center;">
+                        <img src="<?= esc($currentLogoUrl) ?>" alt="Preview Logo" id="studioLogoPreview" style="<?= $currentLogoUrl ? '' : 'display:none;' ?> max-height: 60px; width: auto; max-width: 100%; object-fit: contain;">
+                        <span id="studioLogoEmpty" class="text-xs text-muted" style="<?= $currentLogoUrl ? 'display:none;' : '' ?>">Belum ada logo diunggah (menggunakan ikon default)</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-2" style="gap: 6px;">
+                        <label class="btn btn-xs btn-primary font-weight-bold mb-0 flex-grow-1" style="cursor:pointer;">
+                            <i class="fas fa-upload mr-1"></i> Upload Logo Sendiri
+                            <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="d-none" id="lpLogoUploadInput">
+                        </label>
+                        <button type="button" class="btn btn-xs btn-outline-danger font-weight-bold" id="lpRemoveLogoBtn" style="<?= $currentLogoUrl ? '' : 'display:none;' ?>">
+                            <i class="fas fa-trash mr-1"></i> Hapus
+                        </button>
+                    </div>
+                    <small class="text-muted d-block mb-2" style="font-size: 11px;">Mendukung logo kotak, memanjang (horizontal), maupun bundar — ukuran otomatis mengikuti rasio asli gambar.</small>
+
+                    <div class="form-row mb-2">
+                        <div class="col-6">
+                            <label class="text-xs font-weight-bold mb-1">Tampilan di Navbar</label>
+                            <select class="form-control form-control-sm lp-input" data-key="lp_logo_mode">
+                                <option value="logo_and_text" <?= ($lp['lp_logo_mode'] ?? 'logo_and_text') === 'logo_and_text' ? 'selected' : '' ?>>Logo + Teks Nama</option>
+                                <option value="logo_only" <?= ($lp['lp_logo_mode'] ?? '') === 'logo_only' ? 'selected' : '' ?>>Logo Saja (Memanjang)</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="text-xs font-weight-bold mb-1">Bentuk Bingkai</label>
+                            <select class="form-control form-control-sm lp-input" data-key="lp_logo_shape">
+                                <option value="auto" <?= ($lp['lp_logo_shape'] ?? 'auto') === 'auto' ? 'selected' : '' ?>>Asli / Tanpa Potong</option>
+                                <option value="rounded" <?= ($lp['lp_logo_shape'] ?? '') === 'rounded' ? 'selected' : '' ?>>Kotak Membulat</option>
+                                <option value="circle" <?= ($lp['lp_logo_shape'] ?? '') === 'circle' ? 'selected' : '' ?>>Bundar / Lingkaran</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="text-xs font-weight-bold mb-1">Tinggi Logo (px): <span id="lpLogoHeightVal"><?= esc($lp['lp_logo_height'] ?? '42') ?></span>px</label>
+                        <input type="range" class="custom-range lp-input" min="24" max="90" step="2" data-key="lp_logo_height" value="<?= esc($lp['lp_logo_height'] ?? '42') ?>" oninput="document.getElementById('lpLogoHeightVal').textContent=this.value">
+                    </div>
+                </div>
+
+                <div class="lp-group-card mb-0">
+                    <div class="lp-group-title"><span>Teks Halaman Login</span></div>
+                    <div class="form-group mb-2">
+                        <label class="text-xs font-weight-bold mb-1">Badge Perusahaan (Kiri Atas)</label>
+                        <input type="text" class="form-control form-control-sm lp-input" data-key="lp_login_corp_badge" value="<?= esc($lp['lp_login_corp_badge']) ?>">
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="text-xs font-weight-bold mb-1">Judul Kiri Baris 1</label>
+                        <input type="text" class="form-control form-control-sm lp-input" data-key="lp_login_heading_line1" value="<?= esc($lp['lp_login_heading_line1']) ?>">
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="text-xs font-weight-bold mb-1">Judul Kiri Sorotan</label>
+                        <input type="text" class="form-control form-control-sm lp-input" data-key="lp_login_heading_highlight" value="<?= esc($lp['lp_login_heading_highlight']) ?>">
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="text-xs font-weight-bold mb-1">Deskripsi Panel Kiri</label>
+                        <textarea class="form-control form-control-sm lp-input" rows="2" data-key="lp_login_subtext"><?= esc($lp['lp_login_subtext']) ?></textarea>
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="text-xs font-weight-bold mb-1">Judul Form Login (Kanan)</label>
+                        <input type="text" class="form-control form-control-sm lp-input" data-key="lp_login_form_title" value="<?= esc($lp['lp_login_form_title']) ?>">
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="text-xs font-weight-bold mb-1">Subjudul Form Login</label>
+                        <input type="text" class="form-control form-control-sm lp-input" data-key="lp_login_form_subtitle" value="<?= esc($lp['lp_login_form_subtitle']) ?>">
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="text-xs font-weight-bold mb-1">Judul Keamanan Bawah</label>
+                        <input type="text" class="form-control form-control-sm lp-input" data-key="lp_login_trust_title" value="<?= esc($lp['lp_login_trust_title']) ?>">
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="text-xs font-weight-bold mb-1">Keterangan Keamanan Bawah</label>
+                        <input type="text" class="form-control form-control-sm lp-input" data-key="lp_login_trust_desc" value="<?= esc($lp['lp_login_trust_desc']) ?>">
+                    </div>
+                </div>
+            </div>
+
             <!-- TAB 3: DOKTER, ARTIKEL, ALUR & TARIF -->
             <div class="lp-tab-panel" id="tab-sections">
                 <!-- Dokter -->
@@ -570,7 +660,9 @@ $lpDefaults = $lpDefaults ?? landing_page_defaults();
     const initialState = <?= json_encode($lp, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
     const defaultState = <?= json_encode($lpDefaults, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
     let lpState = JSON.parse(JSON.stringify(initialState));
+    lpState.__clinic_logo_url = <?= json_encode((string) clinic_logo()) ?>;
     let previewTheme = 'light';
+    let currentPreviewPage = 'landing';
 
     const frame = document.getElementById('lpPreviewFrame');
     const frameWrap = document.getElementById('lpFrameWrap');
@@ -808,15 +900,94 @@ $lpDefaults = $lpDefaults ?? landing_page_defaults();
         renderAlurItemsEditor();
     }
 
+    function switchPreviewPage(page) {
+        if (!frame || currentPreviewPage === page) return;
+        currentPreviewPage = page;
+        document.querySelectorAll('.lp-page-btn').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-page') === page);
+        });
+        frame.src = page === 'login' ? '<?= base_url('login?lp_preview=1') ?>' : '<?= base_url('?lp_preview=1') ?>';
+    }
+
+    document.querySelectorAll('.lp-page-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            switchPreviewPage(btn.getAttribute('data-page'));
+        });
+    });
+
     // Tab switching
     document.querySelectorAll('.lp-tab-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
             document.querySelectorAll('.lp-tab-btn').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.lp-tab-panel').forEach(p => p.classList.remove('active'));
             btn.classList.add('active');
-            const target = document.getElementById(btn.getAttribute('data-tab'));
+            const tabId = btn.getAttribute('data-tab');
+            const target = document.getElementById(tabId);
             if (target) target.classList.add('active');
+            if (tabId === 'tab-login') {
+                switchPreviewPage('login');
+            }
         });
+    });
+
+    // Upload & Hapus Logo Resmi
+    document.getElementById('lpLogoUploadInput')?.addEventListener('change', async function() {
+        const file = this.files && this.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('logo', file);
+        const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+        const headers = { 'X-Requested-With': 'XMLHttpRequest' };
+        if (csrfMeta) headers['X-CSRF-TOKEN'] = csrfMeta.getAttribute('content');
+
+        try {
+            const res = await fetch('<?= base_url('system/landing-page/upload-logo') ?>', {
+                method: 'POST',
+                headers: headers,
+                body: formData
+            });
+            const data = await res.json();
+            if (data.csrf_hash && csrfMeta) csrfMeta.setAttribute('content', data.csrf_hash);
+            if (res.ok && data.status === 'success') {
+                lpState.__clinic_logo_url = data.full_url;
+                const prev = document.getElementById('studioLogoPreview');
+                const emp = document.getElementById('studioLogoEmpty');
+                const rem = document.getElementById('lpRemoveLogoBtn');
+                if (prev) { prev.src = data.full_url; prev.style.display = 'block'; }
+                if (emp) emp.style.display = 'none';
+                if (rem) rem.style.display = '';
+                pushPreview();
+            } else {
+                alert(data.message || 'Gagal mengunggah logo.');
+            }
+        } catch (err) {
+            alert('Terjadi kesalahan saat mengunggah logo.');
+        }
+        this.value = '';
+    });
+
+    document.getElementById('lpRemoveLogoBtn')?.addEventListener('click', async function() {
+        const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+        const headers = { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+        if (csrfMeta) headers['X-CSRF-TOKEN'] = csrfMeta.getAttribute('content');
+        try {
+            const res = await fetch('<?= base_url('system/landing-page/remove-logo') ?>', {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify({})
+            });
+            const data = await res.json();
+            if (data.csrf_hash && csrfMeta) csrfMeta.setAttribute('content', data.csrf_hash);
+            lpState.__clinic_logo_url = '';
+            const prev = document.getElementById('studioLogoPreview');
+            const emp = document.getElementById('studioLogoEmpty');
+            if (prev) { prev.src = ''; prev.style.display = 'none'; }
+            if (emp) emp.style.display = '';
+            this.style.display = 'none';
+            pushPreview();
+        } catch (err) {
+            alert('Gagal menghapus logo.');
+        }
     });
 
     // Viewport switching
@@ -870,14 +1041,16 @@ $lpDefaults = $lpDefaults ?? landing_page_defaults();
         pushPreview();
     });
 
-    // Bind scalar inputs
+    // Bind scalar inputs (input & select/range change)
     document.querySelectorAll('.lp-input').forEach(function(el) {
-        el.addEventListener('input', function() {
+        const handler = function() {
             const key = el.getAttribute('data-key');
             lpState[key] = el.value;
             markDirty(true);
             pushPreview();
-        });
+        };
+        el.addEventListener('input', handler);
+        el.addEventListener('change', handler);
     });
 
     // Bind section visibility switches

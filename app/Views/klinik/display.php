@@ -29,14 +29,14 @@
 
     <style>
         :root {
-            --primary: #00875a;
-            --primary-dark: #004d33;
-            --teal-accent: #20c997;
-            --accent-gold: #ffab00;
-            --bg-dark: #06152b;
-            --card-dark: #0b2240;
-            --card-glass: rgba(14, 39, 73, 0.88);
-            --border-glass: rgba(32, 201, 151, 0.25);
+            --primary: #0B6F68;
+            --primary-dark: #063F3C;
+            --teal-accent: #2dd4bf;
+            --accent-gold: #F1BD26;
+            --bg-dark: #042927;
+            --card-dark: #063F3C;
+            --card-glass: rgba(6, 63, 60, 0.65);
+            --border-glass: rgba(255, 255, 255, 0.20);
             --text-light: #ffffff;
         }
 
@@ -47,7 +47,12 @@
 
         body {
             font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at top right, #0e315b 0%, #06152b 100%);
+            background-color: #042927;
+            background-image:
+                radial-gradient(ellipse 55% 55% at 15% 20%, rgba(241, 189, 38, 0.18) 0%, transparent 65%),
+                radial-gradient(ellipse 55% 55% at 85% 80%, rgba(20, 184, 166, 0.20) 0%, transparent 65%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%23F1BD26' stroke-opacity='0.075' stroke-width='1.1'%3E%3Cpath d='M28 0l28 16.3v32.7L28 65.3 0 49V16.3L28 0zm0 98l28-16.3V49L28 32.7 0 49v32.7L28 98z'/%3E%3C/g%3E%3C/svg%3E"),
+                linear-gradient(145deg, #042927 0%, #063F3C 50%, #095853 100%);
             color: var(--text-light);
             margin: 0;
             padding: 0;
@@ -58,12 +63,14 @@
             justify-content: space-between;
         }
 
-        /* 1. TOP HEADER BAR */
+        /* 1. TOP HEADER BAR (Frosted Deep Emerald Glass) */
         .tv-header {
-            background: linear-gradient(90deg, #003624 0%, #006644 50%, #004d33 100%);
+            background: rgba(6, 63, 60, 0.78);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
             padding: 8px 24px;
-            box-shadow: 0 4px 25px rgba(0,0,0,0.5);
-            border-bottom: 2px solid rgba(32, 201, 151, 0.4);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+            border-bottom: 2px solid rgba(241, 189, 38, 0.45);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -81,19 +88,19 @@
         }
         .clinic-tagline {
             font-size: 12px;
-            color: #b3ffdf;
-            font-weight: 500;
+            color: #F1BD26;
+            font-weight: 600;
             letter-spacing: 0.5px;
         }
         .digital-clock {
             font-family: 'JetBrains Mono', monospace;
             font-size: 26px;
             font-weight: 800;
-            color: #fffae6;
-            background: rgba(0,0,0,0.35);
+            color: #FFFBEB;
+            background: rgba(4, 41, 39, 0.55);
             padding: 2px 14px;
-            border-radius: 8px;
-            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            border: 1px solid rgba(241, 189, 38, 0.35);
             letter-spacing: 1px;
         }
 
@@ -117,11 +124,11 @@
 
         .ad-video-wrapper {
             flex: 1;
-            background: #000000;
-            border-radius: 16px;
+            background: #042927;
+            border-radius: 18px;
             overflow: hidden;
-            border: 2px solid rgba(32, 201, 151, 0.35);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1.5px solid rgba(241, 189, 38, 0.35);
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.4);
             position: relative;
             display: flex;
             align-items: center;
@@ -153,17 +160,17 @@
             justify-content: flex-end;
         }
         .slide-overlay-content {
-            background: linear-gradient(0deg, rgba(6, 21, 43, 0.95) 0%, rgba(6, 21, 43, 0.6) 60%, transparent 100%);
+            background: linear-gradient(0deg, rgba(4, 41, 39, 0.94) 0%, rgba(6, 63, 60, 0.62) 60%, transparent 100%);
             padding: 24px 30px;
         }
         .slide-badge {
-            background: #20c997;
-            color: #06152b;
+            background: #F1BD26;
+            color: #063F3C;
             font-size: 13px;
             font-weight: 800;
             text-transform: uppercase;
             padding: 4px 12px;
-            border-radius: 6px;
+            border-radius: 8px;
             display: inline-block;
             margin-bottom: 8px;
             letter-spacing: 1px;
@@ -233,13 +240,15 @@
             height: 100%;
         }
 
-        /* BIG HERO CALLING CARD */
+        /* BIG HERO CALLING CARD (Frosted Deep Emerald + Honey Gold Glass) */
         .hero-call-card {
-            background: linear-gradient(135deg, rgba(0, 77, 51, 0.95) 0%, rgba(14, 39, 73, 0.95) 100%);
-            border: 3px solid #20c997;
-            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(6, 63, 60, 0.80) 0%, rgba(11, 111, 104, 0.72) 100%);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 2.5px solid #F1BD26;
+            border-radius: 18px;
             padding: 14px 18px;
-            box-shadow: 0 0 25px rgba(32, 201, 151, 0.3);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), 0 0 24px rgba(241, 189, 38, 0.25);
             text-align: center;
             transition: all 0.4s ease;
             position: relative;
@@ -316,9 +325,11 @@
 
         .mini-poly-card {
             background: var(--card-glass);
-            border-radius: 12px;
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border-radius: 14px;
             border: 1.5px solid var(--border-glass);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
             overflow: hidden;
             display: flex;
             flex-direction: column;
@@ -327,12 +338,12 @@
             height: 124px;
         }
         .mini-poly-card.active-poli {
-            border-color: #20c997;
-            box-shadow: 0 0 15px rgba(32, 201, 151, 0.25);
+            border-color: #2dd4bf;
+            box-shadow: 0 0 15px rgba(45, 212, 191, 0.28);
         }
         .mini-poly-card.calling-poli {
-            border-color: #ffab00;
-            box-shadow: 0 0 20px rgba(255, 171, 0, 0.5);
+            border-color: #F1BD26;
+            box-shadow: 0 0 20px rgba(241, 189, 38, 0.55);
             animation: miniBlink 1.5s infinite alternate;
         }
         @keyframes miniBlink {
@@ -341,7 +352,7 @@
         }
 
         .mini-card-head {
-            background: rgba(0, 54, 36, 0.9);
+            background: rgba(4, 41, 39, 0.80);
             color: #ffffff;
             padding: 5px 8px;
             font-family: 'Outfit', sans-serif;
@@ -397,12 +408,13 @@
 
         /* 3. RUNNING TEXT FOOTER */
         .tv-footer {
-            background: #002014;
-            border-top: 2px solid #20c997;
+            background: rgba(4, 41, 39, 0.92);
+            backdrop-filter: blur(12px);
+            border-top: 2px solid #F1BD26;
             padding: 4px 0;
             font-size: 14px;
             font-weight: 600;
-            color: #ffffff;
+            color: #FFFBEB;
             height: 36px;
             flex-shrink: 0;
             display: flex;

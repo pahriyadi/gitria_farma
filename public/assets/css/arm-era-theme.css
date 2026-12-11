@@ -1,0 +1,850 @@
+/* ==========================================================================
+   ARM ERA KORPORAT — GITRIA GLASSMORPHISM & HONEYCOMB ERP THEME
+   Menyelaraskan seluruh komponen internal (Sidebar, Navbar, Main, Card,
+   Modal, Tabel, Button, Form) dengan tema Landing Page & Login.
+   ========================================================================== */
+
+:root {
+    --arm-teal: #0B6F68;
+    --arm-teal-dark: #063F3C;
+    --arm-teal-light: #15857C;
+    --arm-gold: #E4B641;
+    --arm-gold-bright: #F1BD26;
+    --arm-ivory: #FAF6EC;
+    --arm-sand: #F3EDE0;
+    --arm-ink: #16302F;
+    --arm-muted: #5F7775;
+    --arm-border: #E8E4D8;
+}
+
+/* 1. Main Content Area (Champagne Sand Honeycomb + Rich Ambient Gold & Teal Glows) */
+body:not(.dark-mode) .content-wrapper,
+body:not(.dark-mode).layout-footer-fixed .content-wrapper {
+    background-color: #EFE6D5 !important;
+    background-image:
+        radial-gradient(ellipse 48% 52% at 18% 22%, rgba(241, 189, 38, 0.36) 0%, transparent 65%),
+        radial-gradient(ellipse 48% 52% at 85% 30%, rgba(11, 111, 104, 0.26) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 48% at 48% 85%, rgba(228, 182, 65, 0.26) 0%, transparent 65%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%230B6F68' stroke-opacity='0.15' stroke-width='1.2'%3E%3Cpath d='M28 0l28 16.3v32.7L28 65.3 0 49V16.3L28 0zm0 98l28-16.3V49L28 32.7 0 49v32.7L28 98z'/%3E%3C/g%3E%3C/svg%3E") !important;
+    background-attachment: fixed !important;
+    color: var(--arm-ink);
+}
+
+/* Pastikan wrapper dalam (.content, .content-header, .container-fluid) transparan agar background Bee Honey tidak tertutup */
+body:not(.dark-mode) .content-wrapper > .content,
+body:not(.dark-mode) .content-wrapper > .content-header,
+body:not(.dark-mode) .content-wrapper .content,
+body:not(.dark-mode) .content-wrapper .container-fluid,
+body.dark-mode .content-wrapper > .content,
+body.dark-mode .content-wrapper > .content-header,
+body.dark-mode .content-wrapper .content,
+body.dark-mode .content-wrapper .container-fluid {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+/* 2. Top Navbar (Frosted Honey-Teal Glass + Honeycomb Accent, Identik Navbar Landing Page) */
+body:not(.dark-mode) .main-header.navbar {
+    background: linear-gradient(90deg, rgba(255, 254, 251, 0.58) 0%, rgba(251, 248, 239, 0.52) 55%, rgba(241, 189, 38, 0.12) 100%) !important;
+    background-image:
+        linear-gradient(90deg, rgba(255, 254, 251, 0.58) 0%, rgba(251, 248, 239, 0.52) 55%, rgba(241, 189, 38, 0.12) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%230B6F68' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M28 0l28 16.3v32.7L28 65.3 0 49V16.3L28 0zm0 98l28-16.3V49L28 32.7 0 49v32.7L28 98z'/%3E%3C/g%3E%3C/svg%3E") !important;
+    backdrop-filter: blur(20px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 6px 24px rgba(6, 63, 60, 0.07) !important;
+}
+
+body:not(.dark-mode) .main-header.navbar .nav-link,
+body:not(.dark-mode) .main-header.navbar .btn,
+body:not(.dark-mode) .main-header.navbar .input-group,
+body:not(.dark-mode) .main-header.navbar .form-control {
+    background: rgba(255, 254, 251, 0.55) !important;
+    border-color: rgba(11, 111, 104, 0.16) !important;
+    color: var(--arm-ink) !important;
+}
+
+body:not(.dark-mode) .main-header.navbar .input-group .form-control,
+body:not(.dark-mode) .main-header.navbar .input-group-text,
+body:not(.dark-mode) .main-header.navbar .input-group-append .btn {
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+body:not(.dark-mode) .main-header.navbar .nav-link:hover,
+body:not(.dark-mode) .main-header.navbar .btn:hover {
+    background: rgba(255, 254, 251, 0.85) !important;
+    border-color: rgba(11, 111, 104, 0.35) !important;
+}
+
+/* 3. Sidebar (Deep Emerald Honeycomb + Frosted Glass Cards, Identik #cara-daftar Landing Page) */
+body:not(.dark-mode) .main-sidebar,
+body:not(.dark-mode) aside.main-sidebar {
+    background-color: #063F3C !important;
+    background-image:
+        radial-gradient(ellipse 90% 35% at 20% 8%, rgba(241, 189, 38, 0.20) 0%, transparent 70%),
+        radial-gradient(ellipse 85% 40% at 85% 65%, rgba(20, 184, 166, 0.22) 0%, transparent 70%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%23F1BD26' stroke-opacity='0.08' stroke-width='1.1'%3E%3Cpath d='M28 0l28 16.3v32.7L28 65.3 0 49V16.3L28 0zm0 98l28-16.3V49L28 32.7 0 49v32.7L28 98z'/%3E%3C/g%3E%3C/svg%3E") !important;
+    border-right: 1px solid rgba(241, 189, 38, 0.25) !important;
+    box-shadow: 6px 0 30px rgba(4, 41, 39, 0.22) !important;
+}
+
+body:not(.dark-mode) .main-sidebar .brand-link {
+    background: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+body:not(.dark-mode) .main-sidebar .brand-link .brand-text {
+    color: #ffffff !important;
+}
+
+body:not(.dark-mode) .main-sidebar .brand-link .brand-image {
+    background: rgba(255, 254, 251, 0.92);
+    padding: 3px 6px;
+    border-radius: 8px;
+}
+
+/* Custom Scrollbar Halus untuk Sidebar Emerald */
+.main-sidebar .sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+.main-sidebar .sidebar::-webkit-scrollbar-thumb {
+    background: rgba(241, 189, 38, 0.35);
+    border-radius: 999px;
+}
+
+body:not(.dark-mode) .sidebar .nav-header {
+    background: transparent !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-bottom: 0 !important;
+    color: #F1BD26 !important;
+    font-size: 10.5px !important;
+    letter-spacing: 0.7px;
+    opacity: 0.92;
+}
+
+.nav-sidebar .nav-link {
+    border-radius: 12px !important;
+    margin-bottom: 4px;
+    transition: all 0.2s ease;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.nav-sidebar .nav-link p {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 6px;
+}
+
+.nav-sidebar .nav-link p .right {
+    position: static !important;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+/* Menu Item Frosted Glass di atas Deep Emerald Honeycomb */
+body:not(.dark-mode) .sidebar .nav-sidebar .nav-item .nav-link {
+    background: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #E2F1EF !important;
+}
+
+body:not(.dark-mode) .sidebar .nav-sidebar .nav-item .nav-link p,
+body:not(.dark-mode) .sidebar .nav-sidebar .nav-item .nav-link span:not(.badge) {
+    color: #E2F1EF !important;
+}
+
+body:not(.dark-mode) .sidebar .nav-sidebar .nav-item .nav-link i.nav-icon {
+    color: #99D5CE !important;
+}
+
+body:not(.dark-mode) .sidebar .nav-sidebar .nav-link:hover:not(.active),
+body:not(.dark-mode) .sidebar .nav-treeview .nav-item .nav-link:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(241, 189, 38, 0.48) !important;
+    color: #ffffff !important;
+}
+
+/* Active Menu Item (Honey Gold + Emerald Glass) */
+body:not(.dark-mode) .sidebar .nav-sidebar .nav-item .nav-link.active,
+body:not(.dark-mode) .sidebar-light-success .nav-sidebar > .nav-item > .nav-link.active,
+body:not(.dark-mode) .sidebar .nav-treeview .nav-item .nav-link.active {
+    background: linear-gradient(135deg, rgba(241, 189, 38, 0.26) 0%, rgba(20, 184, 166, 0.28) 100%) !important;
+    border: 1px solid rgba(241, 189, 38, 0.65) !important;
+    border-left: 4px solid #F1BD26 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24) !important;
+}
+
+body:not(.dark-mode) .sidebar .nav-sidebar .nav-item .nav-link.active p,
+body:not(.dark-mode) .sidebar .nav-sidebar .nav-item .nav-link.active span:not(.badge),
+body:not(.dark-mode) .sidebar-light-success .nav-sidebar > .nav-item > .nav-link.active p,
+body:not(.dark-mode) .sidebar .nav-treeview .nav-item .nav-link.active p {
+    color: #ffffff !important;
+}
+
+body:not(.dark-mode) .sidebar .nav-sidebar .nav-item .nav-link.active i,
+body:not(.dark-mode) .sidebar-light-success .nav-sidebar > .nav-item > .nav-link.active i,
+body:not(.dark-mode) .sidebar .nav-treeview .nav-item .nav-link.active i {
+    color: #F1BD26 !important;
+}
+
+body:not(.dark-mode) .sidebar .nav-treeview .nav-item .nav-link {
+    background: rgba(0, 0, 0, 0.18) !important;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    color: #C7E3DF !important;
+}
+
+/* 4. Cards, Info-Boxes & Small-Boxes (Clear Frosted Glass agar Background Honeycomb Terlihat Jelas di Baliknya) */
+body:not(.dark-mode) .card:not(.emr-workspace-card):not(.bg-primary):not(.bg-success):not(.bg-info):not(.bg-warning):not(.bg-danger):not(.bg-dark):not(.bg-indigo):not(.bg-teal),
+body:not(.dark-mode) .info-box:not(.bg-primary):not(.bg-success):not(.bg-info):not(.bg-warning):not(.bg-danger):not(.bg-dark):not(.bg-indigo):not(.bg-teal) {
+    background: rgba(255, 254, 251, 0.34) !important;
+    background-color: rgba(255, 254, 251, 0.34) !important;
+    backdrop-filter: blur(6px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(6px) saturate(165%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 20px 42px -14px rgba(6, 63, 60, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.92) !important;
+}
+
+body:not(.dark-mode) .card:not(.bg-primary):not(.bg-success):not(.bg-info):not(.bg-warning):not(.bg-danger):not(.bg-dark):not(.bg-indigo):not(.bg-teal) > .card-header,
+body:not(.dark-mode) .card-header.bg-white {
+    background: linear-gradient(90deg, rgba(11, 111, 104, 0.11) 0%, rgba(255, 254, 251, 0.48) 55%, rgba(241, 189, 38, 0.14) 100%) !important;
+    background-color: transparent !important;
+    border-bottom: 1px solid rgba(11, 111, 104, 0.16) !important;
+    border-top-left-radius: 17px !important;
+    border-top-right-radius: 17px !important;
+}
+
+body:not(.dark-mode) .card-body,
+body:not(.dark-mode) .card:not(.bg-primary):not(.bg-success):not(.bg-info):not(.bg-warning):not(.bg-danger):not(.bg-dark):not(.bg-indigo):not(.bg-teal) > .card-body {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: var(--arm-ink) !important;
+}
+
+/* Strip & badge di dalam card (seperti footer KPI Dashboard) ikut transparan kaca */
+body:not(.dark-mode) .card-body .border,
+body:not(.dark-mode) .card-body .border-top,
+body:not(.dark-mode) .card-body .border-bottom,
+body:not(.dark-mode) .card-body .border-left,
+body:not(.dark-mode) .card-body .border-right,
+body:not(.dark-mode) .card-body .p-2.rounded.bg-light.border,
+body:not(.dark-mode) .card-body .p-3.rounded.bg-light.border,
+body:not(.dark-mode) .card-body .rounded.bg-light.border {
+    background-color: transparent !important;
+    border-color: rgba(11, 111, 104, 0.14) !important;
+}
+
+body:not(.dark-mode) .card .bg-light,
+body:not(.dark-mode) .card .bg-white:not(.btn):not(.badge) {
+    background: rgba(255, 254, 251, 0.32) !important;
+    background-color: rgba(255, 254, 251, 0.32) !important;
+    border-color: rgba(11, 111, 104, 0.12) !important;
+}
+
+body:not(.dark-mode) .card .badge-light {
+    background: rgba(255, 254, 251, 0.68) !important;
+    border-color: rgba(11, 111, 104, 0.18) !important;
+    color: var(--arm-ink) !important;
+}
+
+body:not(.dark-mode) .card:not(.bg-primary):not(.bg-success):not(.bg-info):not(.bg-warning):not(.bg-danger):not(.bg-dark):not(.bg-indigo):not(.bg-teal) > .card-footer,
+body:not(.dark-mode) .card-footer.bg-white,
+body:not(.dark-mode) .card-footer.bg-light {
+    background: rgba(251, 248, 239, 0.38) !important;
+    background-color: rgba(251, 248, 239, 0.38) !important;
+    border-top: 1px solid rgba(232, 228, 216, 0.75) !important;
+    border-bottom-left-radius: 17px !important;
+    border-bottom-right-radius: 17px !important;
+}
+
+/* DataTables & Tabel Menyatu dengan Kartu Kaca */
+body:not(.dark-mode) .dataTables_wrapper .dataTables_filter input,
+body:not(.dark-mode) .dataTables_wrapper .dataTables_length select {
+    background: rgba(255, 255, 255, 0.85) !important;
+    border: 1px solid rgba(11, 111, 104, 0.22) !important;
+    border-radius: 10px !important;
+    padding: 4px 10px !important;
+}
+
+/* Nav Pills & Tabs di Dalam Halaman */
+body:not(.dark-mode) .nav-pills .nav-link.active,
+body:not(.dark-mode) .nav-pills .show > .nav-link {
+    background: linear-gradient(135deg, #0B6F68 0%, #063F3C 100%) !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+}
+
+/* SweetAlert2 Frosted Glass */
+body:not(.dark-mode) .swal2-popup {
+    background: rgba(255, 254, 251, 0.94) !important;
+    backdrop-filter: blur(22px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 26px 56px -12px rgba(6, 63, 60, 0.25) !important;
+}
+.swal2-confirm {
+    background: linear-gradient(135deg, #0B6F68 0%, #063F3C 100%) !important;
+    border-radius: 10px !important;
+}
+
+.small-box {
+    border-radius: 16px !important;
+    box-shadow: 0 14px 30px -10px rgba(6, 63, 60, 0.22) !important;
+    overflow: hidden;
+}
+
+/* 5. Modals & Dropdowns (Frosted Glass & Honeycomb, Tanpa Latar Putih Kaku) */
+body:not(.dark-mode) .modal-content {
+    background-color: rgba(251, 248, 239, 0.88) !important;
+    background-image:
+        radial-gradient(ellipse 60% 50% at 15% 15%, rgba(241, 189, 38, 0.24) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 55% at 88% 85%, rgba(11, 111, 104, 0.18) 0%, transparent 65%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%230B6F68' stroke-opacity='0.075' stroke-width='1'%3E%3Cpath d='M28 0l28 16.3v32.7L28 65.3 0 49V16.3L28 0zm0 98l28-16.3V49L28 32.7 0 49v32.7L28 98z'/%3E%3C/g%3E%3C/svg%3E") !important;
+    backdrop-filter: blur(28px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 28px 60px -12px rgba(6, 63, 60, 0.30), inset 0 1px 1px rgba(255, 255, 255, 0.95) !important;
+    overflow: hidden;
+}
+
+body:not(.dark-mode) .modal-content > .modal-header.bg-teal,
+body:not(.dark-mode) .modal-content > .modal-header.bg-primary,
+body:not(.dark-mode) .modal-header.bg-teal,
+body:not(.dark-mode) .modal-header.bg-primary {
+    background: linear-gradient(135deg, rgba(6, 63, 60, 0.92) 0%, rgba(11, 111, 104, 0.88) 100%) !important;
+    background-color: #063F3C !important;
+    border-bottom: 1px solid rgba(241, 189, 38, 0.35) !important;
+    color: #ffffff !important;
+}
+body:not(.dark-mode) .modal-header.bg-teal .modal-title,
+body:not(.dark-mode) .modal-header.bg-teal .close,
+body:not(.dark-mode) .modal-header.bg-primary .modal-title,
+body:not(.dark-mode) .modal-header.bg-primary .close {
+    color: #ffffff !important;
+}
+
+body:not(.dark-mode) .modal-content > .modal-header:not(.bg-primary):not(.bg-success):not(.bg-info):not(.bg-warning):not(.bg-danger):not(.bg-dark):not(.bg-teal),
+body:not(.dark-mode) .modal-content > .modal-header.bg-white,
+body:not(.dark-mode) .modal-content > .modal-header.bg-light,
+body:not(.dark-mode) .modal-header:not(.bg-primary):not(.bg-success):not(.bg-info):not(.bg-warning):not(.bg-danger):not(.bg-dark):not(.bg-teal),
+body:not(.dark-mode) .modal-header.bg-white,
+body:not(.dark-mode) .modal-header.bg-light {
+    background: linear-gradient(90deg, rgba(11, 111, 104, 0.14) 0%, rgba(251, 248, 239, 0.45) 55%, rgba(241, 189, 38, 0.18) 100%) !important;
+    background-color: transparent !important;
+    border-bottom: 1px solid rgba(11, 111, 104, 0.16) !important;
+    color: var(--arm-teal-dark) !important;
+}
+
+body:not(.dark-mode) .modal-body,
+body:not(.dark-mode) .modal-body.bg-light,
+body:not(.dark-mode) .modal-body.bg-white,
+body:not(.dark-mode) .modal-body .bg-light,
+body:not(.dark-mode) .modal-body .bg-white:not(.btn):not(.badge),
+body:not(.dark-mode) .modal-body .border,
+body:not(.dark-mode) .modal-body .border-top,
+body:not(.dark-mode) .modal-body .border-bottom {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-color: rgba(11, 111, 104, 0.15) !important;
+}
+
+body:not(.dark-mode) .modal-footer,
+body:not(.dark-mode) .modal-footer.bg-white,
+body:not(.dark-mode) .modal-footer.bg-light {
+    background: rgba(251, 248, 239, 0.42) !important;
+    background-color: rgba(251, 248, 239, 0.42) !important;
+    border-top: 1px solid rgba(11, 111, 104, 0.14) !important;
+}
+
+body:not(.dark-mode) .modal-body .form-control,
+body:not(.dark-mode) .modal-body .custom-select,
+body:not(.dark-mode) .modal-body .input-group-text,
+body:not(.dark-mode) .modal-body .select2-container--bootstrap4 .select2-selection {
+    background: rgba(255, 254, 251, 0.46) !important;
+    background-color: rgba(255, 254, 251, 0.46) !important;
+    border-color: rgba(11, 111, 104, 0.22) !important;
+}
+
+body:not(.dark-mode) .dropdown-menu {
+    background: rgba(255, 254, 251, 0.74) !important;
+    backdrop-filter: blur(22px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 44px -10px rgba(6, 63, 60, 0.22) !important;
+    padding: 8px !important;
+}
+
+/* Compact Action Dropdown (... ▾) di Card Header & Tabel */
+body:not(.dark-mode) .compact-action-toggle {
+    background: rgba(255, 254, 251, 0.56) !important;
+    backdrop-filter: blur(12px) saturate(170%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(170%) !important;
+    border: 1px solid rgba(11, 111, 104, 0.24) !important;
+    color: var(--arm-teal-dark) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 4px 10px rgba(6, 63, 60, 0.06) !important;
+}
+body:not(.dark-mode) .compact-action-toggle:hover {
+    background: rgba(255, 254, 251, 0.85) !important;
+    border-color: var(--arm-teal) !important;
+}
+
+body:not(.dark-mode) .compact-action-menu .compact-action-option {
+    background: transparent !important;
+    margin-bottom: 4px;
+}
+body:not(.dark-mode) .compact-action-menu .compact-action-option:last-child {
+    margin-bottom: 0;
+}
+
+body:not(.dark-mode) .compact-action-menu .compact-action-item:not(.btn-primary):not(.btn-teal):not(.btn-success):not(.btn-danger):not(.btn-warning) {
+    background: rgba(255, 254, 251, 0.45) !important;
+    border: 1px solid rgba(11, 111, 104, 0.12) !important;
+    color: var(--arm-ink) !important;
+    border-radius: 10px !important;
+}
+body:not(.dark-mode) .compact-action-menu .compact-action-item:not(.btn-primary):not(.btn-teal):not(.btn-success):not(.btn-danger):not(.btn-warning):hover {
+    background: rgba(11, 111, 104, 0.10) !important;
+    color: var(--arm-teal-dark) !important;
+}
+
+body:not(.dark-mode) .compact-action-menu .compact-action-item.btn-teal,
+body:not(.dark-mode) .compact-action-menu .compact-action-item.btn-primary,
+body:not(.dark-mode) .compact-action-menu .compact-action-item.btn-success,
+body:not(.dark-mode) .compact-action-menu .compact-action-item.btn-danger,
+body:not(.dark-mode) .compact-action-menu .compact-action-item.btn-teal i,
+body:not(.dark-mode) .compact-action-menu .compact-action-item.btn-primary i,
+body:not(.dark-mode) .compact-action-menu .compact-action-item.btn-success i,
+body:not(.dark-mode) .compact-action-menu .compact-action-item.btn-danger i {
+    color: #ffffff !important;
+}
+
+body:not(.dark-mode) .dropdown-menu .dropdown-item:not(.btn-primary):not(.btn-teal):not(.btn-success):not(.btn-danger):not(.btn-warning):not(.active) {
+    color: var(--arm-ink) !important;
+    background: transparent !important;
+}
+
+body:not(.dark-mode) .dropdown-menu .dropdown-item.btn-teal,
+body:not(.dark-mode) .dropdown-menu .dropdown-item.btn-primary,
+body:not(.dark-mode) .dropdown-menu .dropdown-item.btn-success,
+body:not(.dark-mode) .dropdown-menu .dropdown-item.btn-danger {
+    color: #ffffff !important;
+}
+
+body:not(.dark-mode) .dropdown-menu .dropdown-item:not(.btn-primary):not(.btn-teal):not(.btn-success):not(.btn-danger):not(.btn-warning):hover,
+body:not(.dark-mode) .dropdown-menu .dropdown-item:not(.btn-primary):not(.btn-teal):not(.btn-success):not(.btn-danger):not(.btn-warning):focus {
+    background: rgba(11, 111, 104, 0.10) !important;
+    color: var(--arm-teal-dark) !important;
+}
+
+body:not(.dark-mode) .dropdown-menu .dropdown-item.active,
+body:not(.dark-mode) .dropdown-menu .dropdown-item:active {
+    background: linear-gradient(135deg, #0B6F68 0%, #063F3C 100%) !important;
+    color: #ffffff !important;
+}
+
+/* 6. Tables & DataTables (Modern Clean Glass Table tanpa Garis Kotak Kaku) */
+body:not(.dark-mode) .table-responsive,
+body:not(.dark-mode) .dataTables_wrapper,
+body:not(.dark-mode) .table,
+body:not(.dark-mode) table.dataTable {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+body:not(.dark-mode) .table thead th,
+body:not(.dark-mode) table.dataTable thead th,
+body:not(.dark-mode) .table-bordered thead th {
+    background: linear-gradient(90deg, rgba(11, 111, 104, 0.14) 0%, rgba(241, 189, 38, 0.14) 100%) !important;
+    color: var(--arm-teal-dark) !important;
+    border-top: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 1.5px solid rgba(11, 111, 104, 0.24) !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+    letter-spacing: 0.25px;
+    padding-top: 11px !important;
+    padding-bottom: 11px !important;
+}
+
+body:not(.dark-mode) .table thead th:first-child {
+    border-top-left-radius: 10px;
+}
+body:not(.dark-mode) .table thead th:last-child {
+    border-top-right-radius: 10px;
+}
+
+body:not(.dark-mode) table.dataTable tbody tr,
+body:not(.dark-mode) table.dataTable tbody tr.odd,
+body:not(.dark-mode) table.dataTable tbody tr.even,
+body:not(.dark-mode) .table tbody tr {
+    background: transparent !important;
+    background-color: transparent !important;
+    transition: background-color 0.15s ease;
+}
+
+body:not(.dark-mode) .table td,
+body:not(.dark-mode) .table th,
+body:not(.dark-mode) .table tbody tr td,
+body:not(.dark-mode) .table tbody tr th,
+body:not(.dark-mode) .table-striped tbody tr:nth-of-type(odd),
+body:not(.dark-mode) .table-striped tbody tr:nth-of-type(odd) > td,
+body:not(.dark-mode) .table-striped tbody tr:nth-of-type(odd) > th,
+body:not(.dark-mode) .table-striped tbody tr:nth-of-type(even) > td,
+body:not(.dark-mode) .table-striped tbody tr:nth-of-type(even) > th,
+body:not(.dark-mode) .table-bordered td,
+body:not(.dark-mode) .table-bordered th,
+body:not(.dark-mode) table.dataTable tbody td,
+body:not(.dark-mode) table.dataTable tbody tr.odd td.sorting_1,
+body:not(.dark-mode) table.dataTable tbody tr.even td.sorting_1 {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-top: 0 !important;
+    border-bottom: 1px solid rgba(22, 48, 47, 0.08) !important;
+    vertical-align: middle !important;
+}
+
+body:not(.dark-mode) table.dataTable tbody tr.odd td,
+body:not(.dark-mode) table.dataTable tbody tr.odd td.sorting_1,
+body:not(.dark-mode) .table-striped tbody tr:nth-of-type(odd) > td {
+    background-color: rgba(255, 254, 251, 0.26) !important;
+}
+
+body:not(.dark-mode) table.dataTable tbody tr.even td,
+body:not(.dark-mode) table.dataTable tbody tr.even td.sorting_1,
+body:not(.dark-mode) .table-striped tbody tr:nth-of-type(even) > td {
+    background-color: rgba(11, 111, 104, 0.085) !important;
+}
+
+body:not(.dark-mode) .table-hover tbody tr:hover,
+body:not(.dark-mode) .table tbody tr:hover td,
+body:not(.dark-mode) table.dataTable.table-hover tbody tr:hover,
+body:not(.dark-mode) table.dataTable tbody tr:hover td,
+body:not(.dark-mode) table.dataTable tbody tr:hover td.sorting_1 {
+    background-color: rgba(241, 189, 38, 0.16) !important;
+}
+
+/* DataTables Responsive Child Row (ketika tombol + diklik) */
+body:not(.dark-mode) table.dataTable tbody tr.child,
+body:not(.dark-mode) table.dataTable tbody tr.child:hover {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+body:not(.dark-mode) table.dataTable tbody tr.child td.child,
+body:not(.dark-mode) table.dataTable tbody tr.child:hover td.child {
+    background: rgba(255, 254, 251, 0.36) !important;
+    background-color: rgba(255, 254, 251, 0.36) !important;
+    border-bottom: 1px solid rgba(11, 111, 104, 0.14) !important;
+}
+body:not(.dark-mode) table.dataTable ul.dtr-details,
+body:not(.dark-mode) table.dataTable ul.dtr-details > li {
+    background: transparent !important;
+    border-color: rgba(11, 111, 104, 0.12) !important;
+}
+
+body:not(.dark-mode) .dataTables_wrapper .row,
+body:not(.dark-mode) .dataTables_wrapper .row > div,
+body:not(.dark-mode) .dataTables_wrapper .dataTables_length,
+body:not(.dark-mode) .dataTables_wrapper .dataTables_filter,
+body:not(.dark-mode) .dataTables_wrapper .dataTables_info,
+body:not(.dark-mode) .dataTables_wrapper .dataTables_paginate,
+body.dark-mode .dataTables_wrapper .row,
+body.dark-mode .dataTables_wrapper .row > div,
+body.dark-mode .dataTables_wrapper .dataTables_length,
+body.dark-mode .dataTables_wrapper .dataTables_filter,
+body.dark-mode .dataTables_wrapper .dataTables_info,
+body.dark-mode .dataTables_wrapper .dataTables_paginate {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+body:not(.dark-mode) .page-item:not(.active) .page-link {
+    background: rgba(255, 254, 251, 0.48) !important;
+    border-color: rgba(11, 111, 104, 0.18) !important;
+    color: var(--arm-ink) !important;
+}
+
+body:not(.dark-mode) .page-item.active .page-link {
+    background: linear-gradient(135deg, #0B6F68 0%, #063F3C 100%) !important;
+    border-color: #063F3C !important;
+    color: #ffffff !important;
+}
+
+/* 7. Buttons & Controls (Jangan menimpa .dropdown-item) */
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+.btn-xs, .btn-sm {
+    border-radius: 8px;
+}
+
+.btn-primary:not(.dropdown-item),
+.btn-teal:not(.dropdown-item) {
+    background: linear-gradient(135deg, #0B6F68 0%, #063F3C 100%) !important;
+    border-color: #063F3C !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(6, 63, 60, 0.18);
+}
+.btn-primary:not(.dropdown-item):hover,
+.btn-teal:not(.dropdown-item):hover {
+    box-shadow: 0 8px 18px rgba(6, 63, 60, 0.26);
+    transform: translateY(-1px);
+}
+
+.btn-warning:not(.dropdown-item) {
+    background: linear-gradient(135deg, #F1BD26 0%, #E4B641 100%) !important;
+    border-color: #D97706 !important;
+    color: #16302F !important;
+}
+
+body:not(.dark-mode) .card [class*="btn-outline-"] {
+    background: rgba(255, 254, 251, 0.45) !important;
+    backdrop-filter: blur(8px);
+}
+
+body:not(.dark-mode) .form-control,
+body:not(.dark-mode) input.form-control,
+body:not(.dark-mode) select.form-control,
+body:not(.dark-mode) textarea.form-control,
+body:not(.dark-mode) textarea.form-control.form-control-spacious,
+body:not(.dark-mode) .custom-select,
+body:not(.dark-mode) .select2-container--bootstrap4 .select2-selection {
+    background: rgba(255, 254, 251, 0.36) !important;
+    background-color: rgba(255, 254, 251, 0.36) !important;
+    border-color: rgba(11, 111, 104, 0.22) !important;
+    border-radius: 10px !important;
+}
+
+body:not(.dark-mode) .form-control:focus,
+body:not(.dark-mode) input.form-control:focus,
+body:not(.dark-mode) select.form-control:focus,
+body:not(.dark-mode) textarea.form-control:focus,
+body:not(.dark-mode) textarea.form-control.form-control-spacious:focus,
+body:not(.dark-mode) .custom-select:focus {
+    background: rgba(255, 254, 251, 0.56) !important;
+    background-color: rgba(255, 254, 251, 0.56) !important;
+    border-color: var(--arm-teal) !important;
+    box-shadow: 0 0 0 3px rgba(11, 111, 104, 0.14) !important;
+}
+
+/* 8. Footer (Frosted Honey-Teal Glass + Honeycomb Accent) */
+body:not(.dark-mode) .main-footer {
+    background: linear-gradient(90deg, rgba(255, 254, 251, 0.58) 0%, rgba(251, 248, 239, 0.52) 55%, rgba(241, 189, 38, 0.12) 100%) !important;
+    background-image:
+        linear-gradient(90deg, rgba(255, 254, 251, 0.58) 0%, rgba(251, 248, 239, 0.52) 55%, rgba(241, 189, 38, 0.12) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%230B6F68' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M28 0l28 16.3v32.7L28 65.3 0 49V16.3L28 0zm0 98l28-16.3V49L28 32.7 0 49v32.7L28 98z'/%3E%3C/g%3E%3C/svg%3E") !important;
+    backdrop-filter: blur(20px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 -6px 24px rgba(6, 63, 60, 0.06) !important;
+    color: var(--arm-ink) !important;
+}
+
+body:not(.dark-mode) .main-footer .badge,
+body:not(.dark-mode) .main-footer .border {
+    background: rgba(11, 111, 104, 0.10) !important;
+    border-color: rgba(11, 111, 104, 0.22) !important;
+    color: var(--arm-teal-dark) !important;
+}
+
+/* ==========================================================================
+   DARK MODE HARMONY (Paper Dark + Honeycomb + Frosted Charcoal Glass)
+   ========================================================================== */
+body.dark-mode .content-wrapper,
+body.dark-mode.layout-footer-fixed .content-wrapper {
+    background-color: #121619 !important;
+    background-image:
+        radial-gradient(ellipse 55% 60% at 10% 18%, rgba(241, 189, 38, 0.08) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 55% at 90% 25%, rgba(20, 184, 166, 0.08) 0%, transparent 65%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%23E4B641' stroke-opacity='0.045' stroke-width='1'%3E%3Cpath d='M28 0l28 16.3v32.7L28 65.3 0 49V16.3L28 0zm0 98l28-16.3V49L28 32.7 0 49v32.7L28 98z'/%3E%3C/g%3E%3C/svg%3E") !important;
+    background-attachment: fixed !important;
+}
+
+body.dark-mode .main-header.navbar,
+body.dark-mode .main-footer {
+    background: rgba(22, 26, 30, 0.68) !important;
+    background-image:
+        linear-gradient(90deg, rgba(20, 24, 28, 0.65) 0%, rgba(11, 111, 104, 0.14) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%23E4B641' stroke-opacity='0.045' stroke-width='1'%3E%3Cpath d='M28 0l28 16.3v32.7L28 65.3 0 49V16.3L28 0zm0 98l28-16.3V49L28 32.7 0 49v32.7L28 98z'/%3E%3C/g%3E%3C/svg%3E") !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+body.dark-mode,
+body.dark-mode .wrapper {
+    background-color: #121619 !important;
+    background-image:
+        radial-gradient(circle at 110px 90px, rgba(241, 189, 38, 0.16) 0%, transparent 210px),
+        radial-gradient(circle at 40px 420px, rgba(20, 184, 166, 0.16) 0%, transparent 220px),
+        radial-gradient(circle at 180px 720px, rgba(241, 189, 38, 0.12) 0%, transparent 200px) !important;
+}
+
+body.dark-mode .main-sidebar,
+body.dark-mode aside.main-sidebar {
+    background-color: rgba(20, 24, 28, 0.64) !important;
+    background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%2314b8a6' stroke-opacity='0.05' stroke-width='1'%3E%3Cpath d='M28 0l28 16.3v32.7L28 65.3 0 49V16.3L28 0zm0 98l28-16.3V49L28 32.7 0 49v32.7L28 98z'/%3E%3C/g%3E%3C/svg%3E") !important;
+    backdrop-filter: blur(24px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 6px 0 30px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.dark-mode .sidebar .nav-sidebar .nav-item .nav-link.active,
+body.dark-mode .sidebar-dark-success .nav-sidebar > .nav-item > .nav-link.active,
+body.dark-mode .sidebar-light-success .nav-sidebar > .nav-item > .nav-link.active,
+body.dark-mode .sidebar .nav-treeview .nav-item .nav-link.active {
+    background: linear-gradient(135deg, #0B6F68 0%, #063F3C 100%) !important;
+    border: 0 !important;
+    border-left: 4px solid #F1BD26 !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important;
+}
+body.dark-mode .sidebar .nav-sidebar .nav-item .nav-link.active p,
+body.dark-mode .sidebar .nav-treeview .nav-item .nav-link.active p {
+    color: #ffffff !important;
+}
+body.dark-mode .sidebar .nav-sidebar .nav-item .nav-link.active i,
+body.dark-mode .sidebar .nav-treeview .nav-item .nav-link.active i {
+    color: #F1BD26 !important;
+}
+
+body.dark-mode .modal-content {
+    background-color: rgba(22, 26, 30, 0.78) !important;
+    background-image:
+        radial-gradient(ellipse 60% 50% at 15% 15%, rgba(241, 189, 38, 0.10) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 55% at 88% 85%, rgba(20, 184, 166, 0.12) 0%, transparent 65%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%23E4B641' stroke-opacity='0.05' stroke-width='1'%3E%3Cpath d='M28 0l28 16.3v32.7L28 65.3 0 49V16.3L28 0zm0 98l28-16.3V49L28 32.7 0 49v32.7L28 98z'/%3E%3C/g%3E%3C/svg%3E") !important;
+    backdrop-filter: blur(22px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 20px !important;
+}
+
+body.dark-mode .modal-body,
+body.dark-mode .modal-body.bg-light,
+body.dark-mode .modal-body.bg-white,
+body.dark-mode .modal-body .bg-light,
+body.dark-mode .modal-body .bg-white:not(.btn):not(.badge) {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+body.dark-mode .modal-header:not(.bg-primary):not(.bg-success):not(.bg-info):not(.bg-warning):not(.bg-danger):not(.bg-dark):not(.bg-teal),
+body.dark-mode .modal-footer,
+body.dark-mode .modal-footer.bg-white,
+body.dark-mode .modal-footer.bg-light {
+    background: rgba(20, 24, 28, 0.48) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+body.dark-mode .card:not(.bg-primary):not(.bg-success):not(.bg-info):not(.bg-warning):not(.bg-danger):not(.bg-dark):not(.bg-indigo):not(.bg-teal),
+body.dark-mode .info-box:not(.bg-primary):not(.bg-success):not(.bg-info):not(.bg-warning):not(.bg-danger):not(.bg-dark):not(.bg-indigo):not(.bg-teal),
+body.dark-mode .dropdown-menu {
+    background: rgba(26, 30, 35, 0.72) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
+    border-radius: 18px !important;
+}
+
+body.dark-mode .card:not(.bg-primary):not(.bg-success):not(.bg-info):not(.bg-warning):not(.bg-danger):not(.bg-dark):not(.bg-indigo):not(.bg-teal) > .card-body,
+body.dark-mode .table-responsive,
+body.dark-mode .table tbody tr,
+body.dark-mode .table tbody tr td,
+body.dark-mode .table tbody tr th,
+body.dark-mode .table-striped tbody tr:nth-of-type(odd) > td,
+body.dark-mode .table-striped tbody tr:nth-of-type(even) > td,
+body.dark-mode table.dataTable tbody tr,
+body.dark-mode table.dataTable tbody td {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+body.dark-mode .card .bg-light,
+body.dark-mode .card .bg-white:not(.btn):not(.badge) {
+    background: rgba(255, 255, 255, 0.05) !important;
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+body.dark-mode table.dataTable tbody tr.even td,
+body.dark-mode table.dataTable tbody tr.even td.sorting_1,
+body.dark-mode .table-striped tbody tr:nth-of-type(even) > td {
+    background-color: rgba(20, 184, 166, 0.08) !important;
+}
+
+body.dark-mode .table tbody tr:hover td,
+body.dark-mode table.dataTable tbody tr:hover td {
+    background-color: rgba(241, 189, 38, 0.14) !important;
+}
+
+body.dark-mode table.dataTable tbody tr.child,
+body.dark-mode table.dataTable tbody tr.child td.child,
+body.dark-mode table.dataTable ul.dtr-details > li {
+    background: rgba(255, 255, 255, 0.04) !important;
+    background-color: rgba(255, 255, 255, 0.04) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark-mode .card:not(.bg-primary):not(.bg-success):not(.bg-info):not(.bg-warning):not(.bg-danger):not(.bg-dark):not(.bg-indigo):not(.bg-teal) > .card-header,
+body.dark-mode .card-header.bg-white,
+body.dark-mode .card:not(.bg-primary):not(.bg-success):not(.bg-info):not(.bg-warning):not(.bg-danger):not(.bg-dark):not(.bg-indigo):not(.bg-teal) > .card-footer,
+body.dark-mode .card-footer.bg-white {
+    background: rgba(20, 24, 28, 0.45) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark-mode .compact-action-toggle {
+    background: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: #f0f6fc !important;
+    border-radius: 10px !important;
+}
+
+body.dark-mode .compact-action-menu .compact-action-item:not(.btn-primary):not(.btn-teal):not(.btn-success):not(.btn-danger):not(.btn-warning) {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #f0f6fc !important;
+    border-radius: 10px !important;
+}
+
+body.dark-mode .compact-action-menu .compact-action-item.btn-teal,
+body.dark-mode .compact-action-menu .compact-action-item.btn-primary,
+body.dark-mode .compact-action-menu .compact-action-item.btn-success,
+body.dark-mode .compact-action-menu .compact-action-item.btn-danger {
+    color: #ffffff !important;
+}
+
+body.dark-mode .swal2-popup {
+    background: rgba(26, 30, 35, 0.92) !important;
+    backdrop-filter: blur(22px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 20px !important;
+    color: #f0f6fc !important;
+}

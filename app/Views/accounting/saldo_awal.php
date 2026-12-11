@@ -356,34 +356,40 @@
 .nav-tabs-modern .nav-link:hover {
     color: #00796b;
     border-bottom: 3px solid #b2dfdb;
-    background-color: #f8f9fa;
+    background-color: rgba(254, 243, 199, 0.28);
 }
 body:not(.dark-mode) .nav-tabs-modern .nav-link.active {
-    color: #00796b !important;
-    border-bottom: 3px solid #20c997 !important;
-    background-color: #ffffff !important;
+    color: #0f766e !important;
+    border-bottom: 3px solid #0d9488 !important;
+    background-color: rgba(255, 254, 251, 0.45) !important;
 }
 
 /* ========================================================================== */
-/* STRICT TABLE CLEAN GRID SPECIFICATION (desain_tabel.md)                   */
+/* TABLE CLEAN GRID (BEE HONEY GLASS)                                        */
 /* ========================================================================== */
 .table-clean-grid {
     border-collapse: collapse !important;
-    border: 1px solid #b8b8b8 !important;
+    border: 1px solid rgba(212, 168, 67, 0.30) !important;
 }
 .table-clean-grid th,
 .table-clean-grid td {
-    border: 1px solid #b8b8b8 !important;
+    border: 1px solid rgba(212, 168, 67, 0.25) !important;
     vertical-align: middle;
 }
 .table-clean-grid thead th {
-    background-color: #f8fafc;
-    color: #334155;
-    border-bottom: 2px solid #b8b8b8 !important;
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.52), rgba(204, 251, 241, 0.42)) !important;
+    color: #1f2937 !important;
+    border-bottom: 2px solid rgba(212, 168, 67, 0.35) !important;
 }
 .saldo-cat-badge {
-    background-color: #e2e8f0;
-    color: #334155;
+    background-color: rgba(254, 243, 199, 0.45);
+    border: 1px solid rgba(212, 168, 67, 0.35);
+    color: #1f2937;
+}
+body:not(.dark-mode) .saldo-awal-main-card .form-control,
+body:not(.dark-mode) .saldo-awal-main-card .input-group-text {
+    background-color: rgba(255, 254, 251, 0.38) !important;
+    border-color: rgba(13, 148, 136, 0.25) !important;
 }
 
 /* ========================================================================== */

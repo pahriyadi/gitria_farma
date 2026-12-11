@@ -2,40 +2,50 @@
 
 <?= $this->section('content') ?>
 <style>
-/* CSS Variabel Aging Report Paper White / Paper Dark */
+/* CSS Variabel Aging Report Bee Honey Frosted Glass / Dark Glass */
 :root {
-    --aging-bg: #ffffff;
     --aging-text: #1f2937;
-    --aging-muted: #6b7280;
-    --aging-border: #b8b8b8;
-    --aging-card-bg: #ffffff;
-    --aging-head-bg: #f8fafc;
-    --aging-hover-bg: #f1f5f9;
-    --aging-box-bg: #f8fafc;
+    --aging-muted: #4b5563;
+    --aging-border: rgba(212, 168, 67, 0.30);
+    --aging-card-border: rgba(255, 255, 255, 0.65);
+    --aging-card-bg: rgba(255, 254, 251, 0.34);
+    --aging-head-bg: linear-gradient(135deg, rgba(254, 243, 199, 0.52), rgba(204, 251, 241, 0.42));
+    --aging-td-bg: rgba(255, 254, 251, 0.24);
+    --aging-hover-bg: rgba(254, 243, 199, 0.35);
+    --aging-box-bg: rgba(255, 254, 251, 0.26);
 }
 
 body.dark-mode {
-    --aging-bg: #14171a;
     --aging-text: #f0f6fc;
     --aging-muted: #9ca3af;
-    --aging-border: #374151;
-    --aging-card-bg: #1f2328;
-    --aging-head-bg: #181b1f;
-    --aging-hover-bg: #272c33;
-    --aging-box-bg: #181b1f;
+    --aging-border: rgba(212, 168, 67, 0.25);
+    --aging-card-border: rgba(212, 168, 67, 0.25);
+    --aging-card-bg: rgba(15, 23, 42, 0.55);
+    --aging-head-bg: rgba(15, 23, 42, 0.72);
+    --aging-td-bg: rgba(15, 23, 42, 0.42);
+    --aging-hover-bg: rgba(30, 41, 59, 0.65);
+    --aging-box-bg: rgba(30, 41, 59, 0.55);
 }
 
 .aging-card {
-    background-color: var(--aging-card-bg) !important;
-    border: 1px solid var(--aging-border) !important;
+    background: var(--aging-card-bg) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--aging-card-border) !important;
     color: var(--aging-text) !important;
-    border-radius: 8px;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+}
+
+.aging-card .card-header,
+.aging-card .card-body {
+    background: transparent !important;
 }
 
 .aging-box {
-    background-color: var(--aging-box-bg) !important;
+    background: var(--aging-box-bg) !important;
     border: 1px solid var(--aging-border) !important;
-    border-radius: 8px;
+    border-radius: 12px;
     padding: 12px 14px;
 }
 
@@ -44,7 +54,7 @@ body.dark-mode {
     border-collapse: collapse !important;
     border: 1px solid var(--aging-border) !important;
     color: var(--aging-text) !important;
-    background-color: var(--aging-card-bg) !important;
+    background: transparent !important;
 }
 
 .table-aging th,
@@ -55,7 +65,7 @@ body.dark-mode {
 }
 
 .table-aging thead th {
-    background-color: var(--aging-head-bg) !important;
+    background: var(--aging-head-bg) !important;
     color: var(--aging-text) !important;
     font-weight: 700;
     font-size: 11px;
@@ -63,22 +73,26 @@ body.dark-mode {
     letter-spacing: 0.5px;
 }
 
-.table-aging tbody tr:hover {
+.table-aging tbody td {
+    background-color: var(--aging-td-bg) !important;
+}
+
+.table-aging tbody tr:hover td {
     background-color: var(--aging-hover-bg) !important;
 }
 
-.nav-pills .nav-link {
+#agingTab.nav-pills .nav-link {
     color: var(--aging-muted) !important;
-    background-color: transparent !important;
+    background-color: rgba(255, 254, 251, 0.24) !important;
     border: 1px solid var(--aging-border) !important;
-    border-radius: 6px;
+    border-radius: 8px;
     margin-right: 8px;
 }
 
-.nav-pills .nav-link.active {
+#agingTab.nav-pills .nav-link.active {
     color: #ffffff !important;
-    background-color: #0d9488 !important;
-    border-color: #0d9488 !important;
+    background: linear-gradient(135deg, #0d9488, #0f766e) !important;
+    border-color: transparent !important;
 }
 </style>
 

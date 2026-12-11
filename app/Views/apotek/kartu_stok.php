@@ -2,50 +2,55 @@
 
 <?= $this->section('content') ?>
 <style>
-    /* Theme Variables for Paper Light and Paper Dark */
+    /* Theme Variables for Bee Honey Frosted Glass & Dark Glass */
     :root {
-        --ks-canvas-bg: #f4f6f9;
-        --ks-card-bg: #ffffff;
-        --ks-border: #b8b8b8;
-        --ks-text: #212529;
-        --ks-text-muted: #6c757d;
-        --ks-th-bg: #f8fafc;
-        --ks-hover-bg: #f1f5f9;
-        --ks-balance-bg: #ecfdf5;
+        --ks-card-bg: rgba(255, 254, 251, 0.34);
+        --ks-sub-bg: rgba(255, 254, 251, 0.26);
+        --ks-border: rgba(212, 168, 67, 0.30);
+        --ks-card-border: rgba(255, 255, 255, 0.65);
+        --ks-text: #1f2937;
+        --ks-text-muted: #4b5563;
+        --ks-th-bg: linear-gradient(135deg, rgba(254, 243, 199, 0.52), rgba(204, 251, 241, 0.42));
+        --ks-td-bg: rgba(255, 254, 251, 0.24);
+        --ks-hover-bg: rgba(254, 243, 199, 0.35);
+        --ks-balance-bg: rgba(16, 185, 129, 0.14);
         --ks-balance-text: #047857;
-        --ks-filter-bg: #f8fafc;
     }
 
     body.dark-mode {
-        --ks-canvas-bg: #14171a;
-        --ks-card-bg: #1f2328;
-        --ks-border: #374151;
+        --ks-card-bg: rgba(15, 23, 42, 0.55);
+        --ks-sub-bg: rgba(30, 41, 59, 0.55);
+        --ks-border: rgba(212, 168, 67, 0.25);
+        --ks-card-border: rgba(212, 168, 67, 0.25);
         --ks-text: #f0f6fc;
         --ks-text-muted: #9ca3af;
-        --ks-th-bg: #181b1f;
-        --ks-hover-bg: #262c36;
-        --ks-balance-bg: #064e3b;
+        --ks-th-bg: rgba(15, 23, 42, 0.72);
+        --ks-td-bg: rgba(15, 23, 42, 0.42);
+        --ks-hover-bg: rgba(30, 41, 59, 0.65);
+        --ks-balance-bg: rgba(6, 78, 59, 0.45);
         --ks-balance-text: #6ee7b7;
-        --ks-filter-bg: #181b1f;
     }
 
     /* Container Card Styling */
     .ks-card {
-        background-color: var(--ks-card-bg) !important;
-        border: 1px solid var(--ks-border) !important;
-        border-radius: 4px;
+        background: var(--ks-card-bg) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid var(--ks-card-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
         transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .ks-header {
-        background-color: var(--ks-card-bg) !important;
+        background: transparent !important;
         border-bottom: 1px solid var(--ks-border) !important;
     }
 
     .ks-filter-box {
-        background-color: var(--ks-filter-bg) !important;
+        background: var(--ks-sub-bg) !important;
         border: 1px solid var(--ks-border) !important;
-        border-radius: 4px;
+        border-radius: 12px !important;
     }
 
     .ks-text-adaptive {
@@ -56,7 +61,7 @@
         color: var(--ks-text-muted) !important;
     }
 
-    /* Strict Excel-Standard Table - No Zebra Stripes (desain_tabel.md) */
+    /* Table Styling */
     .table-ks {
         width: 100% !important;
         border-collapse: collapse !important;
@@ -66,7 +71,7 @@
     }
 
     .table-ks thead th {
-        background-color: var(--ks-th-bg) !important;
+        background: var(--ks-th-bg) !important;
         color: var(--ks-text) !important;
         border: 1px solid var(--ks-border) !important;
         padding: 9px 10px !important;
@@ -82,7 +87,7 @@
         padding: 7px 10px !important;
         font-size: 12.5px !important;
         vertical-align: middle !important;
-        background-color: var(--ks-card-bg) !important;
+        background-color: var(--ks-td-bg) !important;
         color: var(--ks-text) !important;
     }
 
@@ -98,9 +103,9 @@
 
     /* Metric Summary KPI Cards */
     .kpi-stat-box {
-        background: var(--ks-card-bg) !important;
+        background: var(--ks-sub-bg) !important;
         border: 1px solid var(--ks-border) !important;
-        border-radius: 4px;
+        border-radius: 12px !important;
         padding: 12px 14px;
         transition: transform 0.15s ease;
     }
@@ -109,11 +114,23 @@
         transform: translateY(-2px);
     }
 
-    /* Form Controls in Dark/Light */
+    /* Form Controls in Light/Dark Glass */
+    body:not(.dark-mode) .ks-card .form-control,
+    body:not(.dark-mode) .ks-card .custom-select {
+        background-color: rgba(255, 254, 251, 0.40) !important;
+        border-color: rgba(13, 148, 136, 0.25) !important;
+        color: #1f2937 !important;
+    }
+    body:not(.dark-mode) .ks-card .form-control:focus,
+    body:not(.dark-mode) .ks-card .custom-select:focus {
+        background-color: rgba(255, 255, 255, 0.72) !important;
+        border-color: #0d9488 !important;
+    }
+
     body.dark-mode .form-control,
     body.dark-mode .custom-select {
-        background-color: #181b1f !important;
-        border-color: #374151 !important;
+        background-color: rgba(30, 41, 59, 0.65) !important;
+        border-color: rgba(255, 255, 255, 0.14) !important;
         color: #f0f6fc !important;
     }
 

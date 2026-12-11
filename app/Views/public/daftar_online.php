@@ -299,15 +299,25 @@
 <header class="navbar-custom">
     <div class="container d-flex justify-content-between align-items-center">
         <a href="<?= base_url() ?>" class="d-flex align-items-center text-decoration-none">
-            <?php if (clinic_logo()): ?>
-                <img src="<?= clinic_logo() ?>" alt="Logo" style="height: 36px; max-width: 44px; object-fit: contain; margin-right: 10px;">
+            <?php
+            $lpLogoCfg = landing_page_config();
+            $lpLogoH   = max(24, min(90, (int)($lpLogoCfg['lp_logo_height'] ?? 42)));
+            $lpLogoShp = $lpLogoCfg['lp_logo_shape'] ?? 'auto';
+            $lpLogoMod = $lpLogoCfg['lp_logo_mode'] ?? 'logo_and_text';
+            $lpLogoRad = $lpLogoShp === 'circle' ? '9999px' : ($lpLogoShp === 'rounded' ? '10px' : '0');
+            $hasClLogo = (bool) clinic_logo();
+            ?>
+            <?php if ($hasClLogo): ?>
+                <img src="<?= clinic_logo() ?>" alt="Logo" style="height: <?= $lpLogoH ?>px; width: auto; max-width: 220px; object-fit: contain; border-radius: <?= $lpLogoRad ?>; <?= $lpLogoMod === 'logo_only' ? 'margin-right: 0;' : 'margin-right: 10px;' ?>">
             <?php else: ?>
                 <span class="text-teal mr-2" style="font-size: 24px; color: var(--brand-primary);"><i class="fas fa-hospital-user"></i></span>
             <?php endif; ?>
+            <?php if (!$hasClLogo || $lpLogoMod !== 'logo_only'): ?>
             <div>
                 <span class="navbar-brand-title d-block"><?= esc(clinic_setting('clinic_name', 'GITRIA KLINIK')) ?></span>
                 <small class="text-muted d-none d-sm-block" style="font-size: 10.5px;">Pusat Pelayanan Medis Terpadu &amp; Rekam Medis Elektronik</small>
             </div>
+            <?php endif; ?>
         </a>
         <div class="d-flex align-items-center" style="gap: 8px;">
             <button type="button" class="btn-public-theme" id="btn-public-theme-toggle" title="Ganti Mode Terang / Gelap">

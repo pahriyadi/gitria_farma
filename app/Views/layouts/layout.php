@@ -36,6 +36,8 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/custom.css?v=' . (file_exists(FCPATH . 'assets/css/custom.css') ? filemtime(FCPATH . 'assets/css/custom.css') : time())) ?>">
     <!-- Custom CSS BAZNAS Sumbawa (Pengumpulan) Replication -->
     <link rel="stylesheet" href="<?= base_url('assets/css/baznas-pengumpulan.css?v=' . (file_exists(FCPATH . 'assets/css/baznas-pengumpulan.css') ? filemtime(FCPATH . 'assets/css/baznas-pengumpulan.css') : time())) ?>">
+    <!-- ARM ERA / Gitria Glassmorphism & Honeycomb ERP Theme -->
+    <link rel="stylesheet" href="<?= base_url('assets/css/arm-era-theme.css?v=' . (file_exists(FCPATH . 'assets/css/arm-era-theme.css') ? filemtime(FCPATH . 'assets/css/arm-era-theme.css') : time())) ?>">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- jQuery -->
@@ -270,16 +272,25 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
     <aside class="main-sidebar sidebar-light-success border-right elevation-0">
         <!-- Brand Logo -->
         <a href="<?= base_url('dashboard') ?>" class="brand-link d-flex align-items-center">
-            <?php if (clinic_logo()): ?>
-                <img src="<?= clinic_logo() ?>" alt="Logo" class="brand-image img-circle elevation-1 mr-2" style="max-height:33px; max-width:33px; object-fit:contain;">
+            <?php
+            $sbLogoUrl   = clinic_logo();
+            $sbLogoCfg   = function_exists('landing_page_config') ? landing_page_config() : [];
+            $sbLogoShape = $sbLogoCfg['lp_logo_shape'] ?? 'auto';
+            $sbLogoMode  = $sbLogoCfg['lp_logo_mode'] ?? 'logo_and_text';
+            $sbLogoRad   = $sbLogoShape === 'circle' ? '9999px' : ($sbLogoShape === 'rounded' ? '8px' : '0');
+            ?>
+            <?php if ($sbLogoUrl): ?>
+                <img src="<?= $sbLogoUrl ?>" alt="Logo" class="brand-image mr-2" style="max-height:34px; width:auto; max-width:140px; object-fit:contain; border-radius: <?= $sbLogoRad ?>; box-shadow: none;">
             <?php else: ?>
                 <span class="brand-image img-circle elevation-1 d-inline-flex align-items-center justify-content-center bg-teal text-white mr-2" style="width:33px; height:33px;">
                     <i class="fas fa-hospital-alt"></i>
                 </span>
             <?php endif; ?>
+            <?php if (!$sbLogoUrl || $sbLogoMode !== 'logo_only'): ?>
             <span class="brand-text font-weight-bold text-dark" style="font-size: 14px; letter-spacing: -0.3px;">
                 <?= esc(clinic_setting('clinic_name', 'GITRIA KLINIK')) ?>
             </span>
+            <?php endif; ?>
         </a>
 
         <!-- Sidebar -->

@@ -3,18 +3,25 @@
 <?= $this->section('content') ?>
 <style>
     /* ========================================================================= */
-    /* KASIR & UNIFIED BILLING STYLING (PAPER WHITE & PAPER DARK COMPLIANCE)     */
+    /* KASIR & UNIFIED BILLING STYLING (BEE HONEY FROSTED GLASS & DARK GLASS)    */
     /* ========================================================================= */
-    
+
     /* Summary Stat Info Boxes */
     body:not(.dark-mode) .kasir-info-box {
-        background: #ffffff !important;
-        border: 1px solid #b8b8b8 !important;
+        background: rgba(255, 254, 251, 0.34) !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.65) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
     }
     body.dark-mode .kasir-info-box,
     .dark-mode .kasir-info-box {
-        background: #1f2328 !important;
-        border: 1px solid #374151 !important;
+        background: rgba(15, 23, 42, 0.55) !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        border: 1px solid rgba(212, 168, 67, 0.25) !important;
+        border-radius: 14px !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .kasir-info-box .info-box-text,
@@ -28,89 +35,67 @@
 
     /* Queue Sidebar Item */
     body:not(.dark-mode) .bill-item {
-        background-color: #ffffff;
-        border-color: #e2e8f0;
+        background-color: rgba(255, 254, 251, 0.22) !important;
+        border-color: rgba(212, 168, 67, 0.25) !important;
     }
     body:not(.dark-mode) .bill-item:hover {
-        background-color: #f8fafc;
+        background-color: rgba(254, 243, 199, 0.35) !important;
+    }
+    body:not(.dark-mode) .bill-item.active {
+        background-color: rgba(13, 148, 136, 0.14) !important;
+        border-left: 4px solid #0d9488 !important;
     }
     body.dark-mode .bill-item,
     .dark-mode .bill-item {
-        background-color: #1f2328 !important;
-        border-color: #374151 !important;
+        background-color: rgba(15, 23, 42, 0.45) !important;
+        border-color: rgba(255, 255, 255, 0.10) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .bill-item:hover,
     .dark-mode .bill-item:hover {
-        background-color: #262b32 !important;
+        background-color: rgba(30, 41, 59, 0.65) !important;
     }
     body.dark-mode .bill-item.active,
     .dark-mode .bill-item.active {
-        background-color: rgba(13, 148, 136, 0.2) !important;
+        background-color: rgba(13, 148, 136, 0.20) !important;
         border-color: #0d9488 !important;
     }
 
     /* Patient Identifiers Header & Category Breakdown */
-    body:not(.dark-mode) .kasir-patient-info-box {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+    body:not(.dark-mode) .kasir-patient-info-box,
+    body:not(.dark-mode) .kasir-breakdown-box,
+    body:not(.dark-mode) .kasir-summary-card,
+    body:not(.dark-mode) #cash-calculator-panel {
+        background: rgba(255, 254, 251, 0.26) !important;
+        border: 1px solid rgba(212, 168, 67, 0.30) !important;
+        border-radius: 12px !important;
     }
     body.dark-mode .kasir-patient-info-box,
-    .dark-mode .kasir-patient-info-box {
-        background: #181b1f !important;
-        border: 1px solid #374151 !important;
+    .dark-mode .kasir-patient-info-box,
+    body.dark-mode .kasir-breakdown-box,
+    .dark-mode .kasir-breakdown-box,
+    body.dark-mode .kasir-summary-card,
+    .dark-mode .kasir-summary-card,
+    body.dark-mode #cash-calculator-panel,
+    .dark-mode #cash-calculator-panel {
+        background: rgba(30, 41, 59, 0.55) !important;
+        border: 1px solid rgba(212, 168, 67, 0.25) !important;
+        border-radius: 12px !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .kasir-patient-info-box strong,
     body.dark-mode .kasir-patient-info-box span.text-dark,
     .dark-mode .kasir-patient-info-box strong,
-    .dark-mode .kasir-patient-info-box span.text-dark {
-        color: #f3f4f6 !important;
-    }
-
-    body:not(.dark-mode) .kasir-breakdown-box {
-        background: #ffffff;
-        border: 1px dashed #cbd5e1 !important;
-    }
-    body.dark-mode .kasir-breakdown-box,
-    .dark-mode .kasir-breakdown-box {
-        background: #181b1f !important;
-        border: 1px dashed #374151 !important;
-        color: #f3f4f6 !important;
-    }
+    .dark-mode .kasir-patient-info-box span.text-dark,
     body.dark-mode .kasir-breakdown-box strong,
-    .dark-mode .kasir-breakdown-box strong {
-        color: #f3f4f6 !important;
-    }
-
-    /* Kasir Summary Calculation Box */
-    body:not(.dark-mode) .kasir-summary-card {
-        background: #f1f5f9;
-        border: 1.5px solid #cbd5e1 !important;
-    }
-    body.dark-mode .kasir-summary-card,
-    .dark-mode .kasir-summary-card {
-        background: #181b1f !important;
-        border: 1.5px solid #374151 !important;
-    }
-    body.dark-mode .kasir-summary-card .text-secondary,
-    .dark-mode .kasir-summary-card .text-secondary {
-        color: #9ca3af !important;
-    }
+    .dark-mode .kasir-breakdown-box strong,
     body.dark-mode .kasir-summary-card .text-dark,
     .dark-mode .kasir-summary-card .text-dark {
         color: #f3f4f6 !important;
     }
-
-    /* Cash Calculator Tendered Panel */
-    body:not(.dark-mode) #cash-calculator-panel {
-        background-color: #f8fafc;
-        border: 1.5px solid #cbd5e1 !important;
-    }
-    body.dark-mode #cash-calculator-panel,
-    .dark-mode #cash-calculator-panel {
-        background-color: #181b1f !important;
-        border: 1.5px solid #374151 !important;
+    body.dark-mode .kasir-summary-card .text-secondary,
+    .dark-mode .kasir-summary-card .text-secondary {
+        color: #9ca3af !important;
     }
     body.dark-mode #cash-calculator-panel label,
     .dark-mode #cash-calculator-panel label {
@@ -124,38 +109,36 @@
     }
     body.dark-mode #input-paid-amount,
     .dark-mode #input-paid-amount {
-        background-color: #262b32 !important;
-        border-color: #374151 !important;
+        background-color: rgba(15, 23, 42, 0.65) !important;
+        border-color: rgba(255, 255, 255, 0.14) !important;
         color: #34d399 !important;
     }
     body:not(.dark-mode) .btn-quick-money {
-        background-color: #ffffff;
-        border-color: #cbd5e1;
-        color: #334155;
+        background-color: rgba(255, 254, 251, 0.38) !important;
+        border-color: rgba(212, 168, 67, 0.35) !important;
+        color: #1f2937 !important;
     }
     body.dark-mode .btn-quick-money,
     .dark-mode .btn-quick-money {
-        background-color: #262b32 !important;
-        border-color: #374151 !important;
+        background-color: rgba(30, 41, 59, 0.65) !important;
+        border-color: rgba(255, 255, 255, 0.14) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .btn-quick-money:hover,
     .dark-mode .btn-quick-money:hover {
-        background-color: #374151 !important;
-        border-color: #4b5563 !important;
+        background-color: rgba(51, 65, 85, 0.8) !important;
         color: #ffffff !important;
     }
 
-    /* Live Change Display (Adaptive Neutral / Success / Danger) */
+    /* Live Change Display */
     .change-box-display {
-        border-radius: 6px;
+        border-radius: 10px;
         padding: 10px 14px !important;
         transition: all 0.2s ease-in-out;
     }
-    /* State 1: Neutral */
     body:not(.dark-mode) .change-box-neutral {
-        background-color: #f1f5f9 !important;
-        border: 1px solid #cbd5e1 !important;
+        background-color: rgba(255, 254, 251, 0.32) !important;
+        border: 1px solid rgba(212, 168, 67, 0.30) !important;
     }
     body:not(.dark-mode) .change-box-neutral #lbl-change-title,
     body:not(.dark-mode) .change-box-neutral #lbl-change-amount {
@@ -163,8 +146,8 @@
     }
     body.dark-mode .change-box-neutral,
     .dark-mode .change-box-neutral {
-        background-color: #262b32 !important;
-        border: 1px solid #374151 !important;
+        background-color: rgba(30, 41, 59, 0.55) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
     }
     body.dark-mode .change-box-neutral #lbl-change-title,
     body.dark-mode .change-box-neutral #lbl-change-amount,
@@ -173,127 +156,78 @@
         color: #9ca3af !important;
     }
 
-    /* State 2: Success (Lunas Pas & Uang Kembalian) */
     body:not(.dark-mode) .change-box-success {
-        background-color: #dcfce7 !important;
-        border: 1px solid #86efac !important;
+        background-color: rgba(220, 252, 231, 0.65) !important;
+        border: 1px solid rgba(134, 239, 172, 0.8) !important;
     }
-    body:not(.dark-mode) .change-box-success #lbl-change-title {
-        color: #166534 !important;
-    }
-    body:not(.dark-mode) .change-box-success #lbl-change-amount {
-        color: #15803d !important;
-    }
+    body:not(.dark-mode) .change-box-success #lbl-change-title { color: #166534 !important; }
+    body:not(.dark-mode) .change-box-success #lbl-change-amount { color: #15803d !important; }
     body.dark-mode .change-box-success,
     .dark-mode .change-box-success {
         background-color: rgba(16, 185, 129, 0.18) !important;
         border: 1px solid rgba(16, 185, 129, 0.45) !important;
     }
     body.dark-mode .change-box-success #lbl-change-title,
-    .dark-mode .change-box-success #lbl-change-title {
-        color: #a7f3d0 !important;
-    }
+    .dark-mode .change-box-success #lbl-change-title { color: #a7f3d0 !important; }
     body.dark-mode .change-box-success #lbl-change-amount,
-    .dark-mode .change-box-success #lbl-change-amount {
-        color: #34d399 !important;
-    }
+    .dark-mode .change-box-success #lbl-change-amount { color: #34d399 !important; }
 
-    /* State 3: Danger (Kurang Bayar) */
     body:not(.dark-mode) .change-box-danger {
-        background-color: #fee2e2 !important;
-        border: 1px solid #fca5a5 !important;
+        background-color: rgba(254, 226, 226, 0.65) !important;
+        border: 1px solid rgba(252, 165, 165, 0.8) !important;
     }
-    body:not(.dark-mode) .change-box-danger #lbl-change-title {
-        color: #991b1b !important;
-    }
-    body:not(.dark-mode) .change-box-danger #lbl-change-amount {
-        color: #dc2626 !important;
-    }
+    body:not(.dark-mode) .change-box-danger #lbl-change-title { color: #991b1b !important; }
+    body:not(.dark-mode) .change-box-danger #lbl-change-amount { color: #dc2626 !important; }
     body.dark-mode .change-box-danger,
     .dark-mode .change-box-danger {
         background-color: rgba(239, 68, 68, 0.18) !important;
         border: 1px solid rgba(239, 68, 68, 0.45) !important;
     }
     body.dark-mode .change-box-danger #lbl-change-title,
-    .dark-mode .change-box-danger #lbl-change-title {
-        color: #fca5a5 !important;
-    }
+    .dark-mode .change-box-danger #lbl-change-title { color: #fca5a5 !important; }
     body.dark-mode .change-box-danger #lbl-change-amount,
-    .dark-mode .change-box-danger #lbl-change-amount {
-        color: #f87171 !important;
-    }
+    .dark-mode .change-box-danger #lbl-change-amount { color: #f87171 !important; }
 
-    /* Welcome Pane & Card Footer in Dark Mode */
+    /* Welcome Pane, Card Footer & Inputs */
+    body:not(.dark-mode) #settlement-card .card-footer,
+    body:not(.dark-mode) #settlement-card .card-body {
+        background-color: transparent !important;
+    }
+    body:not(.dark-mode) #settlement-card .form-control {
+        background-color: rgba(255, 254, 251, 0.40) !important;
+        border-color: rgba(13, 148, 136, 0.25) !important;
+    }
     body.dark-mode #welcome-pane,
     .dark-mode #welcome-pane {
-        background-color: #1f2328 !important;
-        border-color: #374151 !important;
+        background-color: rgba(15, 23, 42, 0.55) !important;
+        border-color: rgba(212, 168, 67, 0.25) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode #welcome-pane .text-dark,
-    .dark-mode #welcome-pane .text-dark {
-        color: #f3f4f6 !important;
-    }
+    .dark-mode #welcome-pane .text-dark { color: #f3f4f6 !important; }
     body.dark-mode #welcome-pane .text-secondary,
-    .dark-mode #welcome-pane .text-secondary {
-        color: #9ca3af !important;
-    }
+    .dark-mode #welcome-pane .text-secondary { color: #9ca3af !important; }
     body.dark-mode #settlement-card .card-footer,
     .dark-mode #settlement-card .card-footer {
-        background-color: #181b1f !important;
-        border-top: 1px solid #374151 !important;
+        background-color: rgba(15, 23, 42, 0.45) !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
     }
     body.dark-mode #details-table-foot td,
     .dark-mode #details-table-foot td {
-        background-color: #181b1f !important;
-        border-color: #374151 !important;
+        background-color: rgba(15, 23, 42, 0.55) !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .btn-discount-preset,
     .dark-mode .btn-discount-preset {
-        background-color: #262b32 !important;
-        border-color: #374151 !important;
+        background-color: rgba(30, 41, 59, 0.65) !important;
+        border-color: rgba(255, 255, 255, 0.14) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .btn-discount-preset:hover,
     .dark-mode .btn-discount-preset:hover {
-        background-color: #374151 !important;
+        background-color: rgba(51, 65, 85, 0.8) !important;
         color: #ffffff !important;
-    }
-
-    /* Strict Table Styling per desain_tabel.md */
-    body:not(.dark-mode) .table-bordered {
-        border: 1px solid #b8b8b8 !important;
-        border-collapse: collapse !important;
-    }
-    body:not(.dark-mode) .table-bordered th,
-    body:not(.dark-mode) .table-bordered td {
-        border: 1px solid #b8b8b8 !important;
-    }
-    body:not(.dark-mode) .table-bordered thead th {
-        background-color: #f8fafc !important;
-        color: #1f2937 !important;
-        border-color: #b8b8b8 !important;
-    }
-    body.dark-mode .table-bordered,
-    .dark-mode .table-bordered {
-        border: 1px solid #374151 !important;
-        border-collapse: collapse !important;
-        background-color: #1f2328 !important;
-        color: #f0f6fc !important;
-    }
-    body.dark-mode .table-bordered th,
-    body.dark-mode .table-bordered td,
-    .dark-mode .table-bordered th,
-    .dark-mode .table-bordered td {
-        border: 1px solid #374151 !important;
-        color: #f0f6fc !important;
-    }
-    body.dark-mode .table-bordered thead th,
-    .dark-mode .table-bordered thead th {
-        background-color: #181b1f !important;
-        border-color: #374151 !important;
-        color: #f0f6fc !important;
     }
 </style>
 <div class="row">
@@ -301,7 +235,7 @@
 
         <!-- Top Information & Flash Success Banner (Paper White & Auto-Dismiss) -->
         <?php if (session()->getFlashdata('last_receipt_id')): ?>
-            <div id="receipt-success-banner" class="card mb-3 p-3" style="background:#ffffff; border:1px solid #b8b8b8; border-left:5px solid #0d9f4f; border-radius:4px; box-shadow:none; animation: slideInDown 0.3s ease-out;">
+            <div id="receipt-success-banner" class="card mb-3 p-3" style="border-left:5px solid #0d9f4f !important; animation: slideInDown 0.3s ease-out;">
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
                     <div class="d-flex align-items-start mb-2 mb-md-0">
                         <span class="d-inline-flex align-items-center justify-content-center mr-3 mt-1" style="background:#e6f4ea; color:#076e34; width:38px; height:38px; border-radius:50%; font-size:18px; flex-shrink:0;">

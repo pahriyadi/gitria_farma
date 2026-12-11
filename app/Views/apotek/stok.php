@@ -4,72 +4,77 @@
 
 <style>
     /* ========================================================================= */
-    /* STOK OBAT & MASTER FARMASI: PAPER WHITE & PAPER DARK COMPLIANCE            */
+    /* STOK OBAT & MASTER FARMASI: BEE HONEY FROSTED GLASS & DARK GLASS THEME    */
     /* ========================================================================= */
-    
-    /* Card overrides */
-    .card {
-        box-shadow: none !important;
-        border-radius: 4px !important;
-    }
-    body:not(.dark-mode) .card {
-        border: 1px solid #b8b8b8 !important;
-        background-color: #ffffff !important;
-    }
-    body.dark-mode .card,
-    .dark-mode .card {
-        border: 1px solid #374151 !important;
-        background-color: #1f2328 !important;
-        color: #f3f4f6 !important;
-    }
 
     /* Info Boxes */
-    body:not(.dark-mode) .info-box {
-        background-color: #ffffff !important;
-        border: 1px solid #b8b8b8 !important;
+    body:not(.dark-mode) .info-box,
+    body:not(.dark-mode) .info-box.bg-white {
+        background: rgba(255, 254, 251, 0.34) !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.65) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
     }
     body.dark-mode .info-box,
-    .dark-mode .info-box {
-        background-color: #1f2328 !important;
-        border: 1px solid #374151 !important;
+    .dark-mode .info-box,
+    body.dark-mode .info-box.bg-white,
+    .dark-mode .info-box.bg-white {
+        background: rgba(15, 23, 42, 0.55) !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        border: 1px solid rgba(212, 168, 67, 0.25) !important;
+        border-radius: 14px !important;
         color: #f3f4f6 !important;
     }
 
-    /* Sub-panels */
-    body:not(.dark-mode) .bg-light {
-        background-color: #f8f9fa !important;
+    /* Sub-panels inside tabs & modals */
+    body:not(.dark-mode) .content .card.bg-light,
+    body:not(.dark-mode) .modal .card.bg-light {
+        background: rgba(255, 254, 251, 0.24) !important;
+        border: 1px solid rgba(212, 168, 67, 0.32) !important;
+        border-radius: 12px !important;
+    }
+    body:not(.dark-mode) .content .bg-light:not(input),
+    body:not(.dark-mode) .modal .bg-light:not(input) {
+        background-color: rgba(255, 254, 251, 0.28) !important;
+        color: #1f2937 !important;
     }
     body.dark-mode .bg-light,
     .dark-mode .bg-light {
-        background-color: #181b1f !important;
+        background-color: rgba(15, 23, 42, 0.55) !important;
         color: #f3f4f6 !important;
     }
-
     body.dark-mode .bg-white,
     .dark-mode .bg-white {
-        background-color: #1f2328 !important;
+        background-color: rgba(30, 41, 59, 0.55) !important;
         color: #f3f4f6 !important;
     }
 
-    /* Nav Tabs */
+    /* Nav Tabs (#custom-tabs-stok) */
     #custom-tabs-stok {
-        border-bottom: 1px solid #b8b8b8;
+        border-bottom: 1px solid rgba(212, 168, 67, 0.30) !important;
+        padding: 8px 12px 0 12px;
+        background: transparent !important;
     }
     body.dark-mode #custom-tabs-stok,
     .dark-mode #custom-tabs-stok {
-        border-bottom: 1px solid #374151 !important;
+        border-bottom: 1px solid rgba(212, 168, 67, 0.22) !important;
     }
     body:not(.dark-mode) #custom-tabs-stok .nav-link {
-        color: #444444;
+        color: #1f2937;
+        border-radius: 8px 8px 0 0;
     }
     body.dark-mode #custom-tabs-stok .nav-link,
     .dark-mode #custom-tabs-stok .nav-link {
-        color: #9ca3af;
+        color: #cbd5e1;
+        border-radius: 8px 8px 0 0;
     }
     #custom-tabs-stok .nav-link.active {
-        background-color: #0d9488 !important;
+        background: linear-gradient(135deg, #0d9488, #0f766e) !important;
         color: #ffffff !important;
-        border-color: #0d9488 !important;
+        border-color: transparent !important;
     }
 
     /* Text adaptive */
@@ -80,7 +85,7 @@
         color: #f3f4f6 !important;
     }
     body:not(.dark-mode) .text-adaptive-dark {
-        color: #333333 !important;
+        color: #1f2937 !important;
     }
     body.dark-mode .text-secondary,
     .dark-mode .text-secondary {
@@ -88,10 +93,26 @@
     }
 
     /* Inputs, Selects & Input Groups */
+    body:not(.dark-mode) .content .form-control,
+    body:not(.dark-mode) .modal .form-control {
+        background-color: rgba(255, 254, 251, 0.38) !important;
+        border-color: rgba(13, 148, 136, 0.25) !important;
+        color: #1f2937 !important;
+    }
+    body:not(.dark-mode) .content .form-control:focus,
+    body:not(.dark-mode) .modal .form-control:focus {
+        background-color: rgba(255, 255, 255, 0.70) !important;
+        border-color: #0d9488 !important;
+    }
+    body:not(.dark-mode) .modal .form-control[readonly] {
+        background-color: rgba(254, 243, 199, 0.28) !important;
+        color: #374151 !important;
+    }
+
     body.dark-mode .form-control,
     .dark-mode .form-control {
-        background-color: #262b32 !important;
-        border-color: #374151 !important;
+        background-color: rgba(30, 41, 59, 0.65) !important;
+        border-color: rgba(255, 255, 255, 0.14) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .form-control:focus,
@@ -101,86 +122,31 @@
     }
     body.dark-mode .form-control[readonly],
     .dark-mode .form-control[readonly] {
-        background-color: #181b1f !important;
+        background-color: rgba(15, 23, 42, 0.65) !important;
         color: #9ca3af !important;
     }
 
-    /* Modals */
+    /* Modals Dark Mode */
     body.dark-mode .modal-content,
     .dark-mode .modal-content {
-        background-color: #1f2328 !important;
-        border: 1px solid #374151 !important;
+        background-color: rgba(15, 23, 42, 0.85) !important;
+        border: 1px solid rgba(212, 168, 67, 0.25) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .modal-header,
     .dark-mode .modal-header,
     body.dark-mode .modal-footer,
     .dark-mode .modal-footer {
-        border-color: #374151 !important;
-    }
-
-    /* Tables (Strict Excel, No Striped) */
-    .table,
-    table.dataTable {
-        border-collapse: collapse !important;
-        width: 100% !important;
-    }
-    body:not(.dark-mode) .table,
-    body:not(.dark-mode) table.dataTable {
-        border: 1.5px solid #a0a0a0 !important;
-        background-color: #ffffff !important;
-    }
-    body.dark-mode .table,
-    body.dark-mode table.dataTable,
-    .dark-mode .table,
-    .dark-mode table.dataTable {
-        border: 1.5px solid #374151 !important;
-        background-color: #1f2328 !important;
-        color: #f3f4f6 !important;
-    }
-    body:not(.dark-mode) .table thead th,
-    body:not(.dark-mode) table.dataTable thead th {
-        background-color: #ffffff !important;
-        color: #333333 !important;
-        border: 1px solid #b0b0b0 !important;
-    }
-    body.dark-mode .table thead th,
-    body.dark-mode table.dataTable thead th,
-    .dark-mode .table thead th,
-    .dark-mode table.dataTable thead th {
-        background-color: #181b1f !important;
-        color: #f3f4f6 !important;
-        border: 1px solid #374151 !important;
-    }
-    body:not(.dark-mode) .table td,
-    body:not(.dark-mode) table.dataTable td {
-        border: 1px solid #b8b8b8 !important;
-        color: #444444 !important;
-        background-color: #ffffff;
-    }
-    body.dark-mode .table td,
-    body.dark-mode table.dataTable td,
-    .dark-mode .table td,
-    .dark-mode table.dataTable td {
-        border: 1px solid #374151 !important;
-        color: #f3f4f6 !important;
-        background-color: #1f2328 !important;
-    }
-    body:not(.dark-mode) .table-hover tbody tr:hover td {
-        background-color: #f0f7f3 !important;
-    }
-    body.dark-mode .table-hover tbody tr:hover td,
-    .dark-mode .table-hover tbody tr:hover td {
-        background-color: #262b32 !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
     }
     body.dark-mode .badge-light,
     .dark-mode .badge-light {
-        background-color: #262b32 !important;
-        border-color: #374151 !important;
+        background-color: rgba(30, 41, 59, 0.65) !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
         color: #d1d5db !important;
     }
     body:not(.dark-mode) .bg-teal-light {
-        background-color: #e6fcf5 !important;
+        background-color: rgba(230, 252, 245, 0.55) !important;
         color: #0ca678 !important;
     }
     body.dark-mode .bg-teal-light,

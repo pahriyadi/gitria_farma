@@ -1,10 +1,17 @@
+<?php
+$lp           = landing_page_config();
+$lpLogoUrl    = clinic_logo();
+$lpLogoHeight = max(28, min(96, (int)($lp['lp_logo_height'] ?? 48)));
+$lpLogoShape  = $lp['lp_logo_shape'] ?? 'auto';
+$lpLogoRadius = $lpLogoShape === 'circle' ? '9999px' : ($lpLogoShape === 'rounded' ? '12px' : '0');
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= esc(clinic_setting('clinic_name', 'Gitria Klinik')) ?> | Portal Autentikasi macOS</title>
+    <title><?= esc(clinic_setting('clinic_name', 'Gitria Klinik')) ?> | Portal Login Terpadu</title>
 
     <?php if (clinic_favicon()): ?>
         <link rel="icon" type="image/x-icon" href="<?= clinic_favicon() ?>">
@@ -15,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    
+
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Bootstrap 4.6 CSS -->
@@ -23,161 +30,98 @@
 
     <style>
         :root {
-            --apple-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", "Inter", "Helvetica Neue", sans-serif;
-            --apple-blue: #007aff;
-            --apple-blue-dark: #0062cc;
-            --apple-green: #34c759;
-            --apple-orange: #ff9500;
-            --apple-red: #ff3b30;
-            --apple-text-dark: #1d1d1f;
-            --apple-text-muted: #86868b;
+            --primary: #0B6F68;
+            --primary-dark: #063F3C;
+            --primary-light: #15857C;
+            --primary-subtle: #FBF8EF;
+            --gold-accent: #E4B641;
+            --gold-bright: #F1BD26;
+            --bg-ivory: #FAF6EC;
+            --dark-slate: #16302F;
+            --text-main: #16302F;
+            --text-muted: #5F7775;
+            --card-border: #E8E4D8;
+            --radius-xl: 24px;
+            --radius-lg: 18px;
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
         html, body {
-            font-family: var(--apple-font);
+            max-width: 100%;
+            overflow-x: clip;
             margin: 0;
             padding: 0;
             min-height: 100vh;
-            background: #000;
-            color: var(--apple-text-dark);
-            overflow-x: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            zoom: 90%;
-        }
-
-        /* ARM ERA / Gitria Clinic Deep Forest Teal & Warm Gold Ambient Wallpaper */
-        .macos-wallpaper-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background:
-                radial-gradient(circle at 18% 18%, rgba(228, 182, 65, 0.28) 0%, transparent 42%),
-                radial-gradient(circle at 85% 22%, rgba(21, 133, 124, 0.45) 0%, transparent 48%),
-                radial-gradient(circle at 50% 88%, rgba(241, 189, 38, 0.22) 0%, transparent 50%),
-                linear-gradient(135deg, #042927 0%, #063F3C 40%, #0B6F68 78%, #15857C 100%);
-            background-size: cover;
-            background-position: center;
-            z-index: -2;
-        }
-
-        .macos-blur-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            backdrop-filter: blur(50px) saturate(160%);
-            -webkit-backdrop-filter: blur(50px) saturate(160%);
-            background: rgba(0, 0, 0, 0.15);
-            z-index: -1;
-        }
-
-        /* 1. macOS Top Menubar Header */
-        .macos-top-menubar {
-            width: 100%;
-            height: 38px;
-            background: rgba(255, 255, 255, 0.18);
-            backdrop-filter: blur(25px) saturate(180%);
-            -webkit-backdrop-filter: blur(25px) saturate(180%);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+            font-family: 'Inter', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-main);
+            background-color: var(--bg-ivory);
+            background-image:
+                radial-gradient(ellipse 55% 60% at 12% 24%, rgba(241, 189, 38, 0.22) 0%, transparent 65%),
+                radial-gradient(ellipse 50% 55% at 88% 30%, rgba(11, 111, 104, 0.16) 0%, transparent 65%),
+                radial-gradient(ellipse 50% 50% at 50% 88%, rgba(228, 182, 65, 0.14) 0%, transparent 65%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%230B6F68' stroke-opacity='0.08' stroke-width='1.1'%3E%3Cpath d='M28 0l28 16.3v32.7L28 65.3 0 49V16.3L28 0zm0 98l28-16.3V49L28 32.7 0 49v32.7L28 98z'/%3E%3C/g%3E%3C/svg%3E");
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            padding: 0 20px;
-            color: #ffffff;
-            font-size: 12.5px;
-            font-weight: 500;
-            z-index: 100;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+            justify-content: center;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .macos-menubar-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
             font-weight: 700;
-            color: #ffffff;
+            color: var(--dark-slate);
+            letter-spacing: -0.02em;
+        }
+
+        .btn-brand-outline {
+            background: rgba(255, 254, 251, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--primary);
+            border: 1.5px solid rgba(11, 111, 104, 0.28);
+            border-radius: 9999px;
+            padding: 5px 12px;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
             text-decoration: none !important;
         }
-
-        .macos-menubar-brand i {
-            font-size: 15px;
+        .btn-brand-outline:hover {
+            background: #FBF8EF;
+            border-color: var(--primary);
+            color: var(--primary-dark);
         }
 
-        .macos-menubar-status {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            font-size: 12px;
-        }
-
-        /* 2. Login Central Layout */
+        /* Main Login Wrapper (Pas 1 Layar Penuh Tanpa Scroll) */
         .login-main-container {
             width: 100%;
-            max-width: 960px;
-            margin: auto;
-            padding: 30px 16px;
-            z-index: 10;
+            max-width: 940px;
+            margin: 0 auto;
+            padding: 16px;
         }
 
-        /* macOS Window Container Card (Warm Ivory ARM ERA) */
-        .macos-window-card {
-            background: rgba(255, 254, 251, 0.94);
-            backdrop-filter: blur(35px) saturate(190%);
-            -webkit-backdrop-filter: blur(35px) saturate(190%);
-            border: 1px solid rgba(255, 255, 255, 0.75);
-            border-radius: 22px;
+        /* Frosted Glass Card (Identik Kartu Efek Kaca Landing Page) */
+        .login-glass-card {
+            width: 100%;
+            background: rgba(255, 254, 251, 0.78);
+            backdrop-filter: blur(22px) saturate(185%);
+            -webkit-backdrop-filter: blur(22px) saturate(185%);
+            border: 1.5px solid rgba(255, 255, 255, 0.92);
+            border-radius: var(--radius-xl);
             overflow: hidden;
-            box-shadow: 0 30px 70px rgba(4, 41, 39, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
-            transition: all 0.3s ease;
+            box-shadow: 0 24px 52px -12px rgba(6, 63, 60, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.95);
         }
 
-        /* macOS Window Titlebar Header with Traffic Lights */
-        .macos-window-header {
-            background: rgba(255, 255, 255, 0.55);
-            border-bottom: 1px solid rgba(0, 0, 0, 0.07);
-            padding: 12px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .macos-traffic-lights {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .macos-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            display: inline-block;
-            border: 0.5px solid rgba(0, 0, 0, 0.15);
-        }
-        .macos-dot-red { background: #ff5f56; }
-        .macos-dot-yellow { background: #ffbd2e; }
-        .macos-dot-green { background: #27c93f; }
-
-        .macos-window-title {
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #1d1d1f;
-            letter-spacing: -0.01em;
-        }
-
-        /* Left Side: Clinic Showcase Panel */
-        .macos-showcase-panel {
-            padding: 44px 36px;
-            background: linear-gradient(180deg, #FBF8EF 0%, #FFFEFB 100%);
+        /* Left Showcase Panel */
+        .login-showcase-panel {
+            padding: clamp(22px, 3vw, 32px) clamp(20px, 3vw, 30px);
+            background: linear-gradient(160deg, rgba(251, 248, 239, 0.78) 0%, rgba(243, 237, 224, 0.58) 100%);
             border-right: 1px solid rgba(22, 48, 47, 0.08);
             display: flex;
             flex-direction: column;
@@ -185,269 +129,190 @@
             height: 100%;
         }
 
+        .corp-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--primary);
+            background: rgba(241, 189, 38, 0.18);
+            border: 1px solid rgba(228, 182, 65, 0.45);
+            padding: 4px 11px;
+            border-radius: 9999px;
+            margin-bottom: 14px;
+        }
+
         .clinic-avatar-box {
-            width: 64px;
-            height: 64px;
-            border-radius: 18px;
-            background: linear-gradient(180deg, #0B6F68 0%, #07534F 100%);
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #0B6F68 0%, #063F3C 100%);
             display: flex;
             align-items: center;
             justify-content: center;
             color: #ffffff;
-            font-size: 28px;
-            box-shadow: 0 8px 20px rgba(11, 111, 104, 0.35), inset 0 1px 0 rgba(255,255,255,0.4);
-            margin-bottom: 20px;
-        }
-
-        .clinic-avatar-img {
-            width: 64px;
-            height: 64px;
-            border-radius: 18px;
-            object-fit: contain;
-            background: #FFFEFB;
-            padding: 6px;
-            box-shadow: 0 8px 20px rgba(22, 48, 47, 0.1);
-            margin-bottom: 20px;
-        }
-
-        .showcase-heading {
-            font-size: 26px;
-            font-weight: 800;
-            color: #16302F;
-            line-height: 1.25;
-            letter-spacing: -0.02em;
+            font-size: 21px;
+            box-shadow: 0 10px 22px rgba(6, 63, 60, 0.22);
             margin-bottom: 12px;
         }
 
-        .showcase-text-blue {
-            color: #0B6F68;
+        .clinic-avatar-img {
+            width: auto;
+            height: <?= $lpLogoHeight ?>px;
+            max-width: 220px;
+            border-radius: <?= $lpLogoRadius ?>;
+            object-fit: contain;
+            margin-bottom: 12px;
+            display: block;
         }
 
+        .showcase-heading {
+            font-size: clamp(20px, 2.2vw, 24px);
+            font-weight: 800;
+            color: var(--dark-slate);
+            line-height: 1.25;
+            margin-bottom: 8px;
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #063F3C 0%, #0B6F68 55%, #15857C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
         .showcase-subtext {
-            color: #64748b;
-            font-size: 13.5px;
+            color: var(--text-muted);
+            font-size: 12.8px;
             line-height: 1.55;
-            margin-bottom: 24px;
+            margin-bottom: 16px;
         }
 
-        .macos-feature-list {
+        .unit-feature-list {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 10px;
         }
-
-        .macos-feature-item {
+        .unit-feature-item {
             display: flex;
             align-items: center;
             gap: 12px;
         }
-
-        .macos-feature-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
+        .hex-icon-sm {
+            width: 40px;
+            height: 44px;
+            clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 13px;
-            color: #ffffff;
+            font-size: 15px;
             flex-shrink: 0;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        .unit-feature-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--dark-slate);
+            line-height: 1.25;
+        }
+        .unit-feature-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
         }
 
-        .icon-blue { background: linear-gradient(180deg, #007aff, #0056b3); }
-        .icon-green { background: linear-gradient(180deg, #34c759, #248a3d); }
-        .icon-purple { background: linear-gradient(180deg, #af52de, #5856d6); }
-
-        .macos-feature-text {
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #1d1d1f;
-        }
-
-        .macos-feature-desc {
-            font-size: 11px;
-            color: #86868b;
-            font-weight: 400;
-        }
-
-        /* Right Side: Login Form Panel */
-        .macos-form-panel {
-            padding: 44px 40px;
+        /* Right Form Panel */
+        .login-form-panel {
+            padding: clamp(22px, 3vw, 32px) clamp(20px, 3vw, 34px);
             display: flex;
             flex-direction: column;
             justify-content: center;
             height: 100%;
         }
 
-        .macos-form-title {
+        .form-title {
             font-size: 22px;
-            font-weight: 700;
-            color: #1d1d1f;
-            letter-spacing: -0.01em;
-            margin-bottom: 6px;
+            font-weight: 800;
+            color: var(--dark-slate);
+            margin-bottom: 3px;
+        }
+        .form-subtitle {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
         }
 
-        .macos-form-subtitle {
-            font-size: 13px;
-            color: #86868b;
-            margin-bottom: 24px;
-        }
-
-        .macos-input-wrapper {
-            position: relative;
-            margin-bottom: 18px;
-        }
-
-        .macos-input-label {
-            font-size: 11.5px;
-            font-weight: 600;
-            color: #475569;
-            margin-bottom: 6px;
+        .login-input-label {
             display: flex;
             justify-content: space-between;
-        }
-
-        .macos-input-group {
-            position: relative;
-            display: flex;
             align-items: center;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--dark-slate);
+            margin-bottom: 6px;
         }
-
-        .macos-input-icon {
+        .login-input-group {
+            position: relative;
+        }
+        .login-input-icon {
             position: absolute;
             left: 14px;
-            color: #0B6F68;
-            font-size: 13px;
-            z-index: 5;
-        }
-
-        .macos-form-control {
-            width: 100%;
-            height: 42px;
-            background: rgba(255, 254, 251, 0.94) !important;
-            border: 1px solid rgba(22, 48, 47, 0.16) !important;
-            border-radius: 10px !important;
-            padding: 8px 14px 8px 38px !important;
-            font-size: 13px !important;
-            font-weight: 500 !important;
-            color: #16302F !important;
-            box-shadow: inset 0 1px 2px rgba(0,0,0,0.03);
-            transition: all 0.15s ease;
-        }
-
-        .macos-form-control:focus {
-            background: #ffffff !important;
-            border-color: #0B6F68 !important;
-            box-shadow: 0 0 0 3.5px rgba(11, 111, 104, 0.22) !important;
-            outline: none !important;
-        }
-
-        .macos-btn-toggle-pwd {
-            position: absolute;
-            right: 12px;
-            background: transparent;
-            border: none;
-            color: #94a3b8;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
             font-size: 14px;
-            cursor: pointer;
-            padding: 4px;
-            z-index: 5;
-            transition: color 0.15s ease;
+            pointer-events: none;
         }
-
-        .macos-btn-toggle-pwd:hover {
-            color: #007aff;
-        }
-
-        /* macOS Action Submit Button (Deep Forest Teal ARM ERA) */
-        .macos-btn-submit {
+        .login-form-control {
             width: 100%;
             height: 44px;
-            background: linear-gradient(180deg, #0B6F68 0%, #07534F 100%) !important;
-            border: 1px solid #063F3C !important;
-            border-radius: 9999px !important;
-            color: #ffffff !important;
-            font-weight: 600 !important;
-            font-size: 13.5px !important;
-            display: flex;
+            padding: 10px 14px 10px 40px;
+            border-radius: 12px;
+            border: 1.5px solid #d5d0c3;
+            background: rgba(255, 255, 255, 0.85);
+            color: var(--dark-slate);
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .login-form-control:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(11, 111, 104, 0.14);
+        }
+        .btn-toggle-pwd {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: 0;
+            color: var(--text-muted);
+            padding: 4px 6px;
+            cursor: pointer;
+        }
+
+        .btn-brand-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #0B6F68 0%, #063F3C 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 9999px;
+            padding: 11px 22px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 10px 24px rgba(6, 63, 60, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: all 0.25s ease;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            box-shadow: 0 4px 12px rgba(11, 111, 104, 0.35) !important;
-            transition: all 0.15s ease;
             cursor: pointer;
-            margin-top: 10px;
         }
-
-        .macos-btn-submit:hover {
-            background: linear-gradient(180deg, #15857C 0%, #0B6F68 100%) !important;
-            box-shadow: 0 6px 16px rgba(11, 111, 104, 0.45) !important;
+        .btn-brand-primary:hover {
             transform: translateY(-1px);
-        }
-
-        .macos-btn-submit:active {
-            transform: translateY(0);
-        }
-
-        /* Footer Info inside Card */
-        .macos-trust-pill {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: rgba(246, 248, 252, 0.8);
-            border: 1px solid rgba(0, 0, 0, 0.06);
-            border-radius: 10px;
-            padding: 10px 14px;
-            margin-top: 24px;
-        }
-
-        /* 3. Bottom Credits / System Status */
-        .macos-bottom-dock {
-            text-align: center;
-            color: rgba(255, 255, 255, 0.85);
-            font-size: 12px;
-            padding: 16px 20px;
-            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
-            z-index: 10;
-        }
-
-        .macos-bottom-dock a {
-            color: #ffffff !important;
-            font-weight: 600;
-            text-decoration: underline;
-        }
-
-        @media (max-width: 991px) {
-            .macos-showcase-panel {
-                border-right: none;
-                border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-                padding: 32px 24px;
-            }
-            .macos-form-panel {
-                padding: 32px 24px;
-            }
-        }
-
-        /* ============================================================== */
-        /* DARK MODE SUPPORT (Adaptif untuk Tombol Google Identity)       */
-        /* ============================================================== */
-        .macos-theme-btn {
-            background: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 14px 28px rgba(6, 63, 60, 0.3);
             color: #ffffff;
-            border-radius: 20px;
-            padding: 3px 10px;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            transition: all 0.2s ease;
-        }
-        .macos-theme-btn:hover {
-            background: rgba(255, 255, 255, 0.35);
         }
 
         .google-divider {
@@ -455,201 +320,190 @@
             align-items: center;
             text-align: center;
             margin: 16px 0;
-            color: #86868b;
+            color: var(--text-muted);
             font-size: 11.5px;
-            font-weight: 500;
+            font-weight: 600;
         }
         .google-divider::before,
         .google-divider::after {
             content: '';
             flex: 1;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(22, 48, 47, 0.12);
         }
         .google-divider::before { margin-right: 10px; }
         .google-divider::after { margin-left: 10px; }
 
-        body.dark-mode .macos-window-card {
-            background: rgba(24, 27, 31, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+        .login-trust-pill {
+            margin-top: 14px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(11, 111, 104, 0.06);
+            border: 1px solid rgba(11, 111, 104, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
-        body.dark-mode .macos-window-header {
-            background: rgba(31, 35, 40, 0.85);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        body.dark-mode .macos-window-title,
-        body.dark-mode .showcase-heading,
-        body.dark-mode .macos-feature-text,
-        body.dark-mode .macos-form-title,
-        body.dark-mode .macos-trust-pill strong {
+
+        /* Dark Mode Support (Paper Dark Mode) */
+        body.dark-mode {
+            background-color: #121619 !important;
+            background-image:
+                radial-gradient(ellipse 55% 60% at 12% 24%, rgba(241, 189, 38, 0.10) 0%, transparent 65%),
+                radial-gradient(ellipse 50% 55% at 88% 30%, rgba(20, 184, 166, 0.09) 0%, transparent 65%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%23E4B641' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M28 0l28 16.3v32.7L28 65.3 0 49V16.3L28 0zm0 98l28-16.3V49L28 32.7 0 49v32.7L28 98z'/%3E%3C/g%3E%3C/svg%3E") !important;
             color: #f0f6fc !important;
         }
-        body.dark-mode .macos-showcase-panel {
-            background: linear-gradient(180deg, rgba(20, 23, 26, 0.7) 0%, rgba(28, 32, 38, 0.5) 100%);
-            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        body.dark-mode .login-glass-card {
+            background: rgba(24, 27, 31, 0.72) !important;
+            border-color: rgba(255, 255, 255, 0.14) !important;
+            box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55) !important;
+        }
+        body.dark-mode .login-showcase-panel {
+            background: linear-gradient(160deg, rgba(20, 24, 28, 0.78) 0%, rgba(16, 20, 24, 0.65) 100%) !important;
+            border-right-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        body.dark-mode .showcase-heading,
+        body.dark-mode .form-title,
+        body.dark-mode .unit-feature-title,
+        body.dark-mode .login-input-label,
+        body.dark-mode .login-trust-pill strong {
+            color: #f0f6fc !important;
+        }
+        body.dark-mode .text-gradient {
+            background: linear-gradient(135deg, #5eead4 0%, #2dd4bf 55%, #F1BD26 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
         body.dark-mode .showcase-subtext,
-        body.dark-mode .macos-feature-desc,
-        body.dark-mode .macos-form-subtitle,
-        body.dark-mode .macos-input-label,
-        body.dark-mode .macos-trust-pill small,
+        body.dark-mode .unit-feature-desc,
+        body.dark-mode .form-subtitle,
+        body.dark-mode .login-trust-pill small,
         body.dark-mode .google-divider {
-            color: #9ca3af !important;
+            color: #94a3b8 !important;
         }
-        body.dark-mode .macos-form-control {
+        body.dark-mode .login-form-control {
             background: #14171a !important;
-            border: 1px solid #374151 !important;
+            border-color: #374151 !important;
             color: #f0f6fc !important;
         }
-        body.dark-mode .macos-form-control:focus {
-            background: #181b1f !important;
-            border-color: #3b82f6 !important;
+        body.dark-mode .login-form-control:focus {
+            border-color: #14b8a6 !important;
         }
-        body.dark-mode .macos-trust-pill {
-            background: rgba(31, 35, 40, 0.8);
-            border: 1px solid #374151;
+        body.dark-mode .login-trust-pill {
+            background: rgba(20, 184, 166, 0.08);
+            border-color: rgba(20, 184, 166, 0.22);
         }
-        body.dark-mode .google-divider::before,
-        body.dark-mode .google-divider::after {
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        body.dark-mode .btn-brand-outline {
+            background: rgba(31, 35, 40, 0.72);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: #f0f6fc;
         }
-        body.dark-mode .badge-light {
-            background: #1f2328 !important;
-            border-color: #374151 !important;
-            color: #9ca3af !important;
+
+        @media (max-width: 991.98px) {
+            .login-showcase-panel {
+                border-right: 0;
+                border-bottom: 1px solid rgba(22, 48, 47, 0.08);
+            }
         }
     </style>
+    <?= view('public/_theme_assets') ?>
 </head>
 <body>
 
-<!-- Ambient Wallpaper Background -->
-<div class="macos-wallpaper-bg"></div>
-<div class="macos-blur-overlay"></div>
-
-<!-- 1. Top Menubar -->
-<div class="macos-top-menubar">
-    <div class="macos-menubar-brand">
-        <?php if (clinic_logo()): ?>
-            <img src="<?= clinic_logo() ?>" alt="Logo" style="height: 18px; max-width: 22px; object-fit: contain; margin-right: 6px;">
-        <?php else: ?>
-            <i class="fas fa-hospital-user mr-1 text-teal"></i>
-        <?php endif; ?>
-        <span><?= esc(clinic_setting('clinic_name', 'Gitria Klinik')) ?></span>
-    </div>
-    <div class="macos-menubar-status">
-        <a href="<?= base_url() ?>" class="text-white text-decoration-none mr-2">
-            <i class="fas fa-house mr-1"></i> Beranda Publik
-        </a>
-        <button type="button" class="macos-theme-btn" id="btn-login-theme-toggle" title="Ganti Mode Terang / Gelap">
-            <i class="fas fa-moon" id="icon-login-theme"></i> <span id="label-login-theme">Gelap</span>
-        </button>
-        <span><i class="fas fa-wifi mr-1"></i> Online</span>
-        <span id="macos-clock"><?= date('D, d M H:i') ?></span>
-        <i class="fas fa-sliders"></i>
-    </div>
-</div>
-
-<!-- 2. Main Login Window -->
+<!-- Main Login Container (Pas 1 Layar Penuh) -->
 <div class="login-main-container">
-    <div class="macos-window-card">
-        
-        <!-- macOS Window Titlebar -->
-        <div class="macos-window-header">
-            <div class="macos-traffic-lights">
-                <span class="macos-dot macos-dot-red" title="Tutup"></span>
-                <span class="macos-dot macos-dot-yellow" title="Minimalkan"></span>
-                <span class="macos-dot macos-dot-green" title="Perbesar"></span>
-            </div>
-            <span class="macos-window-title">
-                <i class="fas fa-shield-halved text-primary mr-1"></i> Portal Autentikasi Nakes
-            </span>
-            <span class="badge badge-success px-2 py-1 font-weight-bold" style="font-size: 10px; background: rgba(52,199,89,0.15); color: #248a3d; border: 1px solid rgba(52,199,89,0.3); border-radius: 20px;">
-                <i class="fas fa-lock mr-1"></i> 256-Bit SSL
-            </span>
-        </div>
-
+    <div class="login-glass-card">
         <div class="row no-gutters">
-            
-            <!-- LEFT PANEL: Clinic Info & Feature Showcase -->
+
+            <!-- LEFT PANEL: Ekosistem PT. ARM ERA KORPORAT -->
             <div class="col-lg-6">
-                <div class="macos-showcase-panel">
+                <div class="login-showcase-panel">
                     <div>
-                        <!-- Clinic Logo / Avatar -->
-                        <?php if (clinic_logo()): ?>
-                            <img src="<?= clinic_logo() ?>" alt="Logo" class="clinic-avatar-img">
-                        <?php else: ?>
-                            <div class="clinic-avatar-box">
-                                <i class="fas fa-hospital-user"></i>
-                            </div>
-                        <?php endif; ?>
+                        <div class="corp-badge">
+                            <i class="fas fa-shield-halved"></i> <span data-lp-text="lp_login_corp_badge"><?= esc($lp['lp_login_corp_badge']) ?></span>
+                        </div>
+
+                        <img src="<?= esc($lpLogoUrl) ?>" alt="Logo" id="lpLoginLogoImg" class="clinic-avatar-img" style="<?= $lpLogoUrl ? '' : 'display:none;' ?>">
+                        <div class="clinic-avatar-box" id="lpLoginLogoFallback" style="<?= $lpLogoUrl ? 'display:none;' : '' ?>">
+                            <i class="fas fa-hospital-user"></i>
+                        </div>
 
                         <h2 class="showcase-heading">
-                            Sistem Informasi <br>
-                            <span class="showcase-text-blue">Pelayanan Medis Terpadu</span>
+                            <span data-lp-text="lp_login_heading_line1"><?= esc($lp['lp_login_heading_line1']) ?></span> <br>
+                            <span class="text-gradient" data-lp-text="lp_login_heading_highlight"><?= esc($lp['lp_login_heading_highlight']) ?></span>
                         </h2>
 
-                        <p class="showcase-subtext">
-                            Pusat kendali klinis operasional: Rekam Medis Elektronik (RME), Instalasi Farmasi e-Resep, Laboratorium, dan Billing Keuangan.
+                        <p class="showcase-subtext" data-lp-text="lp_login_subtext">
+                            <?= esc($lp['lp_login_subtext']) ?>
                         </p>
 
-                        <!-- Key Features -->
-                        <div class="macos-feature-list">
-                            <div class="macos-feature-item">
-                                <div class="macos-feature-icon icon-blue">
-                                    <i class="fas fa-laptop-medical"></i>
+                        <div class="unit-feature-list">
+                            <div class="unit-feature-item">
+                                <div class="hex-icon-sm" style="background: #ccfbf1; color: #0f766e;">
+                                    <i class="fas fa-stethoscope"></i>
                                 </div>
                                 <div>
-                                    <div class="macos-feature-text">Rekam Medis Elektronik (RME)</div>
-                                    <div class="macos-feature-desc">SOAP digital terintegrasi standar SATUSEHAT Kemenkes RI.</div>
+                                    <div class="unit-feature-title">Gitria Klinik</div>
+                                    <div class="unit-feature-desc">Poliklinik, RME SOAP, Lab &amp; SATUSEHAT Kemenkes RI.</div>
                                 </div>
                             </div>
 
-                            <div class="macos-feature-item">
-                                <div class="macos-feature-icon icon-green">
+                            <div class="unit-feature-item">
+                                <div class="hex-icon-sm" style="background: #fef3c7; color: #b45309;">
+                                    <i class="fas fa-spa"></i>
+                                </div>
+                                <div>
+                                    <div class="unit-feature-title">Gitria Derma</div>
+                                    <div class="unit-feature-desc">Manajemen produk skincare buatan sendiri (Online &amp; Offline).</div>
+                                </div>
+                            </div>
+
+                            <div class="unit-feature-item">
+                                <div class="hex-icon-sm" style="background: #e0f2fe; color: #0369a1;">
                                     <i class="fas fa-prescription-bottle-medical"></i>
                                 </div>
                                 <div>
-                                    <div class="macos-feature-text">Farmasi &amp; e-Resep Cepat</div>
-                                    <div class="macos-feature-desc">Sinkronisasi stok obat dan peracikan resep tanpa jeda.</div>
-                                </div>
-                            </div>
-
-                            <div class="macos-feature-item">
-                                <div class="macos-feature-icon icon-purple">
-                                    <i class="fas fa-shield-check"></i>
-                                </div>
-                                <div>
-                                    <div class="macos-feature-text">Keamanan Akses &amp; Audit Trail</div>
-                                    <div class="macos-feature-desc">Enkripsi data klinis berstandar privasi informasi ISO 27001.</div>
+                                    <div class="unit-feature-title">Gitria Farma</div>
+                                    <div class="unit-feature-desc">Instalasi farmasi e-Resep, multi-gudang &amp; stok batch.</div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- ISO Certification footer in left panel -->
-                    <div class="pt-4 mt-3 border-top" style="border-color: rgba(0,0,0,0.06) !important;">
-                        <small class="text-muted d-block mb-2 font-weight-bold" style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px;">
-                            Standar Kepatuhan Sistem:
-                        </small>
-                        <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
-                            <span class="badge badge-light border text-muted font-weight-bold" style="font-size: 10px; border-radius: 6px; padding: 4px 8px;">ISO 27001</span>
-                            <span class="badge badge-light border text-muted font-weight-bold" style="font-size: 10px; border-radius: 6px; padding: 4px 8px;">ISO 27701</span>
-                            <span class="badge badge-light border text-muted font-weight-bold" style="font-size: 10px; border-radius: 6px; padding: 4px 8px;">SATUSEHAT</span>
+                    <div class="pt-3 mt-3 border-top" style="border-color: rgba(22, 48, 47, 0.08) !important;">
+                        <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 6px;">
+                            <span class="badge badge-light border text-muted font-weight-bold" style="font-size: 10px; border-radius: 6px; padding: 3px 7px;">ISO 27001</span>
+                            <span class="badge badge-light border text-muted font-weight-bold" style="font-size: 10px; border-radius: 6px; padding: 3px 7px;">ISO 27701</span>
+                            <span class="badge badge-light border text-muted font-weight-bold" style="font-size: 10px; border-radius: 6px; padding: 3px 7px;">SATUSEHAT</span>
+                            <span class="badge badge-light border text-muted font-weight-bold" style="font-size: 10px; border-radius: 6px; padding: 3px 7px;">256-Bit SSL</span>
                         </div>
+                        <small class="text-muted d-block" style="font-size: 10.5px;">
+                            &copy; <?= date('Y') ?> <strong>PT. ARM ERA KORPORAT</strong> &mdash; <?= esc(clinic_setting('clinic_name', 'Gitria Klinik')) ?>
+                        </small>
                     </div>
                 </div>
             </div>
 
-            <!-- RIGHT PANEL: Login Form -->
+            <!-- RIGHT PANEL: Form Login -->
             <div class="col-lg-6">
-                <div class="macos-form-panel">
-                    
-                    <h3 class="macos-form-title">Selamat Datang</h3>
-                    <p class="macos-form-subtitle">Masukkan username dan kata sandi akun nakes Anda.</p>
+                <div class="login-form-panel">
+                    <!-- Aksi Cepat di Dalam Card: Mode Gelap & Beranda -->
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom" style="border-color: rgba(22, 48, 47, 0.08) !important;">
+                        <a href="<?= base_url() ?>" class="btn-brand-outline">
+                            <i class="fas fa-house"></i> Beranda
+                        </a>
+                        <button type="button" class="btn-public-theme" id="btn-public-theme-toggle" title="Ganti Mode Terang / Gelap" style="padding: 5px 12px; font-size: 12px;">
+                            <i class="fas fa-moon" id="icon-public-theme"></i>
+                            <span id="label-public-theme">Gelap</span>
+                        </button>
+                    </div>
+
+                    <h3 class="form-title" data-lp-text="lp_login_form_title"><?= esc($lp['lp_login_form_title']) ?></h3>
+                    <p class="form-subtitle" data-lp-text="lp_login_form_subtitle"><?= esc($lp['lp_login_form_subtitle']) ?></p>
 
                     <!-- Error Flashdata -->
                     <?php if (session()->getFlashdata('error')): ?>
-                        <div class="alert alert-danger border-0 p-3 mb-3 d-flex align-items-start" style="background: rgba(255,59,48,0.12); color: #d70015; border-radius: 10px; font-size: 12.5px;">
+                        <div class="alert alert-danger border-0 p-3 mb-3 d-flex align-items-start" style="background: rgba(239, 68, 68, 0.12); color: #b91c1c; border-radius: 12px; font-size: 12.5px;">
                             <i class="fas fa-circle-exclamation mr-2 mt-1" style="font-size: 15px;"></i>
                             <div style="flex: 1;"><?= session()->getFlashdata('error') ?></div>
                         </div>
@@ -657,7 +511,7 @@
 
                     <!-- Success Flashdata -->
                     <?php if (session()->getFlashdata('success')): ?>
-                        <div class="alert alert-success border-0 p-3 mb-3 d-flex align-items-start" style="background: rgba(52,199,89,0.14); color: #248a3d; border-radius: 10px; font-size: 12.5px;">
+                        <div class="alert alert-success border-0 p-3 mb-3 d-flex align-items-start" style="background: rgba(16, 185, 129, 0.14); color: #047857; border-radius: 12px; font-size: 12.5px;">
                             <i class="fas fa-circle-check mr-2 mt-1" style="font-size: 15px;"></i>
                             <div style="flex: 1;"><?= session()->getFlashdata('success') ?></div>
                         </div>
@@ -670,17 +524,15 @@
                     ?>
 
                     <?php if ($isGoogleAuthActive): ?>
-                        <!-- Hidden Form untuk Submit Google ID Token (JWT) ke Backend -->
                         <form action="<?= base_url('login') ?>" method="post" id="form-google-login" class="d-none">
                             <?= csrf_field() ?>
                             <input type="hidden" name="auth_type" value="google">
                             <input type="hidden" name="google_credential" id="google_credential_input">
                         </form>
 
-                        <!-- Google Sign-In Button Container -->
                         <div id="google-signin-wrapper" class="mb-2">
                             <div id="google-signin-button" class="d-flex justify-content-center"></div>
-                            <div id="google-signin-loading" class="text-center text-primary small font-weight-bold mt-2 d-none">
+                            <div id="google-signin-loading" class="text-center text-teal small font-weight-bold mt-2 d-none">
                                 <i class="fas fa-spinner fa-spin mr-1"></i> Memverifikasi akun Google Anda...
                             </div>
                         </div>
@@ -701,63 +553,53 @@
                             <?= csrf_field() ?>
                             <input type="hidden" name="auth_type" value="password">
 
-                            <!-- Username Input -->
-                            <div class="macos-input-wrapper">
-                                <label class="macos-input-label" for="username_input">
+                            <div class="mb-3">
+                                <label class="login-input-label" for="username_input">
                                     <span>Username / Email</span>
                                     <small class="text-muted font-weight-normal">Kredensial Petugas</small>
                                 </label>
-                                <div class="macos-input-group">
-                                    <i class="fas fa-user macos-input-icon"></i>
-                                    <input type="text" name="username" id="username_input" class="macos-form-control" placeholder="Masukkan username / email" autocomplete="username" required autofocus>
+                                <div class="login-input-group">
+                                    <i class="fas fa-user login-input-icon"></i>
+                                    <input type="text" name="username" id="username_input" class="login-form-control" placeholder="Masukkan username / email" autocomplete="username" required autofocus>
                                 </div>
                             </div>
 
-                            <!-- Password Input -->
-                            <div class="macos-input-wrapper mb-4">
-                                <label class="macos-input-label" for="login-password">
+                            <div class="mb-4">
+                                <label class="login-input-label" for="login-password">
                                     <span>Kata Sandi (Password)</span>
                                     <small class="text-muted font-weight-normal">Sensitif Huruf</small>
                                 </label>
-                                <div class="macos-input-group">
-                                    <i class="fas fa-key macos-input-icon"></i>
-                                    <input type="password" name="password" id="login-password" class="macos-form-control" placeholder="Masukkan kata sandi akun" autocomplete="current-password" required style="padding-right: 40px;">
-                                    <button type="button" class="macos-btn-toggle-pwd" id="btn-toggle-login-pwd" title="Lihat Password" tabindex="-1">
+                                <div class="login-input-group">
+                                    <i class="fas fa-key login-input-icon"></i>
+                                    <input type="password" name="password" id="login-password" class="login-form-control" placeholder="Masukkan kata sandi akun" autocomplete="current-password" required style="padding-right: 40px;">
+                                    <button type="button" class="btn-toggle-pwd" id="btn-toggle-login-pwd" title="Lihat Password" tabindex="-1">
                                         <i class="fas fa-eye" id="icon-login-pwd"></i>
                                     </button>
                                 </div>
                             </div>
 
-                            <!-- Submit Button -->
-                            <button type="submit" class="macos-btn-submit" id="btn-submit-login">
+                            <button type="submit" class="btn-brand-primary" id="btn-submit-login">
                                 <i class="fas fa-right-to-bracket"></i> Masuk ke Sistem
                             </button>
                         </form>
                     </div>
 
-                    <!-- Trust Bar -->
-                    <div class="macos-trust-pill">
-                        <i class="fas fa-shield-halved text-primary fa-lg"></i>
+                    <div class="login-trust-pill">
+                        <i class="fas fa-shield-halved fa-lg" style="color: #0B6F68;"></i>
                         <div>
-                            <strong class="d-block text-dark font-weight-bold" style="font-size: 11.5px;">
-                                Autentikasi Terproteksi &amp; Terenkripsi
+                            <strong class="d-block font-weight-bold" data-lp-text="lp_login_trust_title" style="font-size: 11.5px;">
+                                <?= esc($lp['lp_login_trust_title']) ?>
                             </strong>
-                            <small class="text-muted d-block" style="font-size: 10.5px;">
-                                Proteksi Brute-Force, CSRF Token, dan Audit Log Terverifikasi.
+                            <small class="d-block" data-lp-text="lp_login_trust_desc" style="font-size: 10.5px;">
+                                <?= esc($lp['lp_login_trust_desc']) ?>
                             </small>
                         </div>
                     </div>
-
                 </div>
             </div>
 
         </div>
     </div>
-</div>
-
-<!-- 3. Bottom Dock Credits -->
-<div class="macos-bottom-dock">
-    &copy; <?= date('Y') ?> <strong><?= esc(clinic_setting('clinic_name', 'Gitria Klinik')) ?></strong> &bull; Sistem Informasi Manajemen Klinik &bull; <a href="<?= base_url() ?>">Kembali ke Beranda Publik</a>
 </div>
 
 <!-- Scripts -->
@@ -773,11 +615,11 @@
             const icon = $('#icon-login-pwd');
             if (input.attr('type') === 'password') {
                 input.attr('type', 'text');
-                icon.removeClass('fa-eye').addClass('fa-eye-slash text-primary');
+                icon.removeClass('fa-eye').addClass('fa-eye-slash text-success');
                 $(this).attr('title', 'Sembunyikan Password');
             } else {
                 input.attr('type', 'password');
-                icon.removeClass('fa-eye-slash text-primary').addClass('fa-eye');
+                icon.removeClass('fa-eye-slash text-success').addClass('fa-eye');
                 $(this).attr('title', 'Lihat Password');
             }
         });
@@ -788,49 +630,64 @@
             btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-2"></i> Mengautentikasi...');
         });
 
-        // Dynamic Clock in Top Menubar
-        setInterval(function() {
-            const now = new Date();
-            const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
-            const dayName = days[now.getDay()];
-            const date = now.getDate();
-            const monthName = months[now.getMonth()];
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            $('#macos-clock').text(`${dayName}, ${date} ${monthName} ${hours}:${minutes}`);
-        }, 1000);
-
         // Toggle Login Darurat Admin (Mode google_only)
         $('#btn-toggle-emergency-login').on('click', function() {
             $('#manual-login-container').slideToggle(200);
             $('#username_input').focus();
         });
 
-        // Dark / Light Mode Toggle dengan Sinkronisasi Tombol Google
-        function applyLoginTheme(theme) {
-            const isDark = theme === 'dark';
-            $('body').toggleClass('dark-mode', isDark);
-            if (isDark) {
-                $('#icon-login-theme').removeClass('fa-moon').addClass('fa-sun text-warning');
-                $('#label-login-theme').text('Terang');
-            } else {
-                $('#icon-login-theme').removeClass('fa-sun text-warning').addClass('fa-moon');
-                $('#label-login-theme').text('Gelap');
+        // Sinkronisasi tombol Google saat tema diubah oleh _theme_assets.php
+        $('#btn-public-theme-toggle').on('click', function() {
+            setTimeout(function() {
+                if (typeof window.renderGoogleButton === 'function') {
+                    window.renderGoogleButton();
+                }
+            }, 50);
+        });
+    });
+
+    // Live Preview Listener dari Studio Pengaturan
+    window.addEventListener('message', function(event) {
+        if (event.origin !== window.location.origin || !event.data || typeof event.data !== 'object') {
+            return;
+        }
+        const msg = event.data;
+
+        if (msg.type === 'lp_update' && msg.payload) {
+            const p = msg.payload;
+            document.querySelectorAll('[data-lp-text]').forEach(function(el) {
+                const key = el.getAttribute('data-lp-text');
+                if (Object.prototype.hasOwnProperty.call(p, key)) {
+                    el.textContent = p[key] ?? '';
+                }
+            });
+
+            const logoImg = document.getElementById('lpLoginLogoImg');
+            const logoFb  = document.getElementById('lpLoginLogoFallback');
+            if (logoImg && logoFb) {
+                const logoUrl = p.__clinic_logo_url !== undefined ? p.__clinic_logo_url : logoImg.getAttribute('src');
+                const hasLogo = String(logoUrl || '').trim() !== '';
+                const h = Math.max(28, Math.min(96, parseInt(p.lp_logo_height || '48', 10) || 48));
+                const r = p.lp_logo_shape === 'circle' ? '9999px' : (p.lp_logo_shape === 'rounded' ? '12px' : '0');
+                if (hasLogo) {
+                    logoImg.src = logoUrl;
+                    logoImg.style.display = 'block';
+                    logoImg.style.height = h + 'px';
+                    logoImg.style.borderRadius = r;
+                    logoFb.style.display = 'none';
+                } else {
+                    logoImg.style.display = 'none';
+                    logoFb.style.display = 'flex';
+                }
             }
+        }
+
+        if (msg.type === 'lp_theme' && (msg.theme === 'dark' || msg.theme === 'light')) {
+            document.body.classList.toggle('dark-mode', msg.theme === 'dark');
             if (typeof window.renderGoogleButton === 'function') {
                 window.renderGoogleButton();
             }
         }
-
-        const savedTheme = localStorage.getItem('login_theme') || localStorage.getItem('theme') || 'light';
-        applyLoginTheme(savedTheme);
-
-        $('#btn-login-theme-toggle').on('click', function() {
-            const nextTheme = $('body').hasClass('dark-mode') ? 'light' : 'dark';
-            localStorage.setItem('login_theme', nextTheme);
-            applyLoginTheme(nextTheme);
-        });
     });
 </script>
 

@@ -282,6 +282,8 @@ $routes->group('', ['filter' => 'auth'], function($routes) {
     $routes->post('system/landing-page/save', 'System::saveLandingPage');
     $routes->post('system/landing-page/reset', 'System::resetLandingPage');
     $routes->post('system/landing-page/upload-gallery', 'System::uploadLandingGallery');
+    $routes->post('system/landing-page/upload-logo', 'System::uploadLandingLogo');
+    $routes->post('system/landing-page/remove-logo', 'System::removeLandingLogo');
     $routes->post('system/test-wa-gateway', 'System::testWaGateway');
     $routes->post('system/test-satusehat', 'System::testSatuSehat');
     $routes->match(['GET', 'POST'], 'system/articles', 'System::articles');

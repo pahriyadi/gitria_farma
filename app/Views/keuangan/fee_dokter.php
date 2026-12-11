@@ -2,34 +2,44 @@
 
 <?= $this->section('content') ?>
 <style>
-/* CSS Variabel Rekap Fee Dokter Paper White / Paper Dark */
+/* CSS Variabel Rekap Fee Dokter Bee Honey Frosted Glass / Dark Glass */
 :root {
-    --fee-bg: #ffffff;
     --fee-text: #1f2937;
-    --fee-muted: #6b7280;
-    --fee-border: #b8b8b8;
-    --fee-card-bg: #ffffff;
-    --fee-head-bg: #f8fafc;
-    --fee-hover-bg: #f1f5f9;
-    --fee-input-bg: #ffffff;
+    --fee-muted: #4b5563;
+    --fee-border: rgba(212, 168, 67, 0.30);
+    --fee-card-border: rgba(255, 255, 255, 0.65);
+    --fee-card-bg: rgba(255, 254, 251, 0.34);
+    --fee-head-bg: linear-gradient(135deg, rgba(254, 243, 199, 0.52), rgba(204, 251, 241, 0.42));
+    --fee-td-bg: rgba(255, 254, 251, 0.24);
+    --fee-hover-bg: rgba(254, 243, 199, 0.35);
+    --fee-input-bg: rgba(255, 254, 251, 0.40);
 }
 
 body.dark-mode {
-    --fee-bg: #14171a;
     --fee-text: #f0f6fc;
     --fee-muted: #9ca3af;
-    --fee-border: #374151;
-    --fee-card-bg: #1f2328;
-    --fee-head-bg: #181b1f;
-    --fee-hover-bg: #272c33;
-    --fee-input-bg: #181b1f;
+    --fee-border: rgba(212, 168, 67, 0.25);
+    --fee-card-border: rgba(212, 168, 67, 0.25);
+    --fee-card-bg: rgba(15, 23, 42, 0.55);
+    --fee-head-bg: rgba(15, 23, 42, 0.72);
+    --fee-td-bg: rgba(15, 23, 42, 0.42);
+    --fee-hover-bg: rgba(30, 41, 59, 0.65);
+    --fee-input-bg: rgba(30, 41, 59, 0.65);
 }
 
 .fee-card {
-    background-color: var(--fee-card-bg) !important;
-    border: 1px solid var(--fee-border) !important;
+    background: var(--fee-card-bg) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--fee-card-border) !important;
     color: var(--fee-text) !important;
-    border-radius: 8px;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+}
+
+.fee-card .card-header,
+.fee-card .card-body {
+    background: transparent !important;
 }
 
 .table-fee {
@@ -37,7 +47,7 @@ body.dark-mode {
     border-collapse: collapse !important;
     border: 1px solid var(--fee-border) !important;
     color: var(--fee-text) !important;
-    background-color: var(--fee-card-bg) !important;
+    background: transparent !important;
 }
 
 .table-fee th,
@@ -48,7 +58,7 @@ body.dark-mode {
 }
 
 .table-fee thead th {
-    background-color: var(--fee-head-bg) !important;
+    background: var(--fee-head-bg) !important;
     color: var(--fee-text) !important;
     font-weight: 700;
     font-size: 11px;
@@ -56,7 +66,11 @@ body.dark-mode {
     letter-spacing: 0.5px;
 }
 
-.table-fee tbody tr:hover {
+.table-fee tbody td {
+    background-color: var(--fee-td-bg) !important;
+}
+
+.table-fee tbody tr:hover td {
     background-color: var(--fee-hover-bg) !important;
 }
 
@@ -72,15 +86,15 @@ body.dark-mode {
 }
 
 body.dark-mode .modal-content {
-    background-color: var(--fee-card-bg) !important;
+    background-color: rgba(15, 23, 42, 0.85) !important;
     color: var(--fee-text) !important;
     border: 1px solid var(--fee-border) !important;
 }
 
 body.dark-mode .modal-header,
 body.dark-mode .modal-footer {
-    border-color: var(--fee-border) !important;
-    background-color: var(--fee-head-bg) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    background-color: rgba(15, 23, 42, 0.65) !important;
 }
 </style>
 

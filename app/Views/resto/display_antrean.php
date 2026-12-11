@@ -17,16 +17,22 @@
 
     <style>
         :root {
-            --bg-dark: #0f172a;
-            --card-dark: #1e293b;
+            --bg-dark: #071917;
+            --card-dark: rgba(15, 23, 42, 0.68);
             --teal-accent: #0d9488;
             --emerald-glow: #10b981;
             --amber-glow: #f59e0b;
+            --gold-border: rgba(212, 168, 67, 0.28);
         }
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(212, 168, 67, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(13, 148, 136, 0.18) 0%, transparent 48%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23d4a843' stroke-opacity='0.09' stroke-width='1.2'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%230d9488' stroke-opacity='0.07' stroke-width='1'/%3E%3C/svg%3E");
+            background-attachment: fixed;
             color: #f8fafc;
             min-height: 100vh;
             display: flex;
@@ -36,9 +42,10 @@
         }
 
         .header-bar {
-            background: rgba(30, 41, 59, 0.95);
-            backdrop-filter: blur(10px);
-            border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1.5px solid var(--gold-border);
             padding: 14px 28px;
         }
 
@@ -57,7 +64,7 @@
             font-family: 'JetBrains Mono', monospace;
             font-size: 28px;
             font-weight: 700;
-            color: #38bdf8;
+            color: #fcd34d;
             letter-spacing: 1px;
         }
 
@@ -68,9 +75,11 @@
 
         .queue-card {
             background: var(--card-dark);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--gold-border);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
             overflow: hidden;
             height: 100%;
             display: flex;

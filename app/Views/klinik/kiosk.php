@@ -28,13 +28,13 @@
 
     <style>
         :root {
-            --primary: #00875a;
-            --primary-dark: #004d33;
-            --teal-accent: #20c997;
-            --accent-gold: #ffab00;
-            --bg-dark: #07172c;
-            --card-glass: rgba(13, 38, 71, 0.94);
-            --border-glass: rgba(32, 201, 151, 0.35);
+            --primary: #0B6F68;
+            --primary-dark: #063F3C;
+            --teal-accent: #2dd4bf;
+            --accent-gold: #F1BD26;
+            --bg-dark: #042927;
+            --card-glass: rgba(6, 63, 60, 0.62);
+            --border-glass: rgba(255, 255, 255, 0.22);
             --text-light: #ffffff;
         }
 
@@ -47,7 +47,13 @@
 
         body {
             font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at 80% 20%, #0d3868 0%, #06162a 100%);
+            background-color: #042927;
+            background-image:
+                radial-gradient(ellipse 55% 55% at 15% 20%, rgba(241, 189, 38, 0.20) 0%, transparent 65%),
+                radial-gradient(ellipse 55% 55% at 85% 80%, rgba(20, 184, 166, 0.22) 0%, transparent 65%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%23F1BD26' stroke-opacity='0.075' stroke-width='1.1'%3E%3Cpath d='M28 0l28 16.3v32.7L28 65.3 0 49V16.3L28 0zm0 98l28-16.3V49L28 32.7 0 49v32.7L28 98z'/%3E%3C/g%3E%3C/svg%3E"),
+                linear-gradient(145deg, #042927 0%, #063F3C 50%, #095853 100%);
+            background-attachment: fixed;
             color: var(--text-light);
             margin: 0;
             padding: 0;
@@ -58,12 +64,14 @@
             justify-content: space-between;
         }
 
-        /* 1. KIOSK HEADER */
+        /* 1. KIOSK HEADER (Frosted Deep Emerald Glass) */
         .kiosk-header {
-            background: linear-gradient(90deg, #003624 0%, #006644 50%, #004d33 100%);
+            background: rgba(6, 63, 60, 0.78);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
             padding: 12px 28px;
-            box-shadow: 0 4px 25px rgba(0,0,0,0.5);
-            border-bottom: 2.5px solid rgba(32, 201, 151, 0.45);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+            border-bottom: 2px solid rgba(241, 189, 38, 0.45);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -80,7 +88,7 @@
         }
         .clinic-tagline {
             font-size: 13px;
-            color: #b3ffdf;
+            color: #F1BD26;
             font-weight: 600;
             letter-spacing: 0.5px;
         }
@@ -88,11 +96,11 @@
             font-family: 'JetBrains Mono', monospace;
             font-size: 26px;
             font-weight: 800;
-            color: #fffae6;
-            background: rgba(0,0,0,0.4);
+            color: #FFFBEB;
+            background: rgba(4, 41, 39, 0.55);
             padding: 4px 16px;
-            border-radius: 10px;
-            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 12px;
+            border: 1px solid rgba(241, 189, 38, 0.35);
             letter-spacing: 1px;
         }
 
@@ -101,26 +109,27 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            background: rgba(4, 17, 34, 0.7);
+            background: rgba(4, 41, 39, 0.65);
+            backdrop-filter: blur(12px);
             padding: 10px 20px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
         }
         .step-pill {
             display: flex;
             align-items: center;
             font-size: 14px;
             font-weight: 700;
-            color: #64748b;
+            color: #94a3b8;
             margin: 0 12px;
             transition: all 0.3s;
         }
         .step-pill.active {
-            color: #20c997;
+            color: #F1BD26;
         }
         .step-pill.active .step-num {
-            background: #20c997;
-            color: #06152b;
-            box-shadow: 0 0 12px rgba(32, 201, 151, 0.6);
+            background: #F1BD26;
+            color: #063F3C;
+            box-shadow: 0 0 14px rgba(241, 189, 38, 0.6);
         }
         .step-num {
             width: 28px;
@@ -246,10 +255,10 @@
             letter-spacing: 2px;
             height: 68px;
             border-radius: 16px;
-            border: 2.5px solid #20c997;
-            background: rgba(4, 16, 32, 0.95);
+            border: 2px solid rgba(241, 189, 38, 0.65);
+            background: rgba(4, 41, 39, 0.78);
             color: #ffffff;
-            box-shadow: inset 0 3px 12px rgba(0,0,0,0.6);
+            box-shadow: inset 0 3px 12px rgba(0,0,0,0.45);
         }
 
         /* TOUCH KEYBOARD (NUMERIC & FULL QWERTY) */
@@ -283,10 +292,11 @@
             font-size: 26px;
             font-weight: 800;
             border-radius: 14px;
-            background: rgba(14, 40, 75, 0.95);
+            background: rgba(6, 63, 60, 0.72);
+            backdrop-filter: blur(10px);
             color: #ffffff;
-            border: 1.5px solid rgba(32, 201, 151, 0.35);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
             cursor: pointer;
             transition: all 0.15s;
             display: flex;
@@ -296,8 +306,9 @@
             min-width: 50px;
         }
         .btn-keypad:hover, .btn-keypad:active {
-            background: #20c997;
-            color: #06152b;
+            background: #F1BD26;
+            color: #063F3C;
+            border-color: #F1BD26;
             transform: scale(1.04);
         }
         .btn-keypad-action {
@@ -322,8 +333,9 @@
             padding-right: 6px;
         }
         .patient-candidate-card {
-            background: rgba(14, 40, 75, 0.9);
-            border: 2px solid rgba(32, 201, 151, 0.4);
+            background: rgba(6, 63, 60, 0.65);
+            backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
             border-radius: 16px;
             padding: 16px;
             cursor: pointer;
@@ -332,10 +344,10 @@
             position: relative;
         }
         .patient-candidate-card:hover, .patient-candidate-card:active {
-            border-color: #ffab00;
-            background: rgba(0, 135, 90, 0.4);
+            border-color: #F1BD26;
+            background: rgba(241, 189, 38, 0.18);
             transform: translateY(-4px);
-            box-shadow: 0 8px 25px rgba(32, 201, 151, 0.4);
+            box-shadow: 0 8px 25px rgba(241, 189, 38, 0.3);
         }
 
         /* SELECTION GRID (POLI & DOCTORS) */
@@ -348,8 +360,9 @@
             padding-right: 6px;
         }
         .touch-select-item {
-            background: rgba(14, 40, 75, 0.88);
-            border: 2px solid rgba(32, 201, 151, 0.35);
+            background: rgba(6, 63, 60, 0.65);
+            backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
             border-radius: 16px;
             padding: 16px;
             text-align: center;

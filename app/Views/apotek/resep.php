@@ -4,82 +4,68 @@
 
 <style>
     /* ========================================================================= */
-    /* APOTEK RESEP: PAPER WHITE & PAPER DARK COMPLIANCE                         */
+    /* APOTEK RESEP: BEE HONEY FROSTED GLASS & DARK GLASS THEME                  */
     /* ========================================================================= */
-    
-    /* Card overrides */
-    .card {
-        box-shadow: none !important;
-        border-radius: 4px !important;
-    }
-    body:not(.dark-mode) .card {
-        border: 1px solid #b8b8b8 !important;
-        background-color: #ffffff !important;
-    }
-    body.dark-mode .card,
-    .dark-mode .card {
-        border: 1px solid #374151 !important;
-        background-color: #1f2328 !important;
-        color: #f3f4f6 !important;
-    }
 
-    /* Nav Pills */
+    /* Nav Pills (#resepTabs) */
     #resepTabs {
-        border-radius: 4px !important;
-        box-shadow: none !important;
+        border-radius: 12px !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
     }
     body:not(.dark-mode) #resepTabs {
-        background-color: #ffffff !important;
-        border: 1px solid #b8b8b8 !important;
+        background: linear-gradient(135deg, rgba(255, 254, 251, 0.45), rgba(254, 243, 199, 0.32)) !important;
+        border: 1px solid rgba(255, 255, 255, 0.65) !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
     }
     body.dark-mode #resepTabs,
     .dark-mode #resepTabs {
-        background-color: #1f2328 !important;
-        border: 1px solid #374151 !important;
+        background: rgba(15, 23, 42, 0.55) !important;
+        border: 1px solid rgba(212, 168, 67, 0.25) !important;
     }
     body:not(.dark-mode) #resepTabs .nav-link {
-        color: #444444;
+        color: #1f2937;
+        border-radius: 8px;
     }
     body.dark-mode #resepTabs .nav-link,
     .dark-mode #resepTabs .nav-link {
-        color: #9ca3af;
+        color: #cbd5e1;
+        border-radius: 8px;
     }
-    body:not(.dark-mode) #resepTabs .nav-link.active {
-        background-color: #0d9488 !important;
-        color: #ffffff !important;
-    }
+    body:not(.dark-mode) #resepTabs .nav-link.active,
     body.dark-mode #resepTabs .nav-link.active,
     .dark-mode #resepTabs .nav-link.active {
-        background-color: #0d9488 !important;
+        background: linear-gradient(135deg, #0d9488, #0f766e) !important;
         color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
     }
 
     /* Prescription Queue Items */
     body:not(.dark-mode) .presc-item {
-        background-color: #ffffff;
-        border-color: #e5e7eb;
-        color: #333333;
+        background-color: rgba(255, 254, 251, 0.22) !important;
+        border-color: rgba(212, 168, 67, 0.25) !important;
+        color: #1f2937;
+        transition: background-color 0.18s ease;
     }
     body:not(.dark-mode) .presc-item:hover {
-        background-color: #f0f7f3 !important;
+        background-color: rgba(254, 243, 199, 0.35) !important;
     }
     body:not(.dark-mode) .presc-item.active {
-        background-color: #e6f4ea !important;
+        background-color: rgba(13, 148, 136, 0.12) !important;
+        border-left: 4px solid #0d9488 !important;
     }
 
     body.dark-mode .presc-item,
     .dark-mode .presc-item {
-        background-color: #1f2328 !important;
-        border-color: #374151 !important;
+        background-color: rgba(15, 23, 42, 0.45) !important;
+        border-color: rgba(255, 255, 255, 0.10) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .presc-item:hover,
-    .dark-mode .presc-item:hover {
-        background-color: #262b32 !important;
-    }
+    .dark-mode .presc-item:hover,
     body.dark-mode .presc-item.active,
     .dark-mode .presc-item.active {
-        background-color: #262b32 !important;
+        background-color: rgba(13, 148, 136, 0.18) !important;
     }
     body.dark-mode .presc-item .text-secondary,
     .dark-mode .presc-item .text-secondary {
@@ -90,70 +76,91 @@
         color: #f3f4f6 !important;
     }
 
-    /* Workspace & Form */
-    body.dark-mode #workspace-card,
-    .dark-mode #workspace-card {
-        background-color: #1f2328 !important;
-        border: 1px solid #374151 !important;
+    /* Workspace & Info Box */
+    body:not(.dark-mode) #workspace-card > .card-body,
+    body:not(.dark-mode) #workspace-placeholder > .card-body {
+        background-color: transparent !important;
     }
+    body.dark-mode #workspace-card,
+    .dark-mode #workspace-card,
     body.dark-mode #workspace-placeholder,
     .dark-mode #workspace-placeholder {
-        background-color: #1f2328 !important;
-        border: 1px solid #374151 !important;
-        color: #9ca3af !important;
-    }
-    body.dark-mode .resep-info-box,
-    .dark-mode .resep-info-box {
-        background-color: #262b32 !important;
-        border-color: #374151 !important;
+        background-color: rgba(15, 23, 42, 0.55) !important;
+        border: 1px solid rgba(212, 168, 67, 0.25) !important;
         color: #f3f4f6 !important;
     }
     body:not(.dark-mode) .resep-info-box {
-        background-color: #f8f9fa !important;
-        border-color: #e5e7eb !important;
-        color: #333333 !important;
+        background-color: rgba(255, 254, 251, 0.28) !important;
+        border: 1px solid rgba(212, 168, 67, 0.30) !important;
+        color: #1f2937 !important;
+    }
+    body.dark-mode .resep-info-box,
+    .dark-mode .resep-info-box {
+        background-color: rgba(30, 41, 59, 0.55) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        color: #f3f4f6 !important;
     }
 
     /* Dynamic Medicine Cards */
+    body:not(.dark-mode) #workspace-card .med-dispense-card {
+        background: rgba(255, 254, 251, 0.22) !important;
+        backdrop-filter: blur(4px) !important;
+        -webkit-backdrop-filter: blur(4px) !important;
+        border: 1px solid rgba(212, 168, 67, 0.35) !important;
+        border-radius: 12px !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+    }
+    body:not(.dark-mode) .med-dispense-card > .card-body {
+        background-color: transparent !important;
+    }
+    body:not(.dark-mode) .med-dispense-card .form-control,
+    body:not(.dark-mode) .med-dispense-card .input-group-text {
+        background-color: rgba(255, 254, 251, 0.35) !important;
+        border-color: rgba(13, 148, 136, 0.25) !important;
+        color: #1f2937 !important;
+    }
+    body:not(.dark-mode) .med-dispense-card .form-control:focus {
+        background-color: rgba(255, 255, 255, 0.65) !important;
+        border-color: #0d9488 !important;
+    }
+
     body.dark-mode .med-dispense-card,
     .dark-mode .med-dispense-card {
-        background-color: #1f2328 !important;
-        border: 1px solid #374151 !important;
+        background-color: rgba(15, 23, 42, 0.50) !important;
+        border: 1px solid rgba(212, 168, 67, 0.25) !important;
+        border-radius: 12px !important;
     }
-    body.dark-mode .med-dispense-card .card-body,
-    .dark-mode .med-dispense-card .card-body {
-        background-color: #1f2328 !important;
+    body.dark-mode .med-dispense-card > .card-body,
+    .dark-mode .med-dispense-card > .card-body {
+        background-color: transparent !important;
     }
     body.dark-mode .med-dispense-card label,
     .dark-mode .med-dispense-card label {
         color: #d1d5db !important;
     }
     body.dark-mode .med-dispense-card .form-control,
-    .dark-mode .med-dispense-card .form-control {
-        background-color: #262b32 !important;
-        border-color: #374151 !important;
-        color: #f3f4f6 !important;
-    }
+    .dark-mode .med-dispense-card .form-control,
     body.dark-mode .input-group-text,
     .dark-mode .input-group-text {
-        background-color: #262b32 !important;
-        border-color: #374151 !important;
-        color: #9ca3af !important;
+        background-color: rgba(30, 41, 59, 0.65) !important;
+        border-color: rgba(255, 255, 255, 0.14) !important;
+        color: #f3f4f6 !important;
     }
 
     /* Card header and footer */
-    body:not(.dark-mode) .card-header-clean,
-    body:not(.dark-mode) .card-footer-clean {
-        background-color: #ffffff !important;
-        border-color: #b8b8b8 !important;
-        color: #333333 !important;
+    body:not(.dark-mode) .card-header.card-header-clean,
+    body:not(.dark-mode) .card-footer.card-footer-clean,
+    body:not(.dark-mode) #workspace-card .card-footer.card-footer-clean {
+        background-color: transparent !important;
+        border-color: rgba(212, 168, 67, 0.28) !important;
+        color: #1f2937 !important;
     }
     body.dark-mode .card-header-clean,
     body.dark-mode .card-footer-clean,
     .dark-mode .card-header-clean,
     .dark-mode .card-footer-clean {
-        background-color: #1f2328 !important;
-        border-color: #374151 !important;
+        background-color: rgba(15, 23, 42, 0.45) !important;
+        border-color: rgba(255, 255, 255, 0.10) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .text-adaptive-dark,
@@ -161,116 +168,25 @@
         color: #f3f4f6 !important;
     }
     body:not(.dark-mode) .text-adaptive-dark {
-        color: #333333 !important;
+        color: #1f2937 !important;
     }
 
     /* Modal Styling */
     body.dark-mode #modalDetailResep .modal-content,
-    .dark-mode #modalDetailResep .modal-content {
-        background-color: #1f2328 !important;
-        border: 1px solid #374151 !important;
-        color: #f3f4f6 !important;
-    }
+    .dark-mode #modalDetailResep .modal-content,
     body.dark-mode #modalDetailResep .modal-header,
     .dark-mode #modalDetailResep .modal-header,
     body.dark-mode #modalDetailResep .modal-footer,
-    .dark-mode #modalDetailResep .modal-footer {
-        background-color: #1f2328 !important;
-        border-color: #374151 !important;
-        color: #f3f4f6 !important;
-    }
+    .dark-mode #modalDetailResep .modal-footer,
     body.dark-mode #modalDetailResep .modal-body,
     .dark-mode #modalDetailResep .modal-body {
-        background-color: #1f2328 !important;
+        background-color: rgba(15, 23, 42, 0.85) !important;
+        border-color: rgba(212, 168, 67, 0.25) !important;
+        color: #f3f4f6 !important;
     }
     body.dark-mode #modalDetailResep .close,
     .dark-mode #modalDetailResep .close {
         color: #f3f4f6 !important;
-    }
-
-    /* Tables (Strict Excel grid, No Striped) */
-    .table,
-    table.dataTable {
-        border-collapse: collapse !important;
-        width: 100% !important;
-    }
-    body:not(.dark-mode) .table,
-    body:not(.dark-mode) table.dataTable {
-        border: 1.5px solid #a0a0a0 !important;
-        background-color: #ffffff !important;
-    }
-    body.dark-mode .table,
-    body.dark-mode table.dataTable,
-    .dark-mode .table,
-    .dark-mode table.dataTable {
-        border: 1.5px solid #374151 !important;
-        background-color: #1f2328 !important;
-        color: #f3f4f6 !important;
-    }
-    body:not(.dark-mode) .table thead th,
-    body:not(.dark-mode) table.dataTable thead th {
-        background-color: #ffffff !important;
-        color: #333333 !important;
-        border: 1px solid #b0b0b0 !important;
-    }
-    body.dark-mode .table thead th,
-    body.dark-mode table.dataTable thead th,
-    .dark-mode .table thead th,
-    .dark-mode table.dataTable thead th {
-        background-color: #181b1f !important;
-        color: #f3f4f6 !important;
-        border: 1px solid #374151 !important;
-    }
-    body:not(.dark-mode) .table td,
-    body:not(.dark-mode) table.dataTable td {
-        border: 1px solid #b8b8b8 !important;
-        color: #444444 !important;
-        background-color: #ffffff;
-    }
-    body.dark-mode .table td,
-    body.dark-mode table.dataTable td,
-    .dark-mode .table td,
-    .dark-mode table.dataTable td {
-        border: 1px solid #374151 !important;
-        color: #f3f4f6 !important;
-        background-color: #1f2328 !important;
-    }
-    body:not(.dark-mode) .table-hover tbody tr:hover td {
-        background-color: #f0f7f3 !important;
-    }
-    body.dark-mode .table-hover tbody tr:hover td,
-    .dark-mode .table-hover tbody tr:hover td {
-        background-color: #262b32 !important;
-    }
-    body:not(.dark-mode) .table tfoot td,
-    body:not(.dark-mode) .table tfoot th {
-        background-color: #ffffff !important;
-        color: #333333 !important;
-        border: 1px solid #b0b0b0 !important;
-    }
-    body.dark-mode .table tfoot td,
-    body.dark-mode .table tfoot th,
-    .dark-mode .table tfoot td,
-    .dark-mode .table tfoot th {
-        background-color: #181b1f !important;
-        color: #f3f4f6 !important;
-        border: 1px solid #374151 !important;
-    }
-    body.dark-mode .btn-outline-dark,
-    .dark-mode .btn-outline-dark {
-        color: #d1d5db !important;
-        border-color: #4b5563 !important;
-    }
-    body.dark-mode .btn-outline-dark:hover,
-    .dark-mode .btn-outline-dark:hover {
-        background-color: #374151 !important;
-        color: #ffffff !important;
-    }
-    body.dark-mode .badge-light,
-    .dark-mode .badge-light {
-        background-color: #262b32 !important;
-        border-color: #374151 !important;
-        color: #d1d5db !important;
     }
 </style>
 

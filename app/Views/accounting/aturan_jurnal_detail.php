@@ -655,40 +655,41 @@ $(document).ready(function() {
 /* ========================================================================== */
 .table-clean-grid {
     border-collapse: collapse !important;
-    border: 1px solid #b8b8b8 !important;
+    border: 1px solid rgba(212, 168, 67, 0.30) !important;
 }
 .table-clean-grid th,
 .table-clean-grid td {
-    border: 1px solid #b8b8b8 !important;
+    border: 1px solid rgba(212, 168, 67, 0.25) !important;
 }
 .table-clean-grid thead th {
-    background-color: #f8fafc;
-    color: #334155;
-    border-bottom: 2px solid #b8b8b8 !important;
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.52), rgba(204, 251, 241, 0.42)) !important;
+    color: #1f2937 !important;
+    border-bottom: 2px solid rgba(212, 168, 67, 0.35) !important;
 }
 .aturan-detail-header-card {
-    background-color: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: rgba(255, 254, 251, 0.34);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.65);
 }
 .aturan-summary-box {
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: rgba(255, 254, 251, 0.28);
+    border: 1px solid rgba(212, 168, 67, 0.30);
 }
 .aturan-code-badge {
-    background-color: #eef2f6;
-    border: 1px solid #cbd5e1;
+    background-color: rgba(255, 254, 251, 0.42);
+    border: 1px solid rgba(212, 168, 67, 0.35);
     color: #0f172a;
 }
 .sim-result-table {
     border-collapse: collapse !important;
-    border: 1px solid #b8b8b8 !important;
+    border: 1px solid rgba(212, 168, 67, 0.30) !important;
 }
 .sim-result-table td,
 .sim-result-table th {
-    border: 1px solid #b8b8b8 !important;
+    border: 1px solid rgba(212, 168, 67, 0.25) !important;
 }
 .sim-tr-total {
-    background-color: #f1f5f9;
+    background-color: rgba(254, 243, 199, 0.35);
 }
 
 /* ========================================================================== */

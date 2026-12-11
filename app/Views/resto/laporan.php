@@ -2,62 +2,71 @@
 
 <?= $this->section('content') ?>
 <style>
-    /* Theme Variables for Paper Light and Paper Dark */
+    /* Theme Variables for Bee Honey Frosted Glass & Dark Glass */
     :root {
-        --rl-canvas-bg: #f4f6f9;
-        --rl-card-bg: #ffffff;
-        --rl-card-header: #ffffff;
-        --rl-border: #b8b8b8;
-        --rl-border-td: #c8c8c8;
-        --rl-border-th: #b0b0b0;
-        --rl-text: #212529;
-        --rl-text-muted: #6c757d;
-        --rl-th-bg: #f8fafc;
-        --rl-hover-bg: #f0f7f3;
-        --rl-box-bg: #f8fafc;
-        --rl-input-bg: #ffffff;
+        --rl-card-bg: rgba(255, 254, 251, 0.34);
+        --rl-card-border: rgba(255, 255, 255, 0.65);
+        --rl-border: rgba(212, 168, 67, 0.30);
+        --rl-border-td: rgba(212, 168, 67, 0.25);
+        --rl-border-th: rgba(212, 168, 67, 0.30);
+        --rl-text: #1f2937;
+        --rl-text-muted: #4b5563;
+        --rl-th-bg: linear-gradient(135deg, rgba(254, 243, 199, 0.52), rgba(204, 251, 241, 0.42));
+        --rl-td-bg: rgba(255, 254, 251, 0.24);
+        --rl-hover-bg: rgba(254, 243, 199, 0.35);
+        --rl-box-bg: rgba(255, 254, 251, 0.26);
+        --rl-input-bg: rgba(255, 254, 251, 0.40);
     }
 
     body.dark-mode {
-        --rl-canvas-bg: #14171a;
-        --rl-card-bg: #1f2328;
-        --rl-card-header: #1f2328;
-        --rl-border: #374151;
-        --rl-border-td: #374151;
-        --rl-border-th: #374151;
+        --rl-card-bg: rgba(15, 23, 42, 0.55);
+        --rl-card-border: rgba(212, 168, 67, 0.25);
+        --rl-border: rgba(212, 168, 67, 0.25);
+        --rl-border-td: rgba(255, 255, 255, 0.12);
+        --rl-border-th: rgba(255, 255, 255, 0.14);
         --rl-text: #f0f6fc;
         --rl-text-muted: #9ca3af;
-        --rl-th-bg: #181b1f;
-        --rl-hover-bg: #262c36;
-        --rl-box-bg: #181b1f;
-        --rl-input-bg: #181b1f;
+        --rl-th-bg: rgba(15, 23, 42, 0.72);
+        --rl-td-bg: rgba(15, 23, 42, 0.42);
+        --rl-hover-bg: rgba(30, 41, 59, 0.65);
+        --rl-box-bg: rgba(30, 41, 59, 0.55);
+        --rl-input-bg: rgba(30, 41, 59, 0.65);
     }
 
     /* Container Card Styling */
     .rl-card {
-        background-color: var(--rl-card-bg) !important;
-        border: 1px solid var(--rl-border) !important;
-        border-radius: 4px !important;
-        box-shadow: none !important;
+        background: var(--rl-card-bg) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid var(--rl-card-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
         transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
+    body:not(.dark-mode) .rl-card .card-header,
     .rl-card .card-header {
-        background-color: var(--rl-card-header) !important;
+        background: transparent !important;
+        background-color: transparent !important;
         border-bottom: 1px solid var(--rl-border) !important;
         color: var(--rl-text) !important;
     }
 
+    body:not(.dark-mode) .rl-card .card-body,
     .rl-card .card-body {
-        background-color: var(--rl-card-bg) !important;
+        background: transparent !important;
+        background-color: transparent !important;
         color: var(--rl-text) !important;
     }
 
     /* KPI Summary Stat Box */
     .rl-stat-box {
-        background-color: var(--rl-card-bg);
-        border: 1px solid var(--rl-border);
-        border-radius: 4px;
+        background: var(--rl-card-bg) !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        border: 1px solid var(--rl-card-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
         padding: 16px;
         height: 100%;
         transition: border-color 0.2s ease;
@@ -88,7 +97,7 @@
         flex-shrink: 0;
     }
 
-    /* Strict Table Styling (desain_tabel.md) */
+    /* Table Styling */
     .table-resto {
         border-collapse: collapse !important;
         width: 100%;
@@ -104,7 +113,7 @@
     }
 
     .table-resto thead th {
-        background-color: var(--rl-th-bg) !important;
+        background: var(--rl-th-bg) !important;
         color: var(--rl-text) !important;
         font-weight: 700;
         font-size: 13px;
@@ -114,7 +123,7 @@
     }
 
     .table-resto tbody tr {
-        background-color: var(--rl-card-bg) !important;
+        background-color: var(--rl-td-bg) !important;
         transition: background-color 0.15s ease;
     }
 
@@ -127,7 +136,7 @@
         background-color: var(--rl-input-bg) !important;
         border: 1px solid var(--rl-border) !important;
         color: var(--rl-text) !important;
-        border-radius: 4px;
+        border-radius: 8px !important;
     }
 
     .rl-input:focus {

@@ -2,46 +2,51 @@
 
 <?= $this->section('content') ?>
 <style>
-    /* Theme Variables for Paper Light and Paper Dark */
+    /* Theme Variables for Bee Honey Frosted Glass & Dark Glass */
     :root {
-        --op-canvas-bg: #f4f6f9;
-        --op-card-bg: #ffffff;
-        --op-border: #b8b8b8;
-        --op-text: #212529;
-        --op-text-muted: #6c757d;
-        --op-th-bg: #f8fafc;
-        --op-hover-bg: #f1f5f9;
-        --op-box-bg: #f8fafc;
+        --op-card-bg: rgba(255, 254, 251, 0.34);
+        --op-box-bg: rgba(255, 254, 251, 0.26);
+        --op-border: rgba(212, 168, 67, 0.30);
+        --op-card-border: rgba(255, 255, 255, 0.65);
+        --op-text: #1f2937;
+        --op-text-muted: #4b5563;
+        --op-th-bg: linear-gradient(135deg, rgba(254, 243, 199, 0.52), rgba(204, 251, 241, 0.42));
+        --op-td-bg: rgba(255, 254, 251, 0.24);
+        --op-hover-bg: rgba(254, 243, 199, 0.35);
     }
 
     body.dark-mode {
-        --op-canvas-bg: #14171a;
-        --op-card-bg: #1f2328;
-        --op-border: #374151;
+        --op-card-bg: rgba(15, 23, 42, 0.55);
+        --op-box-bg: rgba(30, 41, 59, 0.55);
+        --op-border: rgba(212, 168, 67, 0.25);
+        --op-card-border: rgba(212, 168, 67, 0.25);
         --op-text: #f0f6fc;
         --op-text-muted: #9ca3af;
-        --op-th-bg: #181b1f;
-        --op-hover-bg: #262c36;
-        --op-box-bg: #181b1f;
+        --op-th-bg: rgba(15, 23, 42, 0.72);
+        --op-td-bg: rgba(15, 23, 42, 0.42);
+        --op-hover-bg: rgba(30, 41, 59, 0.65);
     }
 
     /* Card & Container Styling */
     .op-card {
-        background-color: var(--op-card-bg) !important;
-        border: 1px solid var(--op-border) !important;
-        border-radius: 4px;
+        background: var(--op-card-bg) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid var(--op-card-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
         transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .op-header {
-        background-color: var(--op-card-bg) !important;
+        background: transparent !important;
         border-bottom: 1px solid var(--op-border) !important;
     }
 
     .op-box {
-        background-color: var(--op-box-bg) !important;
+        background: var(--op-box-bg) !important;
         border: 1px solid var(--op-border) !important;
-        border-radius: 4px;
+        border-radius: 12px !important;
     }
 
     .op-text-adaptive {
@@ -52,7 +57,7 @@
         color: var(--op-text-muted) !important;
     }
 
-    /* Strict Excel-Standard Tables - Zero Zebra Stripes (desain_tabel.md) */
+    /* Table Styling */
     .table-op {
         width: 100% !important;
         border-collapse: collapse !important;
@@ -62,7 +67,7 @@
     }
 
     .table-op thead th {
-        background-color: var(--op-th-bg) !important;
+        background: var(--op-th-bg) !important;
         color: var(--op-text) !important;
         border: 1px solid var(--op-border) !important;
         padding: 9px 10px !important;
@@ -78,7 +83,7 @@
         padding: 7px 10px !important;
         font-size: 12.5px !important;
         vertical-align: middle !important;
-        background-color: var(--op-card-bg) !important;
+        background-color: var(--op-td-bg) !important;
         color: var(--op-text) !important;
     }
 
@@ -89,8 +94,11 @@
     /* KPI Info Boxes in Dark/Light */
     .op-info-box {
         background: var(--op-card-bg) !important;
-        border: 1px solid var(--op-border) !important;
-        border-radius: 4px;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        border: 1px solid var(--op-card-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
         padding: 14px 16px;
         display: flex;
         align-items: center;
@@ -104,7 +112,7 @@
     .op-info-icon {
         width: 52px;
         height: 52px;
-        border-radius: 4px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -114,28 +122,42 @@
     }
 
     /* Nav Tabs Styling */
-    .nav-tabs {
+    .op-card .nav-tabs {
         border-bottom: 1px solid var(--op-border) !important;
     }
 
-    .nav-tabs .nav-link {
+    .op-card .nav-tabs .nav-link {
         color: var(--op-text-muted) !important;
         border: 1px solid transparent !important;
-        border-top-left-radius: 4px;
-        border-top-right-radius: 4px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
     }
 
-    .nav-tabs .nav-link.active {
-        color: #20c997 !important;
-        background-color: var(--op-card-bg) !important;
-        border-color: var(--op-border) var(--op-border) transparent !important;
+    .op-card .nav-tabs .nav-link.active {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #0d9488, #0f766e) !important;
+        border-color: transparent !important;
     }
 
-    /* Form Controls in Dark/Light */
+    /* Form Controls in Light/Dark Glass */
+    body:not(.dark-mode) .op-card .form-control,
+    body:not(.dark-mode) .op-card textarea,
+    body:not(.dark-mode) .modal .form-control {
+        background-color: rgba(255, 254, 251, 0.40) !important;
+        border-color: rgba(13, 148, 136, 0.25) !important;
+        color: #1f2937 !important;
+    }
+    body:not(.dark-mode) .op-card .form-control:focus,
+    body:not(.dark-mode) .op-card textarea:focus,
+    body:not(.dark-mode) .modal .form-control:focus {
+        background-color: rgba(255, 255, 255, 0.72) !important;
+        border-color: #0d9488 !important;
+    }
+
     body.dark-mode .form-control,
     body.dark-mode textarea {
-        background-color: #181b1f !important;
-        border-color: #374151 !important;
+        background-color: rgba(30, 41, 59, 0.65) !important;
+        border-color: rgba(255, 255, 255, 0.14) !important;
         color: #f0f6fc !important;
     }
 
@@ -147,18 +169,18 @@
 
     /* Modal Dark Mode */
     body.dark-mode .modal-content {
-        background-color: #1f2328 !important;
-        border-color: #374151 !important;
+        background-color: rgba(15, 23, 42, 0.85) !important;
+        border-color: var(--op-border) !important;
         color: #f0f6fc !important;
     }
 
     body.dark-mode .modal-header {
-        border-bottom-color: #374151 !important;
+        border-bottom-color: rgba(255, 255, 255, 0.12) !important;
     }
 
     body.dark-mode .modal-footer {
-        border-top-color: #374151 !important;
-        background-color: #181b1f !important;
+        border-top-color: rgba(255, 255, 255, 0.12) !important;
+        background-color: rgba(15, 23, 42, 0.65) !important;
     }
 </style>
 

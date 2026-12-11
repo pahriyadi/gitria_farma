@@ -2,68 +2,71 @@
 
 <?= $this->section('content') ?>
 <style>
-    /* Theme Variables for Paper Light and Paper Dark */
+    /* Theme Variables for Bee Honey Frosted Glass & Dark Glass */
     :root {
-        --kds-canvas-bg: #f4f6f9;
-        --kds-card-bg: #ffffff;
-        --kds-card-header: #ffffff;
-        --kds-border: #b8b8b8;
-        --kds-border-item: #e5e7eb;
-        --kds-text: #212529;
-        --kds-text-muted: #6c757d;
-        --kds-box-bg: #f8fafc;
-        --kds-hover-bg: #f0f7f3;
+        --kds-card-bg: rgba(255, 254, 251, 0.34);
+        --kds-card-border: rgba(255, 255, 255, 0.65);
+        --kds-border: rgba(212, 168, 67, 0.30);
+        --kds-border-item: rgba(212, 168, 67, 0.22);
+        --kds-text: #1f2937;
+        --kds-text-muted: #4b5563;
+        --kds-box-bg: rgba(255, 254, 251, 0.20);
+        --kds-hover-bg: rgba(254, 243, 199, 0.35);
     }
 
     body.dark-mode {
-        --kds-canvas-bg: #14171a;
-        --kds-card-bg: #1f2328;
-        --kds-card-header: #1f2328;
-        --kds-border: #374151;
-        --kds-border-item: #374151;
+        --kds-card-bg: rgba(15, 23, 42, 0.55);
+        --kds-card-border: rgba(212, 168, 67, 0.25);
+        --kds-border: rgba(212, 168, 67, 0.25);
+        --kds-border-item: rgba(255, 255, 255, 0.10);
         --kds-text: #f0f6fc;
         --kds-text-muted: #9ca3af;
-        --kds-box-bg: #181b1f;
-        --kds-hover-bg: #262c36;
+        --kds-box-bg: rgba(30, 41, 59, 0.55);
+        --kds-hover-bg: rgba(30, 41, 59, 0.65);
     }
 
     /* Container Card Styling */
     .kds-card {
-        background-color: var(--kds-card-bg) !important;
-        border: 1px solid var(--kds-border) !important;
-        border-radius: 4px !important;
-        box-shadow: none !important;
+        background: var(--kds-card-bg) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid var(--kds-card-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
         transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
     .kds-card .card-header {
-        background-color: var(--kds-card-header) !important;
+        background: transparent !important;
         border-bottom: 1px solid var(--kds-border) !important;
         color: var(--kds-text) !important;
     }
 
     .kds-card .card-body {
-        background-color: var(--kds-card-bg) !important;
+        background: transparent !important;
         color: var(--kds-text) !important;
     }
 
     .kds-card .card-footer {
-        background-color: var(--kds-box-bg) !important;
+        background: var(--kds-box-bg) !important;
         border-top: 1px solid var(--kds-border) !important;
     }
 
     /* KPI Summary Stat Box */
     .kds-stat-box {
-        background-color: var(--kds-card-bg);
-        border: 1px solid var(--kds-border);
-        border-radius: 4px;
+        background: var(--kds-card-bg) !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        border: 1px solid var(--kds-card-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
         padding: 10px 14px;
         display: flex;
         align-items: center;
         justify-content: space-between;
     }
 
-    /* List Group Item in Dark Mode */
+    /* List Group Item */
     .kds-card .list-group-item {
         background-color: transparent !important;
         border-color: var(--kds-border-item) !important;
@@ -74,7 +77,7 @@
     #kdsFilterTabs .nav-link {
         color: var(--kds-text-muted);
         border: 1px solid transparent;
-        border-radius: 4px;
+        border-radius: 8px;
         padding: 5px 12px;
         font-size: 13px;
         font-weight: 600;
@@ -89,9 +92,9 @@
     }
 
     #kdsFilterTabs .nav-link.active {
-        background-color: #0d9488 !important;
+        background: linear-gradient(135deg, #0d9488, #0f766e) !important;
         color: #ffffff !important;
-        border-color: #0d9488 !important;
+        border-color: transparent !important;
     }
 
     body.dark-mode #kdsFilterTabs .nav-link {
@@ -99,7 +102,7 @@
     }
 
     body.dark-mode #kdsFilterTabs .nav-link.active {
-        background-color: #0d9488 !important;
+        background: linear-gradient(135deg, #0d9488, #0f766e) !important;
         color: #ffffff !important;
     }
 </style>

@@ -2,68 +2,38 @@
 
 <?= $this->section('content') ?>
 <style>
-/* CSS Variabel Laporan Keuangan Paper White / Paper Dark */
+/* CSS Variabel Laporan Keuangan Bee Honey Frosted Glass / Dark Glass */
 :root {
-    --acc-bg: #ffffff;
-    --acc-text: #1f2937;
-    --acc-muted: #6b7280;
-    --acc-border: #b8b8b8;
-    --acc-card-bg: #ffffff;
-    --acc-head-bg: #f8fafc;
-    --acc-hover-bg: #f1f5f9;
+    --acc-border: rgba(212, 168, 67, 0.25);
+    --acc-card-bg: rgba(15, 23, 42, 0.55);
 }
 
-body.dark-mode {
-    --acc-bg: #14171a;
-    --acc-text: #f0f6fc;
-    --acc-muted: #9ca3af;
-    --acc-border: #374151;
-    --acc-card-bg: #1f2328;
-    --acc-head-bg: #181b1f;
-    --acc-hover-bg: #272c33;
+body:not(.dark-mode) .nav-tabs-modern .nav-link.active {
+    background-color: rgba(255, 254, 251, 0.45) !important;
+    color: #0f766e !important;
+    border-bottom: 3px solid #0d9488 !important;
+}
+
+body:not(.dark-mode) .content .card.bg-white {
+    background: rgba(255, 254, 251, 0.34) !important;
+    border: 1px solid rgba(255, 255, 255, 0.65) !important;
+    border-radius: 14px !important;
+}
+
+body:not(.dark-mode) .content .form-control {
+    background-color: rgba(255, 254, 251, 0.40) !important;
+    border-color: rgba(13, 148, 136, 0.25) !important;
 }
 
 body.dark-mode .card {
     background-color: var(--acc-card-bg) !important;
     border-color: var(--acc-border) !important;
-    color: var(--acc-text) !important;
+    color: #f0f6fc !important;
 }
 
 body.dark-mode .card-header {
-    background-color: var(--acc-head-bg) !important;
+    background-color: transparent !important;
     border-color: var(--acc-border) !important;
-    color: var(--acc-text) !important;
-}
-
-/* Strict Table Styling per desain_tabel.md */
-body:not(.dark-mode) .table-bordered {
-    border: 1px solid #b8b8b8 !important;
-    border-collapse: collapse !important;
-}
-body:not(.dark-mode) .table-bordered th,
-body:not(.dark-mode) .table-bordered td {
-    border: 1px solid #b8b8b8 !important;
-}
-body:not(.dark-mode) .table-bordered thead th {
-    background-color: #f8fafc !important;
-    color: #1f2937 !important;
-    border-color: #b8b8b8 !important;
-}
-
-body.dark-mode .table-bordered {
-    border: 1px solid #374151 !important;
-    border-collapse: collapse !important;
-    background-color: #1f2328 !important;
-    color: #f0f6fc !important;
-}
-body.dark-mode .table-bordered th,
-body.dark-mode .table-bordered td {
-    border: 1px solid #374151 !important;
-    color: #f0f6fc !important;
-}
-body.dark-mode .table-bordered thead th {
-    background-color: #181b1f !important;
-    border-color: #374151 !important;
     color: #f0f6fc !important;
 }
 </style>

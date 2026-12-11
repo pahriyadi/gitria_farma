@@ -2094,12 +2094,18 @@ class System extends BaseController
         $db = \Config\Database::connect('default');
         $isSuper = (session('role_name') === 'Super Admin' || session('role_name') === 'IT');
 
-        // Auto-seed log rilis v2.12.0 secara otomatis setelah git pull / deploy
+        // Auto-seed log rilis v2.12.0 & v2.13.0 secara otomatis setelah git pull / deploy
         try {
             $hasV2120 = $db->table('system_updates')->where('version', 'v2.12.0')->countAllResults();
             if ($hasV2120 === 0 && class_exists(\App\Database\Seeds\UpdateV2120Seeder::class)) {
                 ob_start();
                 \Config\Database::seeder()->call(\App\Database\Seeds\UpdateV2120Seeder::class);
+                ob_end_clean();
+            }
+            $hasV2130 = $db->table('system_updates')->where('version', 'v2.13.0')->countAllResults();
+            if ($hasV2130 === 0 && class_exists(\App\Database\Seeds\UpdateV2130Seeder::class)) {
+                ob_start();
+                \Config\Database::seeder()->call(\App\Database\Seeds\UpdateV2130Seeder::class);
                 ob_end_clean();
             }
         } catch (\Throwable $e) {
@@ -2724,6 +2730,91 @@ class System extends BaseController
             'status'     => 'success',
             'image_url'  => 'uploads/landing_gallery/' . $newName,
             'full_url'   => base_url('uploads/landing_gallery/' . $newName),
+            'csrf_token' => csrf_token(),
+            'csrf_hash'  => csrf_hash(),
+        ]);
+    }
+
+    /**
+     * Upload Logo Resmi (sinkron dengan clinic_logo di system_settings)
+     */
+    public function uploadLandingLogo()
+    {
+        if (!session()->has('user_id')) {
+            return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi berakhir.']);
+        }
+
+        $file = $this->request->getFile('logo');
+        if (!$file || !$file->isValid() || $file->hasMoved()) {
+            return $this->response->setStatusCode(400)->setJSON(['status' => 'error', 'message' => 'File logo tidak valid.']);
+        }
+
+        $ext = strtolower((string) $file->getExtension());
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'svg'], true)) {
+            return $this->response->setStatusCode(400)->setJSON(['status' => 'error', 'message' => 'Format logo harus PNG, JPG, WEBP, atau SVG.']);
+        }
+
+        if ($file->getSizeByUnit('mb') > 3) {
+            return $this->response->setStatusCode(400)->setJSON(['status' => 'error', 'message' => 'Ukuran logo maksimal 3 MB.']);
+        }
+
+        $uploadDir = FCPATH . 'uploads/settings/';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0775, true);
+        }
+
+        $newName = 'logo_' . $file->getRandomName();
+        $file->move($uploadDir, $newName);
+        $relativePath = 'uploads/settings/' . $newName;
+
+        $db     = \Config\Database::connect('default');
+        $exists = $db->table('system_settings')->where('setting_key', 'clinic_logo')->countAllResults();
+        if ($exists > 0) {
+            $db->table('system_settings')->where('setting_key', 'clinic_logo')->update([
+                'setting_group' => 'branding',
+                'setting_value' => $relativePath,
+                'updated_at'    => date('Y-m-d H:i:s'),
+            ]);
+        } else {
+            $db->table('system_settings')->insert([
+                'setting_group' => 'branding',
+                'setting_key'   => 'clinic_logo',
+                'setting_value' => $relativePath,
+                'description'   => 'File Logo Resmi Klinik',
+                'created_at'    => date('Y-m-d H:i:s'),
+            ]);
+        }
+
+        clear_setting_cache();
+        $this->logAudit('UPDATE', 'Branding', 'Mengunggah logo resmi melalui Studio Landing Page.');
+
+        return $this->response->setJSON([
+            'status'     => 'success',
+            'logo_path'  => $relativePath,
+            'full_url'   => base_url($relativePath),
+            'csrf_token' => csrf_token(),
+            'csrf_hash'  => csrf_hash(),
+        ]);
+    }
+
+    /**
+     * Hapus Logo Resmi dan kembalikan ke ikon default
+     */
+    public function removeLandingLogo()
+    {
+        if (!session()->has('user_id')) {
+            return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi berakhir.']);
+        }
+
+        $db = \Config\Database::connect('default');
+        $db->table('system_settings')->where('setting_key', 'clinic_logo')->update([
+            'setting_value' => '',
+            'updated_at'    => date('Y-m-d H:i:s'),
+        ]);
+        clear_setting_cache();
+
+        return $this->response->setJSON([
+            'status'     => 'success',
             'csrf_token' => csrf_token(),
             'csrf_hash'  => csrf_hash(),
         ]);

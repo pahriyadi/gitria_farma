@@ -132,8 +132,9 @@ $isLpPreview = isset($_GET['lp_preview']) && $_GET['lp_preview'] === '1';
             max-width: 80%;
         }
         .navbar-brand img {
-            height: clamp(32px, 5vw, 40px);
-            max-width: 44px;
+            width: auto;
+            height: 42px;
+            max-width: 220px;
             object-fit: contain;
             margin-right: 10px;
             flex-shrink: 0;
@@ -1088,13 +1089,17 @@ $isLpPreview = isset($_GET['lp_preview']) && $_GET['lp_preview'] === '1';
 <!-- Glass Navbar Header -->
 <nav class="navbar navbar-expand-lg navbar-light navbar-main">
     <div class="container">
+        <?php
+        $lpLogoUrl    = clinic_logo();
+        $lpLogoHeight = max(24, min(90, (int)($lp['lp_logo_height'] ?? 42)));
+        $lpLogoShape  = $lp['lp_logo_shape'] ?? 'auto';
+        $lpLogoMode   = $lp['lp_logo_mode'] ?? 'logo_and_text';
+        $lpLogoRadius = $lpLogoShape === 'circle' ? '9999px' : ($lpLogoShape === 'rounded' ? '10px' : '0');
+        ?>
         <a class="navbar-brand" href="<?= base_url() ?>">
-            <?php if (clinic_logo()): ?>
-                <img src="<?= clinic_logo() ?>" alt="Logo">
-            <?php else: ?>
-                <span class="text-teal mr-2" style="font-size: 24px;"><i class="fas fa-hospital-user"></i></span>
-            <?php endif; ?>
-            <span><?= esc(clinic_setting('clinic_name', 'GITRIA KLINIK')) ?></span>
+            <img src="<?= esc($lpLogoUrl) ?>" alt="Logo" id="lpNavLogoImg" style="<?= $lpLogoUrl ? '' : 'display:none;' ?> height: <?= $lpLogoHeight ?>px; width: auto; max-width: 220px; object-fit: contain; border-radius: <?= $lpLogoRadius ?>; <?= $lpLogoMode === 'logo_only' ? 'margin-right: 0;' : '' ?>">
+            <span class="text-teal mr-2" id="lpNavLogoFallback" style="font-size: 24px; <?= $lpLogoUrl ? 'display:none;' : '' ?>"><i class="fas fa-hospital-user"></i></span>
+            <span id="lpNavBrandText" style="<?= ($lpLogoUrl && $lpLogoMode === 'logo_only') ? 'display:none;' : '' ?>"><?= esc(clinic_setting('clinic_name', 'GITRIA KLINIK')) ?></span>
         </a>
         
         <button class="navbar-toggler border-0" type="button" data-toggle="collapse" data-target="#navMain" aria-controls="navMain" aria-expanded="false" aria-label="Toggle navigation">
@@ -2071,6 +2076,31 @@ $isLpPreview = isset($_GET['lp_preview']) && $_GET['lp_preview'] === '1';
                     el.textContent = p[key] ?? '';
                 }
             });
+
+            // Update logo fleksibel (ukuran & bentuk mengikuti gambar)
+            const navLogoImg = document.getElementById('lpNavLogoImg');
+            const navLogoFb  = document.getElementById('lpNavLogoFallback');
+            const navText    = document.getElementById('lpNavBrandText');
+            if (navLogoImg && navLogoFb && navText) {
+                const logoUrl = p.__clinic_logo_url !== undefined ? p.__clinic_logo_url : navLogoImg.getAttribute('src');
+                const hasLogo = String(logoUrl || '').trim() !== '';
+                const h = Math.max(24, Math.min(90, parseInt(p.lp_logo_height || '42', 10) || 42));
+                const r = p.lp_logo_shape === 'circle' ? '9999px' : (p.lp_logo_shape === 'rounded' ? '10px' : '0');
+                const logoOnly = (p.lp_logo_mode === 'logo_only') && hasLogo;
+
+                if (hasLogo) {
+                    navLogoImg.src = logoUrl;
+                    navLogoImg.style.display = '';
+                    navLogoImg.style.height = h + 'px';
+                    navLogoImg.style.borderRadius = r;
+                    navLogoImg.style.marginRight = logoOnly ? '0' : '10px';
+                    navLogoFb.style.display = 'none';
+                } else {
+                    navLogoImg.style.display = 'none';
+                    navLogoFb.style.display = '';
+                }
+                navText.style.display = logoOnly ? 'none' : '';
+            }
 
             // Toggle visibilitas section
             const sectionMap = {
