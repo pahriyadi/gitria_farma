@@ -102,17 +102,57 @@ $hasPerm = function($perm) use ($isSuper, $perms) {
     return $isSuper || in_array($perm, $perms);
 };
 
-// Permission flags per functional category
-$canAccessClinic = $isSuper || $hasPerm('clinic.register') || $hasPerm('clinic.soap') || $hasPerm('clinic.billing') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'Dokter', 'Perawat', 'Rekam Medis']);
-$canAccessPharmacy = $isSuper || $hasPerm('pharmacy.dispense') || $hasPerm('pharmacy.stock') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'Apoteker', 'Gudang']);
-$canAccessResto = $isSuper || $hasPerm('resto.order') || $hasPerm('resto.kitchen') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'Resto/Kasir', 'Resto/Dapur']);
-$canAccessDistributor = $isSuper || $hasPerm('distributor.view') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'Distributor', 'Manager']);
-$canAccessFinance = $isSuper || $hasPerm('clinic.billing') || $hasPerm('finance.manage') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'Kasir', 'Koordinator Keuangan', 'Accounting']);
-$canAccessAccounting = $isSuper || $hasPerm('accounting.ledger') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'Accounting', 'Koordinator Keuangan', 'Manager']);
-$canAccessProcurement = $isSuper || $hasPerm('procurement.apply') || $hasPerm('procurement.verify') || $hasPerm('procurement.approve') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'Gudang', 'Apoteker', 'Koordinator Keuangan', 'Manager']);
-$canAccessHRD = $isSuper || $hasPerm('inventory.manage') || $hasPerm('hrd.payroll') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'HRD', 'Manager']);
-$canAccessMaster = $isSuper || $hasPerm('system.settings') || in_array($roleName, ['Direksi', 'Kepala Klinik']);
-$canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
+// Fase 2: Role-Based Sidebar Mode & Preview Switcher
+$canSwitchSidebarRole = $isSuper || in_array($roleName, ['Direksi'], true);
+$previewRole = $canSwitchSidebarRole ? (string) session('sidebar_preview_role') : '';
+$roleLower = strtolower((string) $roleName);
+
+if ($previewRole !== '') {
+    $sidebarMode = $previewRole;
+} elseif ($canSwitchSidebarRole) {
+    $sidebarMode = 'all';
+} elseif (strpos($roleLower, 'daftar') !== false || strpos($roleLower, 'front') !== false) {
+    $sidebarMode = 'pendaftaran';
+} elseif (strpos($roleLower, 'dokter') !== false || strpos($roleLower, 'perawat') !== false || strpos($roleLower, 'rekam') !== false) {
+    $sidebarMode = 'medis';
+} elseif (strpos($roleLower, 'apotek') !== false || strpos($roleLower, 'farmasi') !== false) {
+    $sidebarMode = 'farmasi';
+} elseif (strpos($roleLower, 'resto') !== false || strpos($roleLower, 'dapur') !== false || strpos($roleLower, 'chef') !== false) {
+    $sidebarMode = 'resto';
+} elseif (strpos($roleLower, 'kasir') !== false) {
+    $sidebarMode = 'kasir';
+} elseif (strpos($roleLower, 'accounting') !== false || strpos($roleLower, 'keuangan') !== false) {
+    $sidebarMode = 'keuangan';
+} elseif (strpos($roleLower, 'gudang') !== false || strpos($roleLower, 'hrd') !== false || strpos($roleLower, 'logistik') !== false) {
+    $sidebarMode = 'logistik_hrd';
+} else {
+    $sidebarMode = 'all';
+}
+
+// Permission flags per functional category (respects $sidebarMode when not 'all')
+if ($sidebarMode === 'all') {
+    $canAccessClinic = $isSuper || $hasPerm('clinic.register') || $hasPerm('clinic.soap') || $hasPerm('clinic.billing') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'Dokter', 'Perawat', 'Rekam Medis']);
+    $canAccessPharmacy = $isSuper || $hasPerm('pharmacy.dispense') || $hasPerm('pharmacy.stock') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'Apoteker', 'Gudang']);
+    $canAccessResto = $isSuper || $hasPerm('resto.order') || $hasPerm('resto.kitchen') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'Resto/Kasir', 'Resto/Dapur']);
+    $canAccessDistributor = $isSuper || $hasPerm('distributor.view') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'Distributor', 'Manager']);
+    $canAccessFinance = $isSuper || $hasPerm('clinic.billing') || $hasPerm('finance.manage') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'Kasir', 'Koordinator Keuangan', 'Accounting']);
+    $canAccessAccounting = $isSuper || $hasPerm('accounting.ledger') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'Accounting', 'Koordinator Keuangan', 'Manager']);
+    $canAccessProcurement = $isSuper || $hasPerm('procurement.apply') || $hasPerm('procurement.verify') || $hasPerm('procurement.approve') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'Gudang', 'Apoteker', 'Koordinator Keuangan', 'Manager']);
+    $canAccessHRD = $isSuper || $hasPerm('inventory.manage') || $hasPerm('hrd.payroll') || in_array($roleName, ['Direksi', 'Kepala Klinik', 'HRD', 'Manager']);
+    $canAccessMaster = $isSuper || $hasPerm('system.settings') || in_array($roleName, ['Direksi', 'Kepala Klinik']);
+    $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
+} else {
+    $canAccessClinic      = in_array($sidebarMode, ['pendaftaran', 'medis'], true);
+    $canAccessPharmacy    = in_array($sidebarMode, ['farmasi', 'kasir'], true);
+    $canAccessResto       = in_array($sidebarMode, ['resto', 'kasir'], true);
+    $canAccessDistributor = false;
+    $canAccessFinance     = in_array($sidebarMode, ['kasir', 'keuangan'], true);
+    $canAccessAccounting  = ($sidebarMode === 'keuangan');
+    $canAccessProcurement = in_array($sidebarMode, ['farmasi', 'keuangan', 'logistik_hrd'], true);
+    $canAccessHRD         = ($sidebarMode === 'logistik_hrd');
+    $canAccessMaster      = false;
+    $canAccessAdmin       = false;
+}
 ?>
 
     <!-- Navbar -->
@@ -295,6 +335,38 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
 
         <!-- Sidebar -->
         <div class="sidebar">
+            <?php if (!$isDistributorActive): ?>
+            <div class="px-2 pt-2 pb-1 sidebar-role-switcher">
+                <?php if ($canSwitchSidebarRole): ?>
+                <div class="p-2 rounded" style="background: rgba(255, 254, 251, 0.22); border: 1px solid rgba(212, 168, 67, 0.35); border-radius: 10px !important;">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="font-weight-bold text-uppercase" style="font-size: 10px; letter-spacing: 0.4px; color: inherit; opacity: 0.85;">
+                            <i class="fas fa-user-shield mr-1 text-teal"></i> Fokus Sidebar
+                        </span>
+                        <?php if ($previewRole !== ''): ?>
+                        <a href="<?= base_url('system/preview-role?role=') ?>" class="badge badge-warning text-dark font-weight-bold" style="font-size: 9.5px;" title="Kembali ke Semua Menu">
+                            Reset
+                        </a>
+                        <?php endif; ?>
+                    </div>
+                    <select id="sidebarRolePreviewSelect" class="no-select2" style="display: block !important; width: 100%; font-size: 11.5px; height: 28px; padding: 2px 6px; border-radius: 7px; background: rgba(255, 254, 251, 0.55); border: 1px solid rgba(13, 148, 136, 0.35); color: #0f172a; font-weight: 600; cursor: pointer;" onchange="window.location.href='<?= base_url('system/preview-role?role=') ?>' + encodeURIComponent(this.value)">
+                        <option value="" <?= $previewRole === '' ? 'selected' : '' ?>>Semua Menu (Admin)</option>
+                        <option value="pendaftaran" <?= $previewRole === 'pendaftaran' ? 'selected' : '' ?>>Peran: Pendaftaran</option>
+                        <option value="medis" <?= $previewRole === 'medis' ? 'selected' : '' ?>>Peran: Dokter &amp; Perawat</option>
+                        <option value="farmasi" <?= $previewRole === 'farmasi' ? 'selected' : '' ?>>Peran: Farmasi &amp; Apotek</option>
+                        <option value="kasir" <?= $previewRole === 'kasir' ? 'selected' : '' ?>>Peran: Kasir</option>
+                        <option value="keuangan" <?= $previewRole === 'keuangan' ? 'selected' : '' ?>>Peran: Keuangan &amp; Akuntansi</option>
+                        <option value="resto" <?= $previewRole === 'resto' ? 'selected' : '' ?>>Peran: Resto &amp; Dapur</option>
+                        <option value="logistik_hrd" <?= $previewRole === 'logistik_hrd' ? 'selected' : '' ?>>Peran: Logistik &amp; HRD</option>
+                    </select>
+                </div>
+                <?php else: ?>
+                <div class="px-2 py-1 rounded d-flex align-items-center justify-content-between" style="background: rgba(255, 254, 251, 0.18); border: 1px solid rgba(212, 168, 67, 0.28); border-radius: 8px !important; font-size: 11px;">
+                    <span class="font-weight-bold text-truncate"><i class="fas fa-filter mr-1 text-teal"></i> Fokus: <?= esc($roleName) ?></span>
+                </div>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
             <!-- Sidebar Menu -->
             <nav class="mt-2">
                 <ul class="nav nav-pills nav-sidebar flex-column nav-flat nav-compact" data-widget="treeview" role="menu" data-accordion="false">
@@ -428,10 +500,12 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
                     </li>
 
                     <!-- Section 1: Operasional & Pelayanan -->
+                    <?php if ($canAccessClinic || $canAccessPharmacy || $canAccessResto || $canAccessDistributor): ?>
                     <li class="nav-header text-uppercase" style="font-size: 11px; letter-spacing: 0.6px; font-weight: 800; color: #334155; padding: 12px 14px 4px; border-top: 1px solid rgba(0,0,0,0.05); margin-top: 6px;">OPERASIONAL &amp; PELAYANAN</li>
+                    <?php endif; ?>
 
                     <?php if ($canAccessClinic): ?>
-                    <li class="nav-item has-treeview <?= $isKlinikActive ? 'menu-open' : '' ?>">
+                    <li class="nav-item has-treeview <?= ($isKlinikActive || $sidebarMode === 'pendaftaran') ? 'menu-open' : '' ?>">
                         <a href="#" class="nav-link <?= $isKlinikActive ? 'active' : '' ?>">
                             <i class="nav-icon fas fa-hospital-user text-primary"></i>
                             <p class="font-weight-bold">
@@ -446,6 +520,7 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
                                     <p>Pendaftaran &amp; Antrean</p>
                                 </a>
                             </li>
+                            <?php if ($sidebarMode !== 'pendaftaran'): ?>
                             <li class="nav-item">
                                 <a href="<?= base_url('klinik/soap') ?>" class="nav-link <?= in_array($active_menu ?? '', ['soap', 'rme', 'rekam-medis']) || $currUri === 'klinik/soap' ? 'active' : '' ?>">
                                     <i class="fas fa-notes-medical nav-icon text-teal"></i>
@@ -470,12 +545,13 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
                                     <p>Laporan Pelayanan</p>
                                 </a>
                             </li>
+                            <?php endif; ?>
                         </ul>
                     </li>
                     <?php endif; ?>
 
                     <?php if ($canAccessPharmacy): ?>
-                    <li class="nav-item has-treeview <?= $isApotekActive ? 'menu-open' : '' ?>">
+                    <li class="nav-item has-treeview <?= ($isApotekActive || $sidebarMode === 'farmasi') ? 'menu-open' : '' ?>">
                         <a href="#" class="nav-link <?= $isApotekActive ? 'active' : '' ?>">
                             <i class="nav-icon fas fa-prescription-bottle-medical text-teal"></i>
                             <p class="font-weight-bold">
@@ -484,18 +560,22 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
                             </p>
                         </a>
                         <ul class="nav nav-treeview">
+                            <?php if ($sidebarMode !== 'kasir'): ?>
                             <li class="nav-item">
-                                <a href="<?= base_url('apotek/resep') ?>" class="nav-link <?= in_array($active_menu ?? '', ['apotek-resep', 'resep']) || $currUri === 'apotek/resep' ? 'active' : '' ?>">
+                                <a href="<?= base_url('apotek/resep') ?>" class="nav-link <?= in_array($active_menu ?? '', ['apotek-resep', 'resep', 'penjualan_langsung', 'apotek-penjualan']) || in_array($currUri, ['apotek/resep', 'apotek/penjualan'], true) ? 'active' : '' ?>">
                                     <i class="fas fa-file-prescription nav-icon text-primary"></i>
-                                    <p>Pelayanan E-Resep</p>
+                                    <p>Pelayanan Resep &amp; Apotek</p>
                                 </a>
                             </li>
+                            <?php else: ?>
                             <li class="nav-item">
                                 <a href="<?= base_url('apotek/penjualan') ?>" class="nav-link <?= in_array($active_menu ?? '', ['penjualan_langsung', 'apotek-penjualan']) || $currUri === 'apotek/penjualan' ? 'active' : '' ?>">
                                     <i class="fas fa-cart-shopping nav-icon text-warning"></i>
                                     <p>Kasir Apotek (OTC)</p>
                                 </a>
                             </li>
+                            <?php endif; ?>
+                            <?php if ($sidebarMode !== 'kasir'): ?>
                             <li class="nav-item">
                                 <a href="<?= base_url('apotek/stok') ?>" class="nav-link <?= in_array($active_menu ?? '', ['apotek-stok', 'stok']) || $currUri === 'apotek/stok' ? 'active' : '' ?>">
                                     <i class="fas fa-pills nav-icon text-teal"></i>
@@ -526,12 +606,13 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
                                     <p>Laporan Farmasi</p>
                                 </a>
                             </li>
+                            <?php endif; ?>
                         </ul>
                     </li>
                     <?php endif; ?>
 
                     <?php if ($canAccessResto): ?>
-                    <li class="nav-item has-treeview <?= $isRestoActive ? 'menu-open' : '' ?>">
+                    <li class="nav-item has-treeview <?= ($isRestoActive || $sidebarMode === 'resto') ? 'menu-open' : '' ?>">
                         <a href="#" class="nav-link <?= $isRestoActive ? 'active' : '' ?>">
                             <i class="nav-icon fas fa-utensils text-warning"></i>
                             <p class="font-weight-bold">
@@ -546,6 +627,7 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
                                     <p>Kasir Resto (POS)</p>
                                 </a>
                             </li>
+                            <?php if ($sidebarMode !== 'kasir'): ?>
                             <li class="nav-item">
                                 <a href="<?= base_url('resto/dapur') ?>" class="nav-link <?= ($active_menu ?? '') === 'resto-dapur' || $currUri === 'resto/dapur' ? 'active' : '' ?>">
                                     <i class="fas fa-fire-burner nav-icon text-danger"></i>
@@ -558,6 +640,7 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
                                     <p>Laporan Resto</p>
                                 </a>
                             </li>
+                            <?php endif; ?>
                         </ul>
                     </li>
                     <?php endif; ?>
@@ -575,10 +658,12 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
                     <?php endif; ?>
 
                     <!-- Section 2: Keuangan & Akuntansi -->
+                    <?php if ($canAccessFinance || $canAccessAccounting): ?>
                     <li class="nav-header text-uppercase" style="font-size: 11px; letter-spacing: 0.6px; font-weight: 800; color: #334155; padding: 12px 14px 4px; border-top: 1px solid rgba(0,0,0,0.05); margin-top: 6px;">KEUANGAN &amp; AKUNTANSI</li>
+                    <?php endif; ?>
 
                     <?php if ($canAccessFinance): ?>
-                    <li class="nav-item has-treeview <?= $isKeuanganActive ? 'menu-open' : '' ?>">
+                    <li class="nav-item has-treeview <?= ($isKeuanganActive || $sidebarMode === 'kasir') ? 'menu-open' : '' ?>">
                         <a href="#" class="nav-link <?= $isKeuanganActive ? 'active' : '' ?>">
                             <i class="nav-icon fas fa-cash-register text-success"></i>
                             <p class="font-weight-bold">
@@ -599,6 +684,7 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
                                     <p>Rekap Kasir &amp; Shift</p>
                                 </a>
                             </li>
+                            <?php if ($sidebarMode !== 'kasir'): ?>
                             <li class="nav-item">
                                 <a href="<?= base_url('keuangan/transaksi') ?>" class="nav-link <?= in_array($active_menu ?? '', ['keuangan-transaksi']) || $currUri === 'keuangan/transaksi' ? 'active' : '' ?>">
                                     <i class="fas fa-wallet nav-icon text-teal"></i>
@@ -617,6 +703,7 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
                                     <p>Aging Piutang Pasien</p>
                                 </a>
                             </li>
+                            <?php endif; ?>
                         </ul>
                     </li>
                     <?php endif; ?>
@@ -753,7 +840,9 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
                     <?php endif; ?>
 
                     <!-- Section 4: Master Data, Sistem & Bantuan -->
+                    <?php if ($canAccessMaster || $canAccessAdmin): ?>
                     <li class="nav-header text-uppercase" style="font-size: 11px; letter-spacing: 0.6px; font-weight: 800; color: #334155; padding: 12px 14px 4px; border-top: 1px solid rgba(0,0,0,0.05); margin-top: 6px;">SISTEM &amp; PENGATURAN</li>
+                    <?php endif; ?>
 
                     <?php if ($canAccessMaster || $canAccessAdmin): ?>
                     <li class="nav-item has-treeview <?= ($isMasterActive || $isSystemActive) ? 'menu-open' : '' ?>">
@@ -2726,8 +2815,8 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
             });
         };
 
-        // Attach click interceptor for internal SPA navigation
-        $(document).on('click', 'a.btn-clinical-nav, .nav-sidebar a.nav-link', function(e) {
+        // Navigasi menu standar yang bersih (menghindari duplikasi event listener & race condition script antar halaman)
+        $(document).on('click', 'a.btn-clinical-nav, .nav-sidebar a.nav-link', function() {
             const href = $(this).attr('href');
             const target = $(this).attr('target');
 
@@ -2740,12 +2829,10 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
                 $('body').addClass('sidebar-collapse').removeClass('sidebar-open');
             }
 
-            // Only intercept internal application links (not logout, not downloads, not alur-3d fullscreen)
-            if (href.includes(window.location.origin) || href.startsWith('/') || href.startsWith('./') || !href.includes('://')) {
-                if (!href.includes('logout') && !href.includes('export') && !href.includes('cetak') && !href.includes('pdf') && !href.includes('alur-3d')) {
-                    e.preventDefault();
-                    window.navigateSpa(href, true, true);
-                }
+            // Tampilkan progress bar halus saat berpindah halaman
+            const $prog = $('#spa-progress-bar');
+            if ($prog.length) {
+                $prog.css({ width: '65%', opacity: 1 });
             }
         });
 
@@ -2753,15 +2840,6 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
         $(document).on('click', '.content-wrapper', function() {
             if ($(window).width() < 992 && $('body').hasClass('sidebar-open')) {
                 $('body').addClass('sidebar-collapse').removeClass('sidebar-open');
-            }
-        });
-
-        // Handle browser Back / Forward history
-        window.addEventListener('popstate', function(e) {
-            if (e.state && e.state.spaUrl) {
-                window.navigateSpa(e.state.spaUrl, false);
-            } else {
-                window.navigateSpa(window.location.href, false);
             }
         });
     })();
@@ -3478,6 +3556,7 @@ $canAccessAdmin = $isSuper || in_array($roleName, ['Direksi']);
         });
 
         containers.forEach(function(container) {
+            if (container.classList.contains('no-compact') || container.dataset.noCompact === 'true') return;
             if (container.querySelector('.compact-header-action-dropdown, .dropdown')) return;
 
             var actions = Array.prototype.filter.call(container.children, function(child) {

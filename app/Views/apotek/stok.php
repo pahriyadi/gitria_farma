@@ -237,12 +237,15 @@
                                 <h5 class="font-weight-bold text-dark mb-0"><i class="fas fa-list text-teal mr-1"></i> Master Data Obat & Ringkasan Pergerakan Stok</h5>
                                 <small class="text-muted">Pengaturan katalog obat, harga jual, batas minimum buffer, dan pemantauan akumulasi stok fisik.</small>
                             </div>
-                            <div>
+                            <div class="d-flex flex-wrap align-items-center" style="gap: 6px;">
                                 <button class="btn btn-teal btn-sm font-weight-bold shadow-sm" data-toggle="modal" data-target="#medicineAddModal">
                                     <i class="fas fa-plus mr-1"></i> Tambah Master Obat Baru
                                 </button>
-                                <button class="btn btn-dark btn-sm font-weight-bold ml-1 shadow-sm" data-toggle="modal" data-target="#batchAddModal">
+                                <button class="btn btn-dark btn-sm font-weight-bold shadow-sm" data-toggle="modal" data-target="#batchAddModal">
                                     <i class="fas fa-dolly mr-1"></i> Input Penerimaan Batch
+                                </button>
+                                <button type="button" class="btn btn-outline-teal btn-sm font-weight-bold shadow-sm" id="btnOpenApotekDrawer" title="Pengaturan Modul Farmasi & Apotek">
+                                    <i class="fas fa-sliders mr-1"></i> Pengaturan Modul
                                 </button>
                             </div>
                         </div>
@@ -744,4 +747,42 @@
         });
     });
 </script>
+<?= view('partials/module_left_drawer', [
+    'drawerId'        => 'apotekSettingsDrawer',
+    'drawerTitle'     => 'Pengaturan Farmasi & Apotek',
+    'drawerSubtitle'  => 'Stok kritis, margin harga, PPN obat & pintasan gudang',
+    'triggerSelector' => '#btnOpenApotekDrawer',
+    'quickLinks'      => [
+        ['label' => 'Pelayanan E-Resep', 'url' => 'apotek/resep', 'icon' => 'fa-file-prescription'],
+        ['label' => 'Kasir Apotek (OTC)', 'url' => 'apotek/penjualan', 'icon' => 'fa-cart-shopping'],
+        ['label' => 'Gudang & Mutasi', 'url' => 'apotek/gudang', 'icon' => 'fa-warehouse'],
+        ['label' => 'Stok Opname', 'url' => 'apotek/opname', 'icon' => 'fa-clipboard-check'],
+    ],
+    'fields' => [
+        [
+            'key'     => 'pharmacy_min_stock_alert',
+            'label'   => 'Batas Notifikasi Stok Kritis',
+            'type'    => 'number',
+            'default' => '10',
+            'suffix'  => 'Unit / Box',
+            'help'    => 'Pemicu warna merah dan alert stok menipis pada katalog obat.',
+        ],
+        [
+            'key'     => 'pharmacy_profit_margin_percent',
+            'label'   => 'Margin Keuntungan Standar Obat',
+            'type'    => 'number',
+            'default' => '20',
+            'suffix'  => '%',
+            'help'    => 'Persentase markup default dari harga beli HPP obat.',
+        ],
+        [
+            'key'     => 'pharmacy_tax_percent',
+            'label'   => 'Pajak Penjualan Obat (PPN)',
+            'type'    => 'number',
+            'default' => '10',
+            'suffix'  => '%',
+            'help'    => 'Diterapkan pada invoice kwitansi penjualan obat kasir.',
+        ],
+    ],
+]) ?>
 <?= $this->endSection() ?>

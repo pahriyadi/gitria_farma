@@ -124,21 +124,29 @@ body.dark-mode .modal-footer {
     </div>
     <div class="col-lg-7 col-md-12 text-lg-right">
         <div class="d-inline-flex flex-wrap align-items-center justify-content-lg-end" style="gap: 6px;">
-            <button type="button" class="btn btn-outline-teal btn-sm font-weight-bold shadow-sm" id="btnOpenSaldoAwal" data-toggle="modal" data-target="#modalSaldoAwalKas">
-                <i class="fas fa-coins mr-1"></i> Atur Saldo Awal
-            </button>
-            <button type="button" class="btn btn-danger btn-sm font-weight-bold shadow-sm" id="btnOpenExpense" data-toggle="modal" data-target="#modalExpense">
+            <button type="button" class="btn btn-teal btn-sm font-weight-bold shadow-sm" id="btnOpenExpense" data-toggle="modal" data-target="#modalExpense">
                 <i class="fas fa-arrow-up-from-bracket mr-1"></i> Catat Beban Kas Kecil
             </button>
-            <button type="button" class="btn btn-primary btn-sm font-weight-bold shadow-sm" id="btnOpenTransfer" data-toggle="modal" data-target="#modalTransfer">
-                <i class="fas fa-right-left mr-1"></i> Transfer Kas / Bank
-            </button>
-            <button type="button" class="btn btn-success btn-sm font-weight-bold shadow-sm" id="btnOpenRevenue" data-toggle="modal" data-target="#modalRevenue">
-                <i class="fas fa-plus-circle mr-1"></i> Pemasukan Lain
-            </button>
-            <a href="<?= base_url('keuangan/rekap-harian') ?>" class="btn btn-dark btn-sm font-weight-bold shadow-sm">
-                <i class="fas fa-calendar-check mr-1"></i> Rekap Harian
-            </a>
+            <div class="dropdown">
+                <button type="button" class="btn btn-outline-teal btn-sm font-weight-bold dropdown-toggle shadow-sm" data-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-ellipsis-h mr-1"></i> Aksi Kas Lainnya
+                </button>
+                <div class="dropdown-menu dropdown-menu-right shadow-sm">
+                    <button type="button" class="dropdown-item font-weight-bold" id="btnOpenRevenue" data-toggle="modal" data-target="#modalRevenue">
+                        <i class="fas fa-plus-circle text-success mr-2"></i> Pemasukan Lain
+                    </button>
+                    <button type="button" class="dropdown-item font-weight-bold" id="btnOpenTransfer" data-toggle="modal" data-target="#modalTransfer">
+                        <i class="fas fa-right-left text-primary mr-2"></i> Transfer Kas / Bank
+                    </button>
+                    <button type="button" class="dropdown-item" id="btnOpenSaldoAwal" data-toggle="modal" data-target="#modalSaldoAwalKas">
+                        <i class="fas fa-coins text-warning mr-2"></i> Atur Saldo Awal
+                    </button>
+                    <div class="dropdown-divider"></div>
+                    <a href="<?= base_url('keuangan/rekap-harian') ?>" class="dropdown-item">
+                        <i class="fas fa-calendar-check text-teal mr-2"></i> Rekap Harian
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 </div>

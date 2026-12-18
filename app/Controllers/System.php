@@ -2094,7 +2094,7 @@ class System extends BaseController
         $db = \Config\Database::connect('default');
         $isSuper = (session('role_name') === 'Super Admin' || session('role_name') === 'IT');
 
-        // Auto-seed log rilis v2.12.0 & v2.13.0 secara otomatis setelah git pull / deploy
+        // Auto-seed log rilis v2.12.0, v2.13.0 & v2.14.0 secara otomatis setelah git pull / deploy
         try {
             $hasV2120 = $db->table('system_updates')->where('version', 'v2.12.0')->countAllResults();
             if ($hasV2120 === 0 && class_exists(\App\Database\Seeds\UpdateV2120Seeder::class)) {
@@ -2106,6 +2106,12 @@ class System extends BaseController
             if ($hasV2130 === 0 && class_exists(\App\Database\Seeds\UpdateV2130Seeder::class)) {
                 ob_start();
                 \Config\Database::seeder()->call(\App\Database\Seeds\UpdateV2130Seeder::class);
+                ob_end_clean();
+            }
+            $hasV2140 = $db->table('system_updates')->where('version', 'v2.14.0')->countAllResults();
+            if ($hasV2140 === 0 && class_exists(\App\Database\Seeds\UpdateV2140Seeder::class)) {
+                ob_start();
+                \Config\Database::seeder()->call(\App\Database\Seeds\UpdateV2140Seeder::class);
                 ob_end_clean();
             }
         } catch (\Throwable $e) {
@@ -2817,6 +2823,106 @@ class System extends BaseController
             'status'     => 'success',
             'csrf_token' => csrf_token(),
             'csrf_hash'  => csrf_hash(),
+        ]);
+    }
+
+    /**
+     * Fase 2: Beralih mode fokus sidebar per peran (khusus Super Admin / IT / Direksi)
+     */
+    public function previewRole()
+    {
+        if (!session()->has('user_id')) {
+            return redirect()->to(base_url('login'));
+        }
+
+        $roleName = (string) session('role_name');
+        if (!in_array($roleName, ['Super Admin', 'IT', 'Direksi'], true)) {
+            return redirect()->back();
+        }
+
+        $role = trim((string) $this->request->getGet('role'));
+        $allowed = ['pendaftaran', 'medis', 'farmasi', 'kasir', 'keuangan', 'resto', 'logistik_hrd'];
+
+        if ($role !== '' && in_array($role, $allowed, true)) {
+            session()->set('sidebar_preview_role', $role);
+        } else {
+            session()->remove('sidebar_preview_role');
+        }
+
+        return redirect()->back();
+    }
+
+    /**
+     * Fase 4: Simpan pengaturan terpusat per modul (Apotek, Resto, Kasir, Akuntansi)
+     */
+    public function saveModuleSettings()
+    {
+        if (!session()->has('user_id')) {
+            return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi berakhir.']);
+        }
+
+        $allowedKeys = [
+            // Farmasi & Apotek
+            'pharmacy_min_stock_alert',
+            'pharmacy_profit_margin_percent',
+            'pharmacy_tax_percent',
+            // Resto & Nutrisi Gizi
+            'resto_tax_percent',
+            'resto_service_charge_percent',
+            'resto_auto_billing_inpatient',
+            // Keuangan & Kasir
+            'kasir_auto_print_receipt',
+            'kasir_allow_partial_payment',
+            'kasir_default_payment_method',
+            'kasir_receipt_footer',
+            // Akuntansi & Jurnal
+            'accounting_auto_journal',
+            'accounting_lock_date',
+            'accounting_fiscal_year_start',
+        ];
+
+        $settings = $this->request->getPost('settings');
+        if (!is_array($settings)) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status'     => 'error',
+                'message'    => 'Data pengaturan tidak valid.',
+                'csrf_hash'  => csrf_hash(),
+            ]);
+        }
+
+        $db  = \Config\Database::connect('default');
+        $now = date('Y-m-d H:i:s');
+
+        foreach ($settings as $key => $val) {
+            if (!in_array($key, $allowedKeys, true)) {
+                continue;
+            }
+            $valueStr = trim((string) $val);
+            $exists = $db->table('system_settings')->where('setting_key', $key)->countAllResults();
+            if ($exists > 0) {
+                $db->table('system_settings')->where('setting_key', $key)->update([
+                    'setting_value' => $valueStr,
+                    'updated_at'    => $now,
+                ]);
+            } else {
+                $db->table('system_settings')->insert([
+                    'setting_key'   => $key,
+                    'setting_value' => $valueStr,
+                    'setting_group' => 'module_settings',
+                    'created_at'    => $now,
+                    'updated_at'    => $now,
+                ]);
+            }
+        }
+
+        if (function_exists('clear_setting_cache')) {
+            clear_setting_cache();
+        }
+
+        return $this->response->setJSON([
+            'status'    => 'success',
+            'message'   => 'Pengaturan modul berhasil disimpan.',
+            'csrf_hash' => csrf_hash(),
         ]);
     }
 }

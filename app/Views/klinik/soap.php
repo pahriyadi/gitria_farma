@@ -16,31 +16,31 @@
         flex-direction: column;
     }
     .emr-sidebar-card {
-        border-radius: 18px !important;
+        border-radius: 14px !important;
         display: flex;
         flex-direction: column;
         max-height: calc(100vh - 85px);
         overflow: hidden;
     }
     body:not(.dark-mode) .emr-sidebar-card {
-        border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
-        background: rgba(255, 254, 251, 0.36) !important;
-        backdrop-filter: blur(10px) saturate(170%) !important;
-        -webkit-backdrop-filter: blur(10px) saturate(170%) !important;
-        box-shadow: 0 20px 42px -14px rgba(6, 63, 60, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.92) !important;
+        border: 1px solid rgba(255, 255, 255, 0.65) !important;
+        background: rgba(255, 254, 251, 0.34) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
     }
     body.dark-mode .emr-sidebar-card,
     .dark-mode .emr-sidebar-card {
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
-        background: rgba(26, 30, 35, 0.72) !important;
-        backdrop-filter: blur(18px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4) !important;
+        border: 1px solid rgba(212, 168, 67, 0.25) !important;
+        background: rgba(15, 23, 42, 0.55) !important;
+        backdrop-filter: blur(14px) !important;
+        -webkit-backdrop-filter: blur(14px) !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
     }
 
     .emr-sidebar-card .card-header-streamlined {
         flex-shrink: 0;
-        padding: 10px 12px;
+        padding: 8px 10px;
     }
     body:not(.dark-mode) .emr-sidebar-card .card-header-streamlined {
         background: linear-gradient(90deg, rgba(11, 111, 104, 0.10) 0%, rgba(255, 254, 251, 0.40) 55%, rgba(241, 189, 38, 0.14) 100%) !important;
@@ -103,10 +103,10 @@
 
     /* Queue Patient Item Card Styling (Kompak & Bersih) */
     .visit-item {
-        border-radius: 7px !important;
+        border-radius: 10px !important;
         transition: all 0.15s ease-in-out;
-        padding: 8px 10px !important;
-        margin-bottom: 7px !important;
+        padding: 6px 8px !important;
+        margin-bottom: 5px !important;
         cursor: pointer;
         display: block;
         text-decoration: none !important;
@@ -115,10 +115,8 @@
         overflow: visible !important;
     }
     body:not(.dark-mode) .visit-item {
-        border: 1px solid rgba(255, 255, 255, 0.85) !important;
-        background: rgba(255, 254, 251, 0.52) !important;
-        backdrop-filter: blur(8px);
-        border-radius: 12px !important;
+        border: 1px solid rgba(212, 168, 67, 0.25) !important;
+        background: rgba(255, 254, 251, 0.24) !important;
     }
     body:not(.dark-mode) .visit-item:hover {
         background-color: rgba(241, 189, 38, 0.16) !important;
@@ -147,6 +145,43 @@
         border-color: #0d9488 !important;
         border-left: 4px solid #14b8a6 !important;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+    }
+    .visit-item.visit-item-revision {
+        border-left: 4px solid #dc2626 !important;
+    }
+    body:not(.dark-mode) .visit-item.visit-item-revision {
+        background: rgba(254, 226, 226, 0.32) !important;
+    }
+    body.dark-mode .visit-item.visit-item-revision,
+    .dark-mode .visit-item.visit-item-revision {
+        background: rgba(127, 29, 29, 0.28) !important;
+    }
+    body:not(.dark-mode) #soap-revision-alert {
+        background: rgba(254, 226, 226, 0.45) !important;
+        border: 1.5px solid rgba(220, 38, 38, 0.45) !important;
+        border-left: 5px solid #dc2626 !important;
+        border-radius: 12px;
+        color: #7f1d1d !important;
+    }
+    body.dark-mode #soap-revision-alert,
+    .dark-mode #soap-revision-alert {
+        background: rgba(127, 29, 29, 0.35) !important;
+        border: 1.5px solid rgba(248, 113, 113, 0.40) !important;
+        border-left: 5px solid #ef4444 !important;
+        border-radius: 12px;
+        color: #fecaca !important;
+    }
+    body:not(.dark-mode) #existing-racik-box {
+        background: rgba(254, 243, 199, 0.26) !important;
+        border: 1px solid rgba(212, 168, 67, 0.38) !important;
+        border-radius: 10px;
+    }
+    body.dark-mode #existing-racik-box,
+    .dark-mode #existing-racik-box {
+        background: rgba(30, 41, 59, 0.55) !important;
+        border: 1px solid rgba(212, 168, 67, 0.28) !important;
+        border-radius: 10px;
+        color: #f3f4f6 !important;
     }
     body.dark-mode .visit-item strong,
     body.dark-mode .visit-item h6,
@@ -179,113 +214,95 @@
     }
 
     .emr-workspace-card {
-        border-radius: 18px !important;
-        overflow: hidden;
+        border-radius: 14px !important;
+        overflow: visible !important;
     }
-    body:not(.dark-mode) div#soap-workspace.card.emr-workspace-card,
-    body:not(.dark-mode) div.card.emr-workspace-card,
     body:not(.dark-mode) .card.emr-workspace-card,
     body:not(.dark-mode) .emr-workspace-card {
-        border: 0 !important;
-        background: transparent !important;
+        border: 1px solid rgba(255, 255, 255, 0.65) !important;
+        background: rgba(255, 254, 251, 0.34) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+    }
+    body:not(.dark-mode) #workspace-card > .card-body {
         background-color: transparent !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        box-shadow: none !important;
+        padding: 10px 12px !important;
     }
     body.dark-mode .emr-workspace-card,
     .dark-mode .emr-workspace-card {
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
-        background: rgba(26, 30, 35, 0.72) !important;
-        backdrop-filter: blur(18px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4) !important;
+        border: 1px solid rgba(212, 168, 67, 0.25) !important;
+        background: rgba(15, 23, 42, 0.55) !important;
+        backdrop-filter: blur(14px) !important;
+        -webkit-backdrop-filter: blur(14px) !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
         color: #f3f4f6 !important;
     }
+    body.dark-mode #workspace-card > .card-body,
+    .dark-mode #workspace-card > .card-body {
+        background-color: transparent !important;
+        padding: 10px 12px !important;
+    }
 
-    /* Top EMR Patient Banner */
+    /* ZONE A: Compact EMR Patient Banner & Inline Vitals Strip */
     .emr-patient-hero {
-        padding: 16px 20px;
+        padding: 8px 12px;
+        border-top-left-radius: 13px;
+        border-top-right-radius: 13px;
     }
     body:not(.dark-mode) .emr-patient-hero {
-        background: linear-gradient(90deg, rgba(11, 111, 104, 0.08) 0%, rgba(255, 254, 251, 0.34) 55%, rgba(241, 189, 38, 0.12) 100%) !important;
-        border-bottom: 1px solid rgba(11, 111, 104, 0.14) !important;
+        background: linear-gradient(90deg, rgba(13, 148, 136, 0.08) 0%, rgba(255, 254, 251, 0.30) 55%, rgba(254, 243, 199, 0.28) 100%) !important;
+        border-bottom: 1px solid rgba(212, 168, 67, 0.28) !important;
     }
     body.dark-mode .emr-patient-hero,
     .dark-mode .emr-patient-hero {
-        background: rgba(20, 24, 28, 0.45) !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+        background: rgba(15, 23, 42, 0.45) !important;
+        border-bottom: 1px solid rgba(212, 168, 67, 0.22) !important;
         color: #f3f4f6 !important;
     }
-    body.dark-mode .emr-patient-hero h5,
+    body.dark-mode .emr-patient-hero strong,
     body.dark-mode .emr-patient-hero .text-dark,
-    .dark-mode .emr-patient-hero h5,
+    .dark-mode .emr-patient-hero strong,
     .dark-mode .emr-patient-hero .text-dark {
         color: #f3f4f6 !important;
     }
 
-    /* Vitals Bar */
-    .emr-vitals-bar {
-        border-radius: 12px;
-        padding: 8px 14px;
-        margin-top: 10px;
+    /* Single-Line Vitals Strip */
+    .emr-vitals-strip {
+        border-radius: 8px;
+        padding: 4px 10px;
+        margin-top: 6px;
     }
-    body:not(.dark-mode) .emr-vitals-bar {
-        background: rgba(255, 254, 251, 0.34) !important;
-        border: 1px solid rgba(11, 111, 104, 0.14) !important;
+    body:not(.dark-mode) .emr-vitals-strip {
+        background: rgba(255, 254, 251, 0.26) !important;
+        border: 1px solid rgba(212, 168, 67, 0.28) !important;
     }
-    body.dark-mode .emr-vitals-bar,
-    .dark-mode .emr-vitals-bar {
-        background: rgba(20, 24, 28, 0.48) !important;
-        border: 1px solid rgba(255, 255, 255, 0.10) !important;
-    }
-
-    .vital-chip {
-        border-radius: 10px;
-        padding: 5px 10px;
-        text-align: center;
-        min-width: 95px;
-    }
-    body:not(.dark-mode) .vital-chip {
-        background: rgba(255, 254, 251, 0.52) !important;
-        border: 1px solid rgba(11, 111, 104, 0.16) !important;
-    }
-    body.dark-mode .vital-chip,
-    .dark-mode .vital-chip {
-        background: #262b32 !important;
-        border: 1px solid #374151 !important;
-        color: #f3f4f6 !important;
-    }
-    body.dark-mode .vital-chip small,
-    .dark-mode .vital-chip small {
-        color: #9ca3af !important;
-    }
-    body.dark-mode .vital-chip strong,
-    body.dark-mode .vital-chip span,
-    .dark-mode .vital-chip strong,
-    .dark-mode .vital-chip span {
+    body.dark-mode .emr-vitals-strip,
+    .dark-mode .emr-vitals-strip {
+        background: rgba(30, 41, 59, 0.55) !important;
+        border: 1px solid rgba(212, 168, 67, 0.22) !important;
         color: #f3f4f6 !important;
     }
 
-    /* Tab Navigasi RME */
+    /* ZONE B: Slim Tab Navigasi RME & Quick Clinical Presets Strip */
     .emr-nav-tabs {
-        padding: 8px 16px 0 16px;
+        padding: 4px 12px 0 12px;
     }
     body:not(.dark-mode) .emr-nav-tabs {
-        background: rgba(251, 248, 239, 0.36) !important;
-        border-bottom: 1px solid rgba(11, 111, 104, 0.14) !important;
+        background: rgba(255, 254, 251, 0.24) !important;
+        border-bottom: 1px solid rgba(212, 168, 67, 0.25) !important;
     }
     body.dark-mode .emr-nav-tabs,
     .dark-mode .emr-nav-tabs {
-        background: rgba(20, 24, 28, 0.45) !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+        background: rgba(15, 23, 42, 0.45) !important;
+        border-bottom: 1px solid rgba(212, 168, 67, 0.20) !important;
     }
     .emr-nav-tabs .nav-link {
         border: none !important;
         font-weight: 600 !important;
         background: transparent !important;
-        padding: 10px 18px !important;
-        font-size: 0.9rem !important;
+        padding: 6px 12px !important;
+        font-size: 12.5px !important;
         border-bottom: 2.5px solid transparent !important;
         transition: all 0.15s ease;
     }
@@ -298,7 +315,7 @@
     body:not(.dark-mode) .emr-nav-tabs .nav-link.active {
         color: #0d9488 !important;
         border-bottom: 2.5px solid #0d9488 !important;
-        background: transparent !important;
+        background: rgba(255, 254, 251, 0.35) !important;
         font-weight: 700 !important;
     }
     body.dark-mode .emr-nav-tabs .nav-link,
@@ -313,48 +330,63 @@
     .dark-mode .emr-nav-tabs .nav-link.active {
         color: #2dd4bf !important;
         border-bottom: 2.5px solid #0d9488 !important;
-        background: transparent !important;
+        background: rgba(30, 41, 59, 0.45) !important;
         font-weight: 700 !important;
     }
 
-    /* Full-Width Spacious Section Cards */
+    .quick-presets-strip {
+        padding: 5px 10px;
+        border-radius: 10px;
+    }
+    body:not(.dark-mode) .quick-presets-strip {
+        background: rgba(255, 254, 251, 0.24) !important;
+        border: 1px solid rgba(212, 168, 67, 0.28) !important;
+    }
+    body.dark-mode .quick-presets-strip,
+    .dark-mode .quick-presets-strip {
+        background: rgba(30, 41, 59, 0.50) !important;
+        border: 1px solid rgba(212, 168, 67, 0.22) !important;
+    }
+
+    /* ZONE C & D: Compact Sub-Cards inside Cockpit */
     .emr-section-card {
-        border-radius: 16px !important;
-        margin-bottom: 20px !important;
+        border-radius: 11px !important;
+        margin-bottom: 10px !important;
         overflow: visible !important;
     }
     body:not(.dark-mode) .emr-section-card {
-        border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+        border: 1px solid rgba(212, 168, 67, 0.30) !important;
         background: rgba(255, 254, 251, 0.24) !important;
-        backdrop-filter: blur(4px) saturate(155%) !important;
-        -webkit-backdrop-filter: blur(4px) saturate(155%) !important;
-        box-shadow: 0 12px 28px -10px rgba(6, 63, 60, 0.12) !important;
+        box-shadow: none !important;
     }
     body.dark-mode .emr-section-card,
     .dark-mode .emr-section-card {
-        border: 1px solid rgba(255, 255, 255, 0.10) !important;
-        background: rgba(26, 30, 35, 0.65) !important;
-        backdrop-filter: blur(14px) !important;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35) !important;
+        border: 1px solid rgba(212, 168, 67, 0.22) !important;
+        background: rgba(30, 41, 59, 0.50) !important;
+        box-shadow: none !important;
         color: #f3f4f6 !important;
+    }
+    .emr-section-card > .card-body {
+        background-color: transparent !important;
+        overflow: visible !important;
     }
 
     .emr-section-header {
-        padding: 10px 16px;
+        padding: 6px 10px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        border-top-left-radius: 15px;
-        border-top-right-radius: 15px;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
     }
     body:not(.dark-mode) .emr-section-header {
-        background: linear-gradient(90deg, rgba(11, 111, 104, 0.09) 0%, rgba(255, 254, 251, 0.35) 55%, rgba(241, 189, 38, 0.12) 100%) !important;
-        border-bottom: 1px solid rgba(11, 111, 104, 0.14) !important;
+        background: linear-gradient(135deg, rgba(254, 243, 199, 0.38), rgba(204, 251, 241, 0.30)) !important;
+        border-bottom: 1px solid rgba(212, 168, 67, 0.24) !important;
     }
     body.dark-mode .emr-section-header,
     .dark-mode .emr-section-header {
-        background: rgba(20, 24, 28, 0.48) !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        background: rgba(15, 23, 42, 0.48) !important;
+        border-bottom: 1px solid rgba(212, 168, 67, 0.20) !important;
         color: #f3f4f6 !important;
     }
     body.dark-mode .emr-section-header h6,
@@ -426,12 +458,12 @@
         box-sizing: border-box;
     }
     body:not(.dark-mode) #prescription-table {
-        border: 1px solid #e2e8f0;
+        border: 1px solid rgba(212, 168, 67, 0.30);
     }
     body.dark-mode #prescription-table,
     .dark-mode #prescription-table {
-        border: 1px solid #374151 !important;
-        background: #1f2328 !important;
+        border: 1px solid rgba(212, 168, 67, 0.24) !important;
+        background: rgba(15, 23, 42, 0.45) !important;
     }
     #prescription-table th,
     #prescription-table td {
@@ -449,51 +481,50 @@
         font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        padding: 9px 8px;
+        letter-spacing: 0.4px;
+        padding: 6px 8px;
         vertical-align: middle;
         white-space: nowrap;
     }
     body:not(.dark-mode) #prescription-table thead th {
-        background: linear-gradient(90deg, rgba(11, 111, 104, 0.12) 0%, rgba(241, 189, 38, 0.12) 100%) !important;
+        background: linear-gradient(135deg, rgba(254, 243, 199, 0.52), rgba(204, 251, 241, 0.42)) !important;
         color: #063F3C !important;
-        border-bottom: 1.5px solid rgba(11, 111, 104, 0.22) !important;
+        border-bottom: 1.5px solid rgba(212, 168, 67, 0.30) !important;
     }
     body.dark-mode #prescription-table thead th,
     .dark-mode #prescription-table thead th {
-        background: rgba(20, 24, 28, 0.65) !important;
-        color: #9ca3af !important;
-        border-bottom: 2px solid #374151 !important;
+        background: rgba(15, 23, 42, 0.72) !important;
+        color: #cbd5e1 !important;
+        border-bottom: 1.5px solid rgba(212, 168, 67, 0.24) !important;
     }
     #prescription-table tbody tr {
         transition: background 0.15s ease;
     }
-    body:not(.dark-mode) #prescription-table tbody tr {
-        background: transparent !important;
-    }
-    body:not(.dark-mode) #prescription-table tbody tr:hover {
-        background: rgba(241, 189, 38, 0.14) !important;
+    body:not(.dark-mode) #prescription-table tbody tr:hover td {
+        background-color: rgba(254, 243, 199, 0.35) !important;
     }
     body.dark-mode #prescription-table tbody tr,
     .dark-mode #prescription-table tbody tr {
-        background: #1f2328 !important;
+        background: transparent !important;
         color: #f3f4f6 !important;
     }
-    body.dark-mode #prescription-table tbody tr:hover,
-    .dark-mode #prescription-table tbody tr:hover {
-        background: #262b32 !important;
+    body.dark-mode #prescription-table tbody tr:hover td,
+    .dark-mode #prescription-table tbody tr:hover td {
+        background-color: rgba(13, 148, 136, 0.16) !important;
     }
     #prescription-table td {
-        padding: 8px 8px;
+        padding: 5px 8px;
         vertical-align: middle;
         position: relative;
     }
     body:not(.dark-mode) #prescription-table td {
-        border-top: 1px solid #f1f5f9;
+        background-color: rgba(255, 254, 251, 0.22) !important;
+        border-top: 1px solid rgba(212, 168, 67, 0.25) !important;
     }
     body.dark-mode #prescription-table td,
     .dark-mode #prescription-table td {
-        border-top: 1px solid #374151 !important;
+        background-color: rgba(15, 23, 42, 0.42) !important;
+        border-top: 1px solid rgba(212, 168, 67, 0.20) !important;
         color: #f3f4f6 !important;
     }
 
@@ -546,53 +577,71 @@
 
     .form-control-spacious {
         border-radius: 6px;
-        padding: 10px 12px;
-        font-size: 13.5px;
-        line-height: 1.5;
+        padding: 6px 10px;
+        font-size: 12.5px;
+        line-height: 1.4;
         transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
     }
     body:not(.dark-mode) .form-control-spacious,
     body:not(.dark-mode) textarea.form-control.form-control-spacious {
-        border: 1px solid rgba(11, 111, 104, 0.24) !important;
-        background: rgba(255, 254, 251, 0.20) !important;
-        background-color: rgba(255, 254, 251, 0.20) !important;
+        border: 1px solid rgba(13, 148, 136, 0.25) !important;
+        background-color: rgba(255, 254, 251, 0.38) !important;
         color: #16302F !important;
     }
     body:not(.dark-mode) .form-control-spacious:focus,
     body:not(.dark-mode) textarea.form-control.form-control-spacious:focus {
-        border-color: #0d9488;
-        background: rgba(255, 254, 251, 0.36) !important;
-        background-color: rgba(255, 254, 251, 0.36) !important;
-        box-shadow: 0 0 0 0.2rem rgba(13, 148, 136, 0.15);
+        border-color: #0d9488 !important;
+        background-color: rgba(255, 255, 255, 0.70) !important;
+        box-shadow: 0 0 0 0.18rem rgba(13, 148, 136, 0.15);
     }
     body.dark-mode .form-control-spacious,
     .dark-mode .form-control-spacious {
-        border: 1px solid #374151 !important;
-        background: #262b32 !important;
-        color: #ffffff !important;
+        border: 1px solid rgba(212, 168, 67, 0.24) !important;
+        background-color: rgba(30, 41, 59, 0.65) !important;
+        color: #f3f4f6 !important;
     }
     body.dark-mode .form-control-spacious:focus,
     .dark-mode .form-control-spacious:focus {
         border-color: #0d9488 !important;
-        box-shadow: 0 0 0 0.2rem rgba(13, 148, 136, 0.25) !important;
+        box-shadow: 0 0 0 0.18rem rgba(13, 148, 136, 0.25) !important;
     }
 
     .sticky-submit-bar {
-        padding: 14px 20px;
+        padding: 8px 12px;
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        border-bottom-left-radius: 8px;
-        border-bottom-right-radius: 8px;
+        gap: 10px;
+        border-radius: 10px;
     }
     body:not(.dark-mode) .sticky-submit-bar {
-        background: rgba(251, 248, 239, 0.45) !important;
-        border-top: 1px solid rgba(11, 111, 104, 0.14) !important;
+        background: rgba(254, 243, 199, 0.28) !important;
+        border: 1px solid rgba(212, 168, 67, 0.30) !important;
     }
     body.dark-mode .sticky-submit-bar,
     .dark-mode .sticky-submit-bar {
-        background: rgba(20, 24, 28, 0.55) !important;
-        border-top: 1px solid #374151 !important;
+        background: rgba(20, 24, 28, 0.60) !important;
+        border: 1px solid rgba(212, 168, 67, 0.22) !important;
+    }
+
+    /* Bee Honey Glass helpers for EHR, Odontogram & Welcome Pane */
+    body:not(.dark-mode) #welcome-pane .welcome-pill,
+    body:not(.dark-mode) .triage-call-glass,
+    body:not(.dark-mode) .odontogram-legend-glass,
+    body:not(.dark-mode) .odontogram-chart-wrapper,
+    body:not(.dark-mode) .ehr-history-card {
+        background: rgba(255, 254, 251, 0.26) !important;
+        border: 1px solid rgba(212, 168, 67, 0.30) !important;
+        border-radius: 12px !important;
+    }
+    body:not(.dark-mode) .ehr-history-card .card-header {
+        background: linear-gradient(135deg, rgba(254, 243, 199, 0.38), rgba(204, 251, 241, 0.30)) !important;
+        border-bottom: 1px solid rgba(212, 168, 67, 0.24) !important;
+    }
+    body:not(.dark-mode) .odontogram-chart-wrapper .tooth-box {
+        background: rgba(255, 254, 251, 0.45) !important;
+        border-color: rgba(13, 148, 136, 0.25) !important;
     }
 
     /* EMR Dark Mode Overrides for Forms, Welcome Pane, Search, and Odontogram */
@@ -682,38 +731,138 @@
     .dark-mode #soap-tabs-content .text-secondary {
         color: #9ca3af !important;
     }
+
+    /* ========================================================================= */
+    /* EXPANDABLE & AUTO-GROWING RACIK WRITING PAD (IPAD PEN / STYLUS / TOUCH)   */
+    /* ========================================================================= */
+    #racik-pad-wrapper {
+        border-radius: 12px !important;
+        transition: box-shadow 0.2s ease;
+    }
+    body:not(.dark-mode) #racik-pad-wrapper {
+        background: rgba(255, 254, 251, 0.28) !important;
+        border: 1.5px dashed rgba(13, 148, 136, 0.40) !important;
+    }
+    body.dark-mode #racik-pad-wrapper,
+    .dark-mode #racik-pad-wrapper {
+        background: rgba(26, 30, 35, 0.72) !important;
+        border: 1.5px dashed rgba(45, 212, 191, 0.35) !important;
+        color: #f3f4f6 !important;
+    }
+    #racik-pad-wrapper.racik-pad-fullscreen {
+        position: fixed !important;
+        top: 12px !important;
+        left: 12px !important;
+        right: 12px !important;
+        bottom: 12px !important;
+        z-index: 2060 !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        padding: 14px 18px !important;
+        border-radius: 16px !important;
+        border-style: solid !important;
+    }
+    body:not(.dark-mode) #racik-pad-wrapper.racik-pad-fullscreen {
+        background: rgba(255, 254, 251, 0.92) !important;
+        backdrop-filter: blur(18px) saturate(165%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+        border: 1.5px solid rgba(13, 148, 136, 0.45) !important;
+        box-shadow: 0 24px 48px rgba(6, 63, 60, 0.24) !important;
+    }
+    body.dark-mode #racik-pad-wrapper.racik-pad-fullscreen,
+    .dark-mode #racik-pad-wrapper.racik-pad-fullscreen {
+        background: rgba(15, 23, 42, 0.94) !important;
+        backdrop-filter: blur(18px) saturate(165%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+        border: 1.5px solid rgba(45, 212, 191, 0.35) !important;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65) !important;
+        color: #f3f4f6 !important;
+    }
+    body.racik-fullscreen-lock {
+        overflow: hidden !important;
+    }
+    #racik-paper-scroll-box {
+        position: relative;
+        background: #fffefb;
+        border: 1px solid rgba(212, 168, 67, 0.45);
+        border-radius: 10px 10px 0 0;
+        overflow-x: auto;
+        overflow-y: auto;
+        max-height: 68vh;
+        scrollbar-width: thin;
+    }
+    #racik-pad-wrapper.racik-pad-fullscreen #racik-paper-scroll-box {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+    }
+    #racik-bottom-bar {
+        border: 1px solid rgba(212, 168, 67, 0.40);
+        border-top: 0;
+        border-radius: 0 0 10px 10px;
+        padding: 6px 10px;
+    }
+    body:not(.dark-mode) #racik-bottom-bar {
+        background: rgba(254, 243, 199, 0.34) !important;
+    }
+    body.dark-mode #racik-bottom-bar,
+    .dark-mode #racik-bottom-bar {
+        background: rgba(30, 41, 59, 0.65) !important;
+        border-color: rgba(212, 168, 67, 0.25) !important;
+        color: #e2e8f0 !important;
+    }
+    #racik-resize-handle {
+        cursor: ns-resize;
+        touch-action: none;
+        user-select: none;
+        font-size: 11px;
+    }
+    body #racik-pad-wrapper select#racik-pen-size {
+        width: 88px !important;
+        min-width: 82px !important;
+        max-width: 96px !important;
+        flex: 0 0 auto !important;
+        display: inline-block !important;
+    }
+    body.dark-mode #racik-resize-handle,
+    .dark-mode #racik-resize-handle {
+        background: rgba(15, 23, 42, 0.72) !important;
+        border-color: rgba(212, 168, 67, 0.35) !important;
+        color: #e2e8f0 !important;
+    }
 </style>
 
 <div class="row">
     <!-- ========================================================================= -->
-    <!-- KOLOM KIRI: DAFTAR ANTREAN KONSULTASI PASIEN (STICKY & STREAMLINED)       -->
+    <!-- KOLOM KIRI: DAFTAR ANTREAN KONSULTASI PASIEN (STICKY & COMPACT)           -->
     <!-- ========================================================================= -->
-    <div class="col-lg-3 col-md-4 mb-3">
+    <div class="col-lg-3 col-md-4 mb-3 mb-md-0" id="soap-queue-col">
         <div class="emr-sidebar-sticky">
             <div class="card emr-sidebar-card">
                 
                 <!-- Header Toolbar Ringkas & Tidak Menumpuk -->
                 <div class="card-header-streamlined">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="d-flex justify-content-between align-items-center mb-1.5">
                         <div class="d-flex align-items-center">
                             <i class="fas fa-users-line text-teal mr-1"></i>
-                            <h6 class="font-weight-bold text-dark mb-0" style="font-size: 14px;">Antrean Pasien</h6>
+                            <h6 class="font-weight-bold text-dark mb-0" style="font-size: 13.5px;">Antrean Pasien</h6>
                         </div>
                         <span class="badge badge-teal font-weight-bold px-2 py-1" id="lbl-total-queue" style="font-size: 11px;"><?= count($visits) ?> Pasien</span>
                     </div>
                     
                     <!-- Search Input Ringkas -->
-                    <div class="input-group input-group-sm mb-2">
+                    <div class="input-group input-group-sm mb-1.5">
                         <div class="input-group-prepend">
-                            <span class="input-group-text bg-light border-right-0" style="padding: 4px 8px;"><i class="fas fa-search text-muted" style="font-size: 11px;"></i></span>
+                            <span class="input-group-text border-right-0" style="padding: 3px 8px;"><i class="fas fa-search text-muted" style="font-size: 11px;"></i></span>
                         </div>
-                        <input type="text" id="search-queue-input" class="form-control form-control-sm border-left-0" placeholder="Cari nama / RM / antrean...">
+                        <input type="text" id="search-queue-input" class="form-control form-control-sm border-left-0" style="height: 27px; font-size: 11.5px;" placeholder="Cari nama / RM / antrean...">
                     </div>
 
                     <!-- Filter Dokter Dropdown Bersih -->
                     <div class="d-flex align-items-center">
                         <small class="text-muted mr-1" style="font-size: 11px; white-space: nowrap;"><i class="fas fa-user-doctor text-secondary mr-1"></i>Dokter:</small>
-                        <select id="filter-doctor-select" class="form-control form-control-sm border" style="font-size: 11.5px; height: 28px; padding: 2px 6px;" onchange="window.location.href = '<?= (strpos(current_url(), 'rekam-medis') !== false) ? base_url('klinik/rekam-medis') : base_url('klinik/soap') ?>?doctor_id=' + this.value;">
+                        <select id="filter-doctor-select" data-native="true" class="form-control form-control-sm no-select2 border" style="font-size: 11.5px; height: 27px; padding: 2px 6px;" onchange="window.location.href = '<?= (strpos(current_url(), 'rekam-medis') !== false) ? base_url('klinik/rekam-medis') : base_url('klinik/soap') ?>?doctor_id=' + this.value;">
                             <option value="all" <?= (empty($selected_doctor_id) || $selected_doctor_id === 'all') ? 'selected' : '' ?>>Semua Dokter</option>
                             <?php if (!empty($doctors)): foreach ($doctors as $doc): ?>
                                 <option value="<?= $doc->id ?>" <?= ($selected_doctor_id == $doc->id) ? 'selected' : '' ?>>
@@ -739,14 +888,19 @@
                             ?>
                                 <?php 
                                     $vStatus = strtolower($v->status ?? 'waiting');
+                                    $prescStatus = strtolower($v->presc_status ?? '');
+                                    $isRevision = ($prescStatus === 'revision');
                                     $vBadge = [
                                         'waiting'   => ['secondary', 'Menunggu'],
                                         'called'    => ['primary', 'Dipanggil'],
                                         'examining' => ['info', 'Diperiksa'],
                                         'triage'    => ['warning', 'Triage']
                                     ][$vStatus] ?? ['secondary', strtoupper($vStatus)];
+                                    if ($isRevision) {
+                                        $vBadge = ['danger', 'Revisi Resep'];
+                                    }
                                 ?>
-                                <div class="visit-item" 
+                                <div class="visit-item<?= $isRevision ? ' visit-item-revision' : '' ?>" 
                                    data-id="<?= $v->id ?>" 
                                    data-name="<?= esc($v->patient_name) ?>" 
                                    data-rm="<?= esc($v->no_rm) ?>" 
@@ -759,7 +913,9 @@
                                    data-queue="<?= esc($v->queue_no ?? '') ?>"
                                    data-hastriage="<?= $hasTriage ? '1' : '0' ?>"
                                    data-satusehat="<?= !empty($v->satusehat_encounter_id) ? '1' : '0' ?>"
-                                   data-encounterid="<?= esc($v->satusehat_encounter_id ?? '') ?>">
+                                   data-encounterid="<?= esc($v->satusehat_encounter_id ?? '') ?>"
+                                   data-presc-status="<?= esc($v->presc_status ?? '') ?>"
+                                   data-revision-note="<?= esc($v->presc_revision_note ?? '') ?>">
                                      
                                      <!-- Baris 1: Urutan, No Antrean, Nama Pasien & Status -->
                                      <div class="d-flex w-100 justify-content-between align-items-center mb-1">
@@ -821,360 +977,336 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- KOLOM KANAN: WORKSPACE EMR (SPACIOUS FULL-WIDTH VERTICAL DOCUMENT)        -->
+    <!-- KOLOM KANAN: COMPACT CLINICAL COCKPIT (KONSISTEN DENGAN APOTEK RESEP)     -->
     <!-- ========================================================================= -->
-    <div class="col-lg-9 col-md-8">
+    <div class="col-lg-9 col-md-8" id="soap-workspace-col">
         
         <!-- Panel Selamat Datang saat Belum Ada Pasien Dipilih -->
-        <div class="card emr-workspace-card p-5 text-center" id="welcome-pane">
-            <div class="my-5">
-                <i class="fas fa-stethoscope text-teal" style="font-size: 48px;"></i>
-                <h4 class="text-dark font-weight-bold mt-3">Rekam Medis Elektronik (RME) &amp; SOAP</h4>
-                <p class="text-secondary mx-auto mb-4" style="max-width: 500px; font-size: 14px;">
+        <div class="card emr-workspace-card p-4 text-center" id="welcome-pane">
+            <div class="my-4">
+                <i class="fas fa-stethoscope text-teal" style="font-size: 44px;"></i>
+                <h5 class="text-dark font-weight-bold mt-3">Rekam Medis Elektronik (RME) &amp; SOAP</h5>
+                <p class="text-secondary mx-auto mb-3" style="max-width: 480px; font-size: 13.5px;">
                     Pilih salah satu antrean pasien di sebelah kiri atau klik tombol <strong>Panggil</strong> untuk membuka lembar kerja pemeriksaan dokter.
                 </p>
-                <div class="d-inline-flex align-items-center p-2 rounded bg-light border text-xs text-muted">
+                <div class="d-inline-flex align-items-center px-3 py-2 welcome-pill text-xs text-muted">
                     <i class="fas fa-shield-alt text-teal mr-2"></i> Rekam Medis terintegrasi ICD-10, ICD-9, e-Resep Apotek, dan Kasir.
                 </div>
             </div>
         </div>
 
-        <!-- Kartu Kerja Utama Pasien Terpilih -->
+        <!-- Kartu Kerja Utama Pasien Terpilih (Compact Clinical Cockpit) -->
         <div class="card emr-workspace-card" id="workspace-card" style="display:none;">
             
-            <!-- Header Ringkasan Identitas Pasien Terpilih (EMR Hero Card) -->
+            <!-- ZONE A: Single-Row Patient Identity & Utilities + Single-Line TTV Strip -->
             <div class="emr-patient-hero">
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
-                    <div class="mb-2 mb-md-0">
-                        <div class="d-flex align-items-center mb-1">
-                            <span class="badge badge-dark mr-2 font-weight-bold px-2 py-1" id="lbl-queue" style="font-size: 13px;">-</span>
-                            <h5 class="font-weight-bold text-dark mb-0 mr-2" id="lbl-patient">-</h5>
-                            <span class="badge badge-light border text-muted font-weight-bold" id="lbl-rm">-</span>
-                        </div>
-                        <div class="text-xs text-secondary d-flex align-items-center flex-wrap">
-                            <span id="lbl-poly" class="mr-3"></span>
-                            <span><i class="fas fa-user-doctor text-teal mr-1"></i> Dokter PJ: <strong id="lbl-doctor" class="text-dark">-</strong></span>
-                        </div>
-                        <div class="mt-1" id="box-patient-allergies" style="display:none;">
-                            <span class="badge badge-danger px-2 py-1 font-weight-bold shadow-sm" style="font-size:11px;">
-                                <i class="fas fa-allergies mr-1"></i> RIWAYAT ALERGI: <span id="lbl-patient-allergies"></span>
+                <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 8px;">
+                    <div class="d-flex flex-wrap align-items-center" style="gap: 6px;">
+                        <i class="fas fa-user-injured text-teal"></i>
+                        <span class="badge badge-dark font-weight-bold" id="lbl-queue">-</span>
+                        <strong class="text-teal" style="font-size: 14.5px;" id="lbl-patient">-</strong>
+                        <span class="badge badge-secondary" id="lbl-rm">-</span>
+                        <span class="text-xs text-secondary" id="lbl-poly"></span>
+                        <span class="text-muted text-xs">| Dokter: <strong id="lbl-doctor" class="text-dark">-</strong></span>
+                        <span id="box-patient-allergies" style="display:none;">
+                            <span class="badge badge-danger font-weight-bold" style="font-size: 10.5px;">
+                                <i class="fas fa-allergies mr-1"></i>Alergi: <span id="lbl-patient-allergies"></span>
                             </span>
-                        </div>
+                        </span>
                     </div>
-                    <div class="d-flex align-items-center flex-wrap" style="gap: 6px;">
-                        <!-- SATUSEHAT Hub Controls -->
-                        <div id="box-satusehat-header" class="d-inline-flex align-items-center mr-1" style="gap: 4px;">
-                            <span id="badge-satusehat-synced" class="badge badge-success px-2 py-1 font-weight-bold shadow-xs" style="display:none; font-size:11px;">
+                    <div class="d-flex align-items-center flex-wrap no-compact ml-auto" style="gap: 4px;">
+                        <div id="box-satusehat-header" class="d-inline-flex align-items-center" style="gap: 4px;">
+                            <span id="badge-satusehat-synced" class="badge badge-success px-2 py-1 font-weight-bold" style="display:none; font-size:10.5px;">
                                 <i class="fas fa-check-circle mr-1"></i> SATUSEHAT OK
                             </span>
-                            <button type="button" class="btn btn-sm btn-info text-white font-weight-bold shadow-xs" id="btn-header-sync-satusehat" title="Kirim data rekam medis ke SATUSEHAT Kemenkes RI">
+                            <button type="button" class="btn btn-xs btn-info text-white font-weight-bold" id="btn-header-sync-satusehat" title="Kirim data rekam medis ke SATUSEHAT Kemenkes RI">
                                 <i class="fas fa-cloud-arrow-up mr-1"></i> Kirim SATUSEHAT
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold shadow-xs" id="btn-header-view-satusehat" title="Lihat Riwayat & Payload FHIR R4" style="display:none;">
+                            <button type="button" class="btn btn-xs btn-outline-secondary font-weight-bold" id="btn-header-view-satusehat" title="Lihat Riwayat &amp; Payload FHIR R4" style="display:none;">
                                 <i class="fas fa-file-code mr-1"></i> Log FHIR
                             </button>
                         </div>
-                        <button type="button" class="btn btn-sm btn-teal font-weight-bold shadow-sm" id="btn-header-call-doctor" title="Panggil pasien ke ruang periksa dokter">
-                            <i class="fas fa-volume-high mr-1"></i> Panggil Pasien
+                        <button type="button" class="btn btn-xs btn-teal font-weight-bold" id="btn-header-call-doctor" title="Panggil pasien ke ruang periksa dokter">
+                            <i class="fas fa-volume-high mr-1"></i> Panggil
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-warning text-dark font-weight-bold" id="btn-header-call-ttv" title="Panggil ke ruang TTV perawat">
-                            <i class="fas fa-heartbeat mr-1"></i> Panggil TTV
+                        <button type="button" class="btn btn-xs btn-outline-warning text-dark font-weight-bold" id="btn-header-call-ttv" title="Panggil ke ruang TTV perawat">
+                            <i class="fas fa-heartbeat mr-1"></i> TTV
+                        </button>
+                        <button type="button" class="btn btn-xs btn-outline-secondary font-weight-bold" id="btn-toggle-expand-soap" title="Perluas / Normal Area Kerja SOAP">
+                            <i class="fas fa-expand-alt mr-1"></i> <span>Perluas</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Strip TTV Ringkas Pasien Terkini -->
-                <div class="emr-vitals-bar">
-                    <div class="d-flex justify-content-between align-items-center mb-1 pb-1 border-bottom">
-                        <span class="text-xs font-weight-bold text-dark">
-                            <i class="fas fa-heartbeat text-danger mr-1"></i> Tanda-Tanda Vital (TTV Pasien Terkini)
-                        </span>
-                        <div class="d-flex align-items-center">
-                            <button type="button" class="btn btn-xs btn-outline-secondary mr-1" id="btn-copy-nurse-o" title="Salin TTV ke Catatan Fisik">
-                                <i class="fas fa-copy mr-1 text-info"></i> Salin TTV
-                            </button>
-                            <button type="button" class="btn btn-xs btn-outline-secondary" id="btn-edit-triage-from-soap" title="Buka Form TTV Perawat">
-                                <i class="fas fa-edit mr-1"></i> Edit TTV
-                            </button>
-                        </div>
+                <!-- Single-Line TTV Strip -->
+                <div class="emr-vitals-strip d-flex flex-wrap justify-content-between align-items-center" style="gap: 6px;">
+                    <div class="d-flex flex-wrap align-items-center text-xs" style="gap: 8px;">
+                        <strong class="text-teal"><i class="fas fa-heartbeat text-danger mr-1"></i>TTV:</strong>
+                        <span>TD: <strong class="text-dark" id="live-o-bp">-</strong> <small class="text-muted">mmHg</small></span>
+                        <span class="text-muted">&bull;</span>
+                        <span>Suhu: <strong class="text-dark" id="live-o-temp">-</strong> <small class="text-muted">&deg;C</small></span>
+                        <span class="text-muted">&bull;</span>
+                        <span>Nadi: <strong class="text-dark" id="live-o-pulse">-</strong> <small class="text-muted">bpm</small></span>
+                        <span class="text-muted">&bull;</span>
+                        <span>RR: <strong class="text-dark" id="live-o-resp">-</strong> <small class="text-muted">x/m</small></span>
+                        <span class="text-muted">&bull;</span>
+                        <span>BB/TB: <strong class="text-dark" id="live-o-bbtb">-</strong></span>
+                        <span class="text-muted">&bull;</span>
+                        <span>IMT: <strong class="text-dark" id="live-o-imt">-</strong></span>
                     </div>
-                    <div class="d-flex align-items-center justify-content-between flex-wrap text-xs pt-1" style="gap: 5px;">
-                        <div class="vital-chip flex-fill">
-                            <small class="text-muted d-block" style="font-size:10px;">Tekanan Darah</small>
-                            <strong class="text-dark" id="live-o-bp">-</strong> <small class="text-muted">mmHg</small>
-                        </div>
-                        <div class="vital-chip flex-fill">
-                            <small class="text-muted d-block" style="font-size:10px;">Suhu Tubuh</small>
-                            <strong class="text-dark" id="live-o-temp">-</strong> <small class="text-muted">&deg;C</small>
-                        </div>
-                        <div class="vital-chip flex-fill">
-                            <small class="text-muted d-block" style="font-size:10px;">Denyut Nadi</small>
-                            <strong class="text-dark" id="live-o-pulse">-</strong> <small class="text-muted">bpm</small>
-                        </div>
-                        <div class="vital-chip flex-fill">
-                            <small class="text-muted d-block" style="font-size:10px;">Pernapasan</small>
-                            <strong class="text-dark" id="live-o-resp">-</strong> <small class="text-muted">x/m</small>
-                        </div>
-                        <div class="vital-chip flex-fill">
-                            <small class="text-muted d-block" style="font-size:10px;">BB / TB</small>
-                            <strong class="text-dark" id="live-o-bbtb">-</strong>
-                        </div>
-                        <div class="vital-chip flex-fill">
-                            <small class="text-muted d-block" style="font-size:10px;">IMT / Status</small>
-                            <strong class="text-dark" id="live-o-imt">-</strong>
-                        </div>
+                    <div class="d-flex align-items-center no-compact ml-auto" style="gap: 4px;">
+                        <button type="button" class="btn btn-xs btn-outline-secondary font-weight-bold" id="btn-copy-nurse-o" title="Salin TTV ke Catatan Fisik (O)">
+                            <i class="fas fa-copy mr-1 text-info"></i> Salin TTV
+                        </button>
+                        <button type="button" class="btn btn-xs btn-outline-secondary font-weight-bold" id="btn-edit-triage-from-soap" title="Buka Form Skrining TTV Perawat">
+                            <i class="fas fa-edit mr-1"></i> Edit TTV
+                        </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Tab Navigasi RME -->
+            <!-- ZONE B: Slim Tab Navigasi RME -->
             <div class="emr-nav-tabs">
                 <ul class="nav nav-tabs border-bottom-0" role="tablist">
                     <li class="nav-item">
                         <a class="nav-link active" id="tab-btn-soap" href="javascript:void(0)">
-                            <i class="fas fa-stethoscope mr-1 text-teal"></i> Lembar Pemeriksaan Dokter (SOAP &amp; Resep)
+                            <i class="fas fa-stethoscope mr-1 text-teal"></i> SOAP &amp; e-Resep
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" id="tab-btn-triage" href="javascript:void(0)">
-                            <i class="fas fa-heartbeat mr-1 text-danger"></i> Skrining TTV Perawat
+                            <i class="fas fa-heartbeat mr-1 text-danger"></i> Skrining TTV
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" id="tab-btn-history" href="javascript:void(0)">
-                            <i class="fas fa-history mr-1 text-info"></i> Riwayat Rekam Medis (EHR)
+                            <i class="fas fa-history mr-1 text-info"></i> Riwayat EHR
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" id="tab-btn-odontogram" href="javascript:void(0)">
-                            <i class="fas fa-tooth mr-1 text-warning"></i> Odontogram Gigi
+                            <i class="fas fa-tooth mr-1 text-warning"></i> Odontogram
                         </a>
                     </li>
                 </ul>
             </div>
 
-            <div class="card-body p-3 p-md-4">
+            <div class="card-body">
                 
                 <!-- ============================================================= -->
-                <!-- 1. TAB: PEMERIKSAAN DOKTER (FULL-WIDTH VERTICAL DOCUMENT)     -->
+                <!-- 1. TAB: PEMERIKSAAN DOKTER (COMPACT CLINICAL COCKPIT)         -->
                 <!-- ============================================================= -->
                 <div id="soap-pane">
                     <form action="<?= current_url() ?>" method="post" id="form-soap-doctor">
                         <input type="hidden" name="action" value="save_soap">
                         <input type="hidden" name="visit_id" class="input-visit-id">
+                        <input type="hidden" name="clear_existing_racik" id="clear_existing_racik" value="0">
                         <?= csrf_field() ?>
 
-                        <!-- Quick Clinical Presets Toolbar (Template Cepat SOAP Dokter) -->
-                        <?php if (!empty($clinicalTemplates)): ?>
-                            <div class="card mb-3 shadow-none border bg-white" style="border: 1.5px solid #0d9488 !important; border-radius: 8px;">
-                                <div class="card-header bg-light py-2 px-3 d-flex justify-content-between align-items-center" style="border-bottom: 1px solid #e2e8f0;">
-                                    <div>
-                                        <strong class="text-teal" style="font-size: 13px;"><i class="fas fa-bolt text-warning mr-1"></i> Template Klinis Cepat (Quick Clinical Presets):</strong>
-                                        <small class="text-muted d-block" style="font-size: 11px;">Pilih salah satu template untuk auto-fill S, O, A, Kode ICD-10, dan P seketika.</small>
+                        <!-- Banner Permintaan Tinjau & Revisi Resep dari Farmasi -->
+                        <div id="soap-revision-alert" class="py-2 px-3 mb-2" style="display: none;">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 8px;">
+                                <div>
+                                    <div class="font-weight-bold" style="font-size: 12.5px;">
+                                        <i class="fas fa-rotate-left text-danger mr-1"></i>
+                                        PERMINTAAN TINJAU &amp; REVISI RESEP DARI FARMASI:
+                                        <span id="lbl-soap-revision-note" class="ml-1"></span>
                                     </div>
-                                    <span class="badge badge-teal px-2 py-1"><i class="fas fa-magic mr-1"></i> 1-Klik Auto-Fill</span>
+                                    <small class="d-block opacity-75" style="font-size: 11px;">Data SOAP &amp; resep sebelumnya telah dimuat otomatis. Silakan sesuaikan lalu klik simpan untuk mengirim kembali ke Farmasi.</small>
                                 </div>
-                                <div class="card-body p-2 d-flex flex-wrap" style="gap: 5px;">
-                                    <?php foreach ($clinicalTemplates as $tpl): ?>
-                                        <button type="button" class="btn btn-outline-<?= esc($tpl['badge']) ?> btn-xs font-weight-bold btn-clinical-tpl shadow-none py-1 px-2"
-                                                data-id="<?= esc($tpl['id']) ?>"
-                                                data-name="<?= esc($tpl['name']) ?>"
-                                                data-s="<?= esc($tpl['subjective']) ?>"
-                                                data-o="<?= esc($tpl['objective']) ?>"
-                                                data-a="<?= esc($tpl['assessment']) ?>"
-                                                data-icd="<?= esc($tpl['icd10_code']) ?>"
-                                                data-p="<?= esc($tpl['plan']) ?>"
-                                                data-med="<?= esc($tpl['med_keyword']) ?>">
-                                            <i class="fas fa-notes-medical mr-1"></i> <?= esc($tpl['name']) ?>
-                                        </button>
-                                    <?php endforeach; ?>
-                                </div>
+                                <button type="button" class="btn btn-xs btn-danger font-weight-bold" id="btn-jump-to-eresep">
+                                    <i class="fas fa-prescription-bottle-medical mr-1"></i> Tinjau e-Resep
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Inline Quick Clinical Presets Strip -->
+                        <?php if (!empty($clinicalTemplates)): ?>
+                            <div class="quick-presets-strip mb-2 d-flex flex-wrap align-items-center" style="gap: 4px;">
+                                <span class="text-xs font-weight-bold text-teal mr-1">
+                                    <i class="fas fa-bolt text-warning mr-1"></i>Template:
+                                </span>
+                                <?php foreach ($clinicalTemplates as $tpl): ?>
+                                    <button type="button" class="btn btn-outline-<?= esc($tpl['badge']) ?> btn-xs font-weight-bold btn-clinical-tpl shadow-none py-0.5 px-2"
+                                            style="font-size: 11px;"
+                                            data-id="<?= esc($tpl['id']) ?>"
+                                            data-name="<?= esc($tpl['name']) ?>"
+                                            data-s="<?= esc($tpl['subjective']) ?>"
+                                            data-o="<?= esc($tpl['objective']) ?>"
+                                            data-a="<?= esc($tpl['assessment']) ?>"
+                                            data-icd="<?= esc($tpl['icd10_code']) ?>"
+                                            data-p="<?= esc($tpl['plan']) ?>"
+                                            data-med="<?= esc($tpl['med_keyword']) ?>">
+                                        <?= esc($tpl['name']) ?>
+                                    </button>
+                                <?php endforeach; ?>
                             </div>
                         <?php endif; ?>
 
-                        <!-- [ S ] 1. ANAMNESIS & KELUHAN PASIEN (SUBJECTIVE) - FULL WIDTH -->
-                        <div class="emr-section-card">
-                            <div class="emr-section-header emr-section-header-s">
-                                <div>
-                                    <h6 class="font-weight-bold text-dark mb-0">
-                                        <span class="badge badge-success px-2 py-1 mr-1">S</span> 
-                                        <strong>1. Anamnesis &amp; Keluhan Pasien (Subjective)</strong>
-                                    </h6>
-                                    <small class="text-muted">Keluhan utama, riwayat penyakit sekarang (RPS), riwayat penyakit dahulu (RPD), riwayat alergi obat/makanan.</small>
-                                </div>
-                                <button type="button" class="btn btn-xs btn-outline-secondary" id="btn-copy-nurse-s" title="Salin Keluhan Perawat">
-                                    <i class="fas fa-copy mr-1 text-teal"></i> Salin Catatan Perawat
-                                </button>
-                            </div>
-                            <div class="card-body p-3">
-                                <div class="triage-compact-badge d-flex justify-content-between align-items-center" id="nurse-s-live-box">
-                                    <div class="text-truncate mr-2">
-                                        <strong class="text-dark"><i class="fas fa-user-nurse text-teal mr-1"></i> Skrining Perawat (Triage):</strong> <span id="live-s-complaints" class="text-secondary">-</span>
+                        <!-- ZONE C: 2x2 Compact Clinical SOAP Grid -->
+                        <div class="form-row">
+                            <!-- [ S ] 1. ANAMNESIS & KELUHAN (SUBJECTIVE) -->
+                            <div class="col-lg-6 d-flex mb-2">
+                                <div class="emr-section-card w-100 d-flex flex-column mb-0">
+                                    <div class="emr-section-header emr-section-header-s">
+                                        <div class="d-flex align-items-center text-truncate">
+                                            <span class="badge badge-success mr-1">S</span>
+                                            <strong class="text-xs text-dark">1. Anamnesis &amp; Keluhan (Subjective) <span class="text-danger">*</span></strong>
+                                        </div>
+                                        <div class="d-flex align-items-center no-compact ml-1" style="gap: 4px;">
+                                            <span class="text-xs text-muted text-truncate d-none d-xl-inline-block" style="max-width: 175px;" id="nurse-s-live-box" title="Catatan Skrining Perawat">
+                                                <i class="fas fa-user-nurse text-teal mr-1"></i><span id="live-s-complaints">-</span>
+                                            </span>
+                                            <button type="button" class="btn btn-xs btn-outline-secondary font-weight-bold" id="btn-copy-nurse-s" title="Salin Keluhan Perawat">
+                                                <i class="fas fa-copy mr-1 text-teal"></i> Salin
+                                            </button>
+                                        </div>
                                     </div>
-                                    <span class="badge badge-light border text-muted" style="font-size:9.5px;">Live Triage</span>
-                                </div>
-
-                                <div class="form-group mb-0">
-                                    <label class="text-xs font-weight-bold text-dark">Catatan Anamnesis Dokter (S) <span class="text-danger">*</span></label>
-                                    <textarea name="subjective" id="doc-subjective" class="form-control form-control-spacious" rows="3" placeholder="Tuliskan hasil wawancara keluhan utama, RPS, RPD, alergi obat/makanan dengan leluasa di sini..."></textarea>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- [ O ] 2. PEMERIKSAAN FISIK DOKTER (OBJECTIVE) - FULL WIDTH -->
-                        <div class="emr-section-card">
-                            <div class="emr-section-header emr-section-header-o">
-                                <div>
-                                    <h6 class="font-weight-bold text-dark mb-0">
-                                        <span class="badge badge-info px-2 py-1 mr-1">O</span> 
-                                        <strong>2. Hasil Pemeriksaan Fisik Langsung (Objective)</strong>
-                                    </h6>
-                                    <small class="text-muted">Pemeriksaan fisik langsung oleh dokter (Kepala, Leher, Thoraks, Cor/Pulmo, Abdomen, Ekstremitas, Status Lokalis).</small>
-                                </div>
-                            </div>
-                            <div class="card-body p-3">
-                                <div class="form-group mb-0">
-                                    <label class="text-xs font-weight-bold text-dark">Hasil Pemeriksaan Fisik (O) <span class="text-danger">*</span></label>
-                                    <textarea name="objective" id="doc-objective" class="form-control form-control-spacious" rows="3" placeholder="Tuliskan hasil pemeriksaan fisik umum dan status lokalis pasien..."></textarea>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- [ A ] 3. DIAGNOSA MEDIS & ICD-10 (ASSESSMENT) - FULL WIDTH -->
-                        <div class="emr-section-card">
-                            <div class="emr-section-header emr-section-header-a">
-                                <div>
-                                    <h6 class="font-weight-bold text-dark mb-0">
-                                        <span class="badge badge-primary px-2 py-1 mr-1" style="background:#7c3aed;">A</span> 
-                                        <strong>3. Diagnosa Medis Kerja &amp; Kode ICD-10 (Assessment)</strong>
-                                    </h6>
-                                    <small class="text-muted">Diagnosa utama medis kerja, diagnosa diferensial, serta klasifikasi standar ICD-10 Kemenkes.</small>
-                                </div>
-                            </div>
-                            <div class="card-body p-3">
-                                <div class="form-group mb-3">
-                                    <label class="text-xs font-weight-bold text-dark">Diagnosa Medis Kerja (A) <span class="text-danger">*</span></label>
-                                    <textarea name="assessment" id="doc-assessment" class="form-control form-control-spacious" rows="2" placeholder="Tuliskan diagnosa kerja medis utama dan diagnosa banding..."></textarea>
-                                </div>
-
-                                <div class="row">
-                                    <div class="col-md-4 form-group mb-0">
-                                        <label class="text-xs font-weight-bold text-dark">Kode ICD-10</label>
-                                        <input type="text" name="icd10_code" id="input-icd10-code" list="icd10-datalist" class="form-control font-weight-bold" placeholder="Ketik Kode (misal: I10)">
-                                        <datalist id="icd10-datalist">
-                                            <?php if (!empty($masterIcd10)): ?>
-                                                <?php foreach ($masterIcd10 as $icd): ?>
-                                                    <option value="<?= esc($icd->code) ?>" data-desc="<?= esc($icd->name_id) ?>">
-                                                        <?= esc($icd->code) ?> - <?= esc($icd->name_id) ?> (<?= esc($icd->category ?? 'Umum') ?>)
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            <?php endif; ?>
-                                        </datalist>
+                                    <div class="card-body p-2 flex-grow-1">
+                                        <textarea name="subjective" id="doc-subjective" class="form-control form-control-spacious h-100" rows="3" placeholder="Keluhan utama, RPS, RPD, riwayat alergi obat/makanan..."></textarea>
                                     </div>
-                                    <div class="col-md-8 form-group mb-0">
-                                        <label class="text-xs font-weight-bold text-dark">Deskripsi Penyakit ICD-10</label>
-                                        <input type="text" name="icd10_desc" id="input-icd10-desc" class="form-control" placeholder="Otomatis terisi dari kode ICD-10...">
+                                </div>
+                            </div>
+
+                            <!-- [ O ] 2. PEMERIKSAAN FISIK (OBJECTIVE) -->
+                            <div class="col-lg-6 d-flex mb-2">
+                                <div class="emr-section-card w-100 d-flex flex-column mb-0">
+                                    <div class="emr-section-header emr-section-header-o">
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge badge-info mr-1">O</span>
+                                            <strong class="text-xs text-dark">2. Pemeriksaan Fisik (Objective) <span class="text-danger">*</span></strong>
+                                        </div>
+                                        <small class="text-muted" style="font-size: 10.5px;">Status generalis &amp; lokalis</small>
+                                    </div>
+                                    <div class="card-body p-2 flex-grow-1">
+                                        <textarea name="objective" id="doc-objective" class="form-control form-control-spacious h-100" rows="3" placeholder="Hasil pemeriksaan fisik umum &amp; status lokalis pasien..."></textarea>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- [ P ] 4. RENCANA PENATALAKSANAAN & EDUKASI (PLAN) - FULL WIDTH -->
-                        <div class="emr-section-card">
-                            <div class="emr-section-header emr-section-header-p">
-                                <div>
-                                    <h6 class="font-weight-bold text-dark mb-0">
-                                        <span class="badge badge-warning text-dark px-2 py-1 mr-1" style="background:#ea580c; color:#fff !important;">P</span> 
-                                        <strong>4. Rencana Penatalaksanaan, Tindakan &amp; Edukasi (Plan)</strong>
-                                    </h6>
-                                    <small class="text-muted">Anjuran istirahat, diet/nutrisi, edukasi pasien, rencana kontrol kembali, prosedur ICD-9, atau tindakan klinik.</small>
+                        <div class="form-row">
+                            <!-- [ A ] 3. DIAGNOSA MEDIS & ICD-10 (ASSESSMENT) -->
+                            <div class="col-lg-6 d-flex mb-2">
+                                <div class="emr-section-card w-100 d-flex flex-column mb-0">
+                                    <div class="emr-section-header emr-section-header-a">
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge badge-primary mr-1" style="background:#7c3aed;">A</span>
+                                            <strong class="text-xs text-dark">3. Diagnosa Kerja &amp; ICD-10 (Assessment) <span class="text-danger">*</span></strong>
+                                        </div>
+                                    </div>
+                                    <div class="card-body p-2 flex-grow-1 d-flex flex-column justify-content-between">
+                                        <textarea name="assessment" id="doc-assessment" class="form-control form-control-spacious mb-1.5" rows="2" placeholder="Diagnosa kerja medis utama &amp; diagnosa banding..."></textarea>
+                                        <div class="form-row">
+                                            <div class="col-4">
+                                                <input type="text" name="icd10_code" id="input-icd10-code" list="icd10-datalist" class="form-control form-control-sm font-weight-bold" placeholder="ICD-10 (mis: I10)">
+                                                <datalist id="icd10-datalist">
+                                                    <?php if (!empty($masterIcd10)): ?>
+                                                        <?php foreach ($masterIcd10 as $icd): ?>
+                                                            <option value="<?= esc($icd->code) ?>" data-desc="<?= esc($icd->name_id) ?>">
+                                                                <?= esc($icd->code) ?> - <?= esc($icd->name_id) ?> (<?= esc($icd->category ?? 'Umum') ?>)
+                                                            </option>
+                                                        <?php endforeach; ?>
+                                                    <?php endif; ?>
+                                                </datalist>
+                                            </div>
+                                            <div class="col-8">
+                                                <input type="text" name="icd10_desc" id="input-icd10-desc" class="form-control form-control-sm" placeholder="Deskripsi ICD-10 otomatis...">
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="card-body p-3">
-                                <div class="form-group mb-3">
-                                    <label class="text-xs font-weight-bold text-dark">Rencana Penatalaksanaan &amp; Edukasi (P) <span class="text-danger">*</span></label>
-                                    <textarea name="plan" id="doc-plan" class="form-control form-control-spacious" rows="2" placeholder="Tuliskan rencana terapi, edukasi pasien, pantangan makanan, dan anjuran kontrol..."></textarea>
-                                </div>
 
-                                <div class="row">
-                                    <div class="col-md-4 form-group mb-3 mb-md-0">
-                                        <label class="text-xs font-weight-bold text-dark">Prosedur Medis (ICD-9-CM)</label>
-                                        <input type="text" name="icd9_code" id="input-icd9-code" list="icd9-datalist" class="form-control font-weight-bold" placeholder="Ketik Kode (misal: 89.52)">
-                                        <datalist id="icd9-datalist">
-                                            <?php if (!empty($masterIcd9)): ?>
-                                                <?php foreach ($masterIcd9 as $icd): ?>
-                                                    <option value="<?= esc($icd->code) ?>" data-desc="<?= esc($icd->name_id) ?>">
-                                                        <?= esc($icd->code) ?> - <?= esc($icd->name_id) ?>
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            <?php endif; ?>
-                                        </datalist>
+                            <!-- [ P ] 4. RENCANA PENATALAKSANAAN & ICD-9 (PLAN) -->
+                            <div class="col-lg-6 d-flex mb-2">
+                                <div class="emr-section-card w-100 d-flex flex-column mb-0">
+                                    <div class="emr-section-header emr-section-header-p">
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge mr-1" style="background:#ea580c; color:#fff !important;">P</span>
+                                            <strong class="text-xs text-dark">4. Rencana Terapi &amp; Tindakan (Plan) <span class="text-danger">*</span></strong>
+                                        </div>
                                     </div>
-                                    <div class="col-md-4 form-group mb-3 mb-md-0">
-                                        <label class="text-xs font-weight-bold text-dark">Deskripsi Prosedur ICD-9</label>
-                                        <input type="text" name="icd9_desc" id="input-icd9-desc" class="form-control" placeholder="Otomatis terisi...">
-                                    </div>
-                                    <div class="col-md-4 form-group mb-0">
-                                        <label class="text-xs font-weight-bold text-dark">Tindakan Medis Tambahan:</label>
-                                        <select name="service_id" id="doc-service-id" class="form-control select-searchable font-weight-bold" data-search-placeholder="🔍 Cari tindakan tambahan...">
-                                            <option value="">-- Tidak ada tindakan tambahan --</option>
-                                            <?php 
-                                            $groupedServices = [];
-                                            foreach ($services as $srv) {
-                                                if ($srv->price === null) continue;
-                                                $grp = $srv->parent_name ?: 'Tindakan Umum / Standalone';
-                                                $groupedServices[$grp][] = $srv;
-                                            }
-                                            foreach ($groupedServices as $grpName => $items):
-                                            ?>
-                                                <optgroup label="<?= esc($grpName) ?>">
-                                                    <?php foreach ($items as $srv): ?>
-                                                        <option value="<?= $srv->id ?>">
-                                                            <?= esc($srv->name) ?> (Rp <?= number_format($srv->price, 0, ',', '.') ?>)
-                                                        </option>
+                                    <div class="card-body p-2 flex-grow-1 d-flex flex-column justify-content-between">
+                                        <textarea name="plan" id="doc-plan" class="form-control form-control-spacious mb-1.5" rows="2" placeholder="Rencana terapi, edukasi, diet, anjuran kontrol..."></textarea>
+                                        <div class="form-row">
+                                            <div class="col-3">
+                                                <input type="text" name="icd9_code" id="input-icd9-code" list="icd9-datalist" class="form-control form-control-sm font-weight-bold" placeholder="ICD-9">
+                                                <datalist id="icd9-datalist">
+                                                    <?php if (!empty($masterIcd9)): ?>
+                                                        <?php foreach ($masterIcd9 as $icd): ?>
+                                                            <option value="<?= esc($icd->code) ?>" data-desc="<?= esc($icd->name_id) ?>">
+                                                                <?= esc($icd->code) ?> - <?= esc($icd->name_id) ?>
+                                                            </option>
+                                                        <?php endforeach; ?>
+                                                    <?php endif; ?>
+                                                </datalist>
+                                            </div>
+                                            <div class="col-4">
+                                                <input type="text" name="icd9_desc" id="input-icd9-desc" class="form-control form-control-sm" placeholder="Deskripsi ICD-9">
+                                            </div>
+                                            <div class="col-5">
+                                                <select name="service_id" id="doc-service-id" class="form-control form-control-sm select-searchable font-weight-bold" data-search-placeholder="🔍 Cari tindakan...">
+                                                    <option value="">-- Tindakan Tambahan --</option>
+                                                    <?php 
+                                                    $groupedServices = [];
+                                                    foreach ($services as $srv) {
+                                                        if ($srv->price === null) continue;
+                                                        $grp = $srv->parent_name ?: 'Tindakan Umum / Standalone';
+                                                        $groupedServices[$grp][] = $srv;
+                                                    }
+                                                    foreach ($groupedServices as $grpName => $items):
+                                                    ?>
+                                                        <optgroup label="<?= esc($grpName) ?>">
+                                                            <?php foreach ($items as $srv): ?>
+                                                                <option value="<?= $srv->id ?>">
+                                                                    <?= esc($srv->name) ?> (Rp <?= number_format($srv->price, 0, ',', '.') ?>)
+                                                                </option>
+                                                            <?php endforeach; ?>
+                                                        </optgroup>
                                                     <?php endforeach; ?>
-                                                </optgroup>
-                                            <?php endforeach; ?>
-                                        </select>
+                                                </select>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 5. E-RESEP OBAT ELEKTRONIK - FULL WIDTH TABLE -->
-                        <div class="emr-section-card">
+                        <!-- ZONE D: Compact e-Resep & Collapsible/Expandable iPad Racik Pad -->
+                        <div class="emr-section-card mb-2" id="eresep-section-card">
                             <div class="emr-section-header emr-section-header-rx">
-                                <div>
-                                    <h6 class="font-weight-bold text-dark mb-0">
-                                        <i class="fas fa-prescription-bottle-medical text-teal mr-1"></i> 
-                                        <strong>5. Resep Obat Elektronik (e-Resep Apotek)</strong>
-                                    </h6>
-                                    <small class="text-muted">Pilih obat dengan validasi stok apotek internal, penulisan aturan pakai, dan estimasi biaya.</small>
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-prescription-bottle-medical text-teal mr-1"></i>
+                                    <strong class="text-xs text-dark">5. e-Resep Obat &amp; Racikan Apotek</strong>
                                 </div>
-                                <button type="button" class="btn btn-outline-teal btn-sm font-weight-bold" id="add-medicine-row">
-                                    <i class="fas fa-plus mr-1"></i> Tambah Baris Obat
-                                </button>
+                                <div class="d-flex align-items-center no-compact" style="gap: 5px;">
+                                    <button type="button" class="btn btn-xs btn-outline-secondary font-weight-bold" id="btn-toggle-racik-collapse-soap" title="Lipat / Buka Kanvas Resep Racik">
+                                        <i class="fas fa-chevron-up mr-1"></i> <span>Lipat Kanvas Racik</span>
+                                    </button>
+                                    <button type="button" class="btn btn-xs btn-outline-teal font-weight-bold" id="add-medicine-row">
+                                        <i class="fas fa-plus mr-1"></i> Tambah Baris Obat
+                                    </button>
+                                </div>
                             </div>
 
-                            <div class="card-body p-3" style="overflow: visible !important;">
+                            <div class="card-body p-2" style="overflow: visible !important;">
                                 <!-- Drug-Allergy Safety Alert Banner -->
-                                <div id="alert-drug-allergy" class="alert alert-danger font-weight-bold mb-3 shadow-sm py-2 px-3 border-danger" style="display:none; font-size:13px; border-left: 5px solid #dc3545 !important;">
+                                <div id="alert-drug-allergy" class="alert alert-danger font-weight-bold mb-2 py-1.5 px-2.5 border-danger" style="display:none; font-size:12px; border-left: 4px solid #dc3545 !important;">
                                     <div class="d-flex align-items-center">
-                                        <i class="fas fa-shield-virus fa-lg text-danger mr-2"></i>
+                                        <i class="fas fa-shield-virus text-danger mr-2"></i>
                                         <div id="msg-drug-allergy">PERINGATAN: Potensi alergi obat terdeteksi!</div>
                                     </div>
                                 </div>
 
-                                <div class="prescription-table-wrapper mb-3">
-                                    <table class="table mb-0 bg-white" id="prescription-table">
+                                <div class="prescription-table-wrapper mb-2">
+                                    <table class="table mb-0" id="prescription-table">
                                         <thead>
                                             <tr>
-                                                <th style="width: 32%;">Nama Obat &amp; Satuan (Stok Apotek)</th>
-                                                <th style="width: 60px;" class="text-center">Qty</th>
-                                                <th style="width: 90px;" class="text-right">Harga</th>
-                                                <th style="width: 95px;" class="text-right">Subtotal</th>
-                                                <th style="width: 30%;">Aturan Pakai (Signa)</th>
-                                                <th style="width: 45px;" class="text-center">Aksi</th>
+                                                <th style="width: 46%;">Nama Obat &amp; Satuan (Stok Apotek)</th>
+                                                <th style="width: 10%;" class="text-center">Qty</th>
+                                                <th style="width: 36%;">Aturan Pakai (Signa)</th>
+                                                <th style="width: 8%;" class="text-center">Kontrol</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -1191,7 +1323,7 @@
                                                                     data-unit="<?= esc($m->unit) ?>" 
                                                                     data-stock="<?= $stk ?>"
                                                                     <?= $isOut ? 'data-out="1"' : '' ?>>
-                                                                <?= $isOut ? '🔴 [KOSONG: 0 ' . esc($m->unit) . '] ' : '🟢 ' ?><?= esc($m->name) ?> (Stok: <?= $stk ?> <?= esc($m->unit) ?>) - Rp <?= number_format($m->price, 0, ',', '.') ?>
+                                                                <?= $isOut ? '🔴 [KOSONG: 0 ' . esc($m->unit) . '] ' : '🟢 ' ?><?= esc($m->name) ?> (Stok: <?= $stk ?> <?= esc($m->unit) ?>)
                                                             </option>
                                                         <?php endforeach; ?>
                                                     </select>
@@ -1200,16 +1332,10 @@
                                                 <td>
                                                     <input type="number" name="medicines[0][qty]" class="form-control form-control-sm text-center font-weight-bold input-qty" data-index="0" placeholder="Qty" min="1" value="1">
                                                 </td>
-                                                <td class="text-right text-muted text-xs pt-2 font-weight-bold" id="lbl-unitprice-0">
-                                                    Rp 0
-                                                </td>
-                                                <td class="text-right font-weight-bold text-teal text-xs pt-2" id="lbl-subtotal-0">
-                                                    Rp 0
-                                                </td>
                                                 <td>
                                                     <input type="text" name="medicines[0][dosage]" class="form-control form-control-sm input-dosage" list="dosage-suggestions" placeholder="Contoh: 3 x 1 tablet sesudah makan">
                                                 </td>
-                                                <td class="text-center">
+                                                <td class="text-center no-compact">
                                                     <button type="button" class="btn btn-outline-danger btn-xs remove-row" title="Hapus"><i class="fas fa-trash"></i></button>
                                                 </td>
                                             </tr>
@@ -1232,26 +1358,93 @@
                                     <option value="Jika perlu (p.r.n) / saat demam / nyeri hebat">
                                 </datalist>
 
-                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center py-2 px-3 bg-light border rounded">
-                                    <span class="text-muted text-xs mb-1 mb-md-0">
-                                        <i class="fas fa-info-circle mr-1"></i> Resep yang disimpan otomatis diteruskan ke antrean farmasi &amp; billing kasir.
-                                    </span>
-                                    <div class="text-right">
-                                        <span class="text-secondary text-xs font-weight-bold">Estimasi Total Biaya Obat:</span>
-                                        <span class="h5 font-weight-bold text-teal ml-2 mb-0" id="lbl-grand-medicine-total">Rp 0</span>
+                                <!-- Area Tulis Resep Obat Racik (iPad Pen / Stylus / Touch) -->
+                                <div id="racik-pad-anchor" style="display: none;"></div>
+                                <input type="hidden" name="racik_image_data" id="racik_image_data" value="">
+                                <div id="racik-pad-wrapper" class="p-2.5 rounded mb-0">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2" style="gap: 8px;">
+                                        <div>
+                                            <span class="font-weight-bold text-dark" style="font-size: 13px;">
+                                                <i class="fas fa-pen-nib text-teal mr-1"></i> Resep Obat Racik (Tulis Tangan iPad / Pen)
+                                            </span>
+                                            <span class="badge badge-secondary ml-1" id="racik-canvas-status" style="font-size: 10.5px;">Kosong</span>
+                                            <small class="d-block text-muted" style="font-size: 11px;">Gunakan Apple Pencil / stylus / jari untuk menulis resep racikan. Area tulis luas &amp; otomatis memanjang mengikuti kebutuhan.</small>
+                                        </div>
+                                        <div class="d-flex flex-wrap align-items-center" style="gap: 4px;">
+                                            <button type="button" class="btn btn-xs btn-dark racik-color-btn active" data-color="#0f172a" title="Tinta Hitam" style="width: 24px; height: 24px; border-radius: 50%; padding: 0;"></button>
+                                            <button type="button" class="btn btn-xs btn-primary racik-color-btn" data-color="#1d4ed8" title="Tinta Biru" style="width: 24px; height: 24px; border-radius: 50%; padding: 0;"></button>
+                                            <button type="button" class="btn btn-xs btn-danger racik-color-btn" data-color="#dc2626" title="Tinta Merah" style="width: 24px; height: 24px; border-radius: 50%; padding: 0;"></button>
+                                            <select id="racik-pen-size" data-native="true" class="form-control form-control-sm no-select2 ml-1" style="width: 88px !important; max-width: 88px !important; flex: 0 0 auto; display: inline-block !important; height: 26px; font-size: 11px; padding: 1px 6px;">
+                                                <option value="2">Tipis</option>
+                                                <option value="3" selected>Sedang</option>
+                                                <option value="5">Tebal</option>
+                                            </select>
+                                            <button type="button" class="btn btn-xs btn-outline-secondary font-weight-bold ml-1" id="btn-racik-touch-mode" title="Mode sentuhan iPad: Tulis Semua vs Geser Kertas dengan Jari">
+                                                <i class="fas fa-pen mr-1"></i> <span>Sentuh: Tulis</span>
+                                            </button>
+                                            <button type="button" class="btn btn-xs btn-outline-secondary font-weight-bold" id="btn-racik-undo" title="Batalkan goresan terakhir">
+                                                <i class="fas fa-undo mr-1"></i> Undo
+                                            </button>
+                                            <button type="button" class="btn btn-xs btn-outline-danger font-weight-bold" id="btn-racik-clear" title="Bersihkan Kanvas">
+                                                <i class="fas fa-eraser mr-1"></i> Bersihkan
+                                            </button>
+                                            <button type="button" class="btn btn-xs btn-outline-teal font-weight-bold" id="btn-racik-toggle-fullscreen" title="Perluas area tulis resep ke layar penuh">
+                                                <i class="fas fa-expand-alt mr-1"></i> <span>Perluas Area Tulis</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="racik-paper-scroll-box">
+                                        <canvas id="racik-canvas" style="width: 100%; height: 380px; display: block; touch-action: none; cursor: crosshair;"></canvas>
+                                    </div>
+                                    <div id="racik-bottom-bar" class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 6px;">
+                                        <small class="text-muted" style="font-size: 11px;">
+                                            <i class="fas fa-arrows-alt-v text-teal mr-1"></i> Kertas otomatis memanjang saat tulisan mendekati batas bawah
+                                        </small>
+                                        <span id="racik-resize-handle" class="badge badge-light border px-3 py-1" title="Tarik ke bawah/atas untuk mengatur panjang area tulis">
+                                            <i class="fas fa-grip-lines mr-1 text-teal"></i> Tarik Panjang (<span id="racik-height-badge">380px</span>)
+                                        </span>
+                                        <div class="d-flex align-items-center" style="gap: 4px;">
+                                            <button type="button" class="btn btn-xs btn-outline-secondary font-weight-bold" id="btn-racik-fit-height" title="Ringkas sisa kertas kosong di bawah tulisan">
+                                                <i class="fas fa-compress-arrows-alt mr-1"></i> Ringkas
+                                            </button>
+                                            <button type="button" class="btn btn-xs btn-outline-teal font-weight-bold" id="btn-racik-add-height" title="Tambah panjang area tulis ke bawah (+240px)">
+                                                <i class="fas fa-plus mr-1"></i> Tambah Panjang
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Lampiran Gambar Resep Racik Sebelumnya (Saat Revisi / Edit) -->
+                                    <div id="existing-racik-box" class="p-2 mt-2" style="display: none;">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-1.5" style="gap: 6px;">
+                                            <span class="text-xs font-weight-bold text-teal">
+                                                <i class="fas fa-image mr-1"></i> Lampiran Resep Racik Sebelumnya
+                                                <span id="existing-racik-state-badge" class="badge badge-info ml-1">Tetap Dilampirkan</span>
+                                            </span>
+                                            <div class="d-flex flex-wrap align-items-center" style="gap: 5px;">
+                                                <button type="button" class="btn btn-xs btn-outline-teal font-weight-bold" id="btn-load-racik-to-canvas">
+                                                    <i class="fas fa-pen-nib mr-1"></i> Muat ke Kanvas untuk Dicoret / Revisi
+                                                </button>
+                                                <button type="button" class="btn btn-xs btn-outline-danger font-weight-bold" id="btn-toggle-clear-existing-racik">
+                                                    <i class="fas fa-times mr-1"></i> Lepas Lampiran Racik Lama
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="text-center p-1 rounded" style="background: rgba(255, 254, 251, 0.65); border: 1px solid rgba(212, 168, 67, 0.30);">
+                                            <img id="existing-racik-img" src="" alt="Resep Racik Sebelumnya" style="max-height: 220px; max-width: 100%; object-fit: contain;">
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Sticky Submit Action Bar -->
-                        <div class="sticky-submit-bar">
+                        <!-- ZONE E: Single-Row Balanced Submit Bar -->
+                        <div class="sticky-submit-bar mt-1 no-compact">
                             <div>
                                 <span class="text-xs text-muted">
-                                    <i class="fas fa-check-double text-teal mr-1"></i> Pastikan seluruh data klinis terisi dengan benar.
+                                    <i class="fas fa-check-double text-teal mr-1"></i> Pastikan data klinis S, O, A, P &amp; resep terisi dengan benar.
                                 </span>
                             </div>
-                            <button type="submit" class="btn btn-teal btn-md font-weight-bold px-4 shadow-sm" id="btn-submit-soap">
+                            <button type="submit" class="btn btn-teal btn-sm font-weight-bold px-4 shadow-sm" id="btn-submit-soap">
                                 <i class="fas fa-check-circle mr-1"></i> Simpan SOAP &amp; Arahkan ke Kasir / Farmasi
                             </button>
                         </div>
@@ -1275,7 +1468,7 @@
                     </div>
 
                     <!-- Nurse Call Banner -->
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center p-3 mb-3 rounded bg-light border">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center p-2.5 mb-3 triage-call-glass">
                         <div class="mb-2 mb-md-0">
                             <h6 class="font-weight-bold text-dark mb-1"><i class="fas fa-volume-high text-warning mr-1"></i> Panggil Pasien ke Ruang TTV</h6>
                             <small class="text-secondary">Panggil pasien <strong id="triage-call-patient-name" class="text-dark">-</strong> (<span id="triage-call-queue-no" class="badge badge-secondary">-</span>) untuk skrining awal.</small>
@@ -1388,7 +1581,7 @@
                     </div>
 
                     <!-- Indikator Legenda Warna Odontogram -->
-                    <div class="p-2 mb-3 bg-light border rounded text-xs d-flex flex-wrap align-items-center justify-content-between">
+                    <div class="p-2 mb-3 odontogram-legend-glass text-xs d-flex flex-wrap align-items-center justify-content-between">
                         <strong class="text-secondary mr-2"><i class="fas fa-palette mr-1"></i> Legenda Kondisi Gigi:</strong>
                         <span class="badge badge-light border mr-1"><span class="d-inline-block rounded-circle mr-1" style="width:10px; height:10px; background:#e2e8f0;"></span> Normal</span>
                         <span class="badge badge-light border mr-1"><span class="d-inline-block rounded-circle mr-1" style="width:10px; height:10px; background:#dc2626;"></span> Karies (C)</span>
@@ -1400,7 +1593,7 @@
                     </div>
 
                     <!-- Interactive Teeth Chart Grid -->
-                    <div class="odontogram-chart-wrapper text-center p-3 border rounded mb-3 bg-white" style="border: 1px solid #e2e8f0 !important;">
+                    <div class="odontogram-chart-wrapper text-center p-3 mb-3">
                         <div class="font-weight-bold text-xs text-secondary mb-2 uppercase tracking-wide">
                             &uarr; RAHANG ATAS (MAXILLA) &uarr;
                         </div>
@@ -1409,7 +1602,7 @@
                             <div class="d-flex justify-content-end mr-2 kuadran-box">
                                 <?php for ($t = 18; $t >= 11; $t--): ?>
                                     <div class="tooth-item mx-1 text-center" data-tooth="<?= $t ?>" style="cursor: pointer;">
-                                        <div class="tooth-box border rounded p-1" id="tooth-box-<?= $t ?>" style="width: 38px; height: 46px; background: #f8fafc; border: 1px solid #cbd5e1; transition: all 0.2s;">
+                                        <div class="tooth-box border rounded p-1" id="tooth-box-<?= $t ?>" style="width: 38px; height: 46px; transition: all 0.2s;">
                                             <i class="fas fa-tooth tooth-icon" id="tooth-icon-<?= $t ?>" style="font-size: 18px; color: #94a3b8;"></i>
                                             <span class="d-block text-xs font-weight-bold text-dark mt-1" style="font-size: 10px; line-height: 1;"><?= $t ?></span>
                                         </div>
@@ -1421,7 +1614,7 @@
                             <div class="d-flex justify-content-start ml-2 kuadran-box">
                                 <?php for ($t = 21; $t <= 28; $t++): ?>
                                     <div class="tooth-item mx-1 text-center" data-tooth="<?= $t ?>" style="cursor: pointer;">
-                                        <div class="tooth-box border rounded p-1" id="tooth-box-<?= $t ?>" style="width: 38px; height: 46px; background: #f8fafc; border: 1px solid #cbd5e1; transition: all 0.2s;">
+                                        <div class="tooth-box border rounded p-1" id="tooth-box-<?= $t ?>" style="width: 38px; height: 46px; transition: all 0.2s;">
                                             <i class="fas fa-tooth tooth-icon" id="tooth-icon-<?= $t ?>" style="font-size: 18px; color: #94a3b8;"></i>
                                             <span class="d-block text-xs font-weight-bold text-dark mt-1" style="font-size: 10px; line-height: 1;"><?= $t ?></span>
                                         </div>
@@ -1438,7 +1631,7 @@
                             <div class="d-flex justify-content-end mr-2 kuadran-box">
                                 <?php for ($t = 48; $t >= 41; $t--): ?>
                                     <div class="tooth-item mx-1 text-center" data-tooth="<?= $t ?>" style="cursor: pointer;">
-                                        <div class="tooth-box border rounded p-1" id="tooth-box-<?= $t ?>" style="width: 38px; height: 46px; background: #f8fafc; border: 1px solid #cbd5e1; transition: all 0.2s;">
+                                        <div class="tooth-box border rounded p-1" id="tooth-box-<?= $t ?>" style="width: 38px; height: 46px; transition: all 0.2s;">
                                             <span class="d-block text-xs font-weight-bold text-dark mb-1" style="font-size: 10px; line-height: 1;"><?= $t ?></span>
                                             <i class="fas fa-tooth tooth-icon" id="tooth-icon-<?= $t ?>" style="font-size: 18px; color: #94a3b8;"></i>
                                         </div>
@@ -1450,7 +1643,7 @@
                             <div class="d-flex justify-content-start ml-2 kuadran-box">
                                 <?php for ($t = 31; $t <= 38; $t++): ?>
                                     <div class="tooth-item mx-1 text-center" data-tooth="<?= $t ?>" style="cursor: pointer;">
-                                        <div class="tooth-box border rounded p-1" id="tooth-box-<?= $t ?>" style="width: 38px; height: 46px; background: #f8fafc; border: 1px solid #cbd5e1; transition: all 0.2s;">
+                                        <div class="tooth-box border rounded p-1" id="tooth-box-<?= $t ?>" style="width: 38px; height: 46px; transition: all 0.2s;">
                                             <span class="d-block text-xs font-weight-bold text-dark mb-1" style="font-size: 10px; line-height: 1;"><?= $t ?></span>
                                             <i class="fas fa-tooth tooth-icon" id="tooth-icon-<?= $t ?>" style="font-size: 18px; color: #94a3b8;"></i>
                                         </div>
@@ -1461,7 +1654,7 @@
                     </div>
 
                     <!-- Form Popup Diagnosa Gigi Terpilih -->
-                    <div id="tooth-detail-card" class="card border rounded bg-light p-3 mb-3" style="display:none;">
+                    <div id="tooth-detail-card" class="card triage-call-glass p-3 mb-3" style="display:none;">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h6 class="font-weight-bold text-dark mb-0">
                                 <i class="fas fa-tooth text-teal mr-1"></i> Edit Kondisi Gigi No. <span id="lbl-selected-tooth" class="badge badge-teal font-weight-bold">-</span>
@@ -1513,9 +1706,9 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body p-3 bg-light">
-                <div class="card border mb-3 shadow-none">
-                    <div class="card-body p-3 bg-white">
+            <div class="modal-body p-3">
+                <div class="card mb-3 shadow-none">
+                    <div class="card-body p-3">
                         <div class="d-flex justify-content-between align-items-center flex-wrap">
                             <div>
                                 <strong id="modal-ss-patient-name" class="text-dark d-block" style="font-size:14px;">Pasien</strong>
@@ -1550,9 +1743,11 @@
     window.triagesData = triagesData;
     const patientHistoryData = <?= json_encode($patientHistory ?? []) ?>;
     window.patientHistoryData = patientHistoryData;
+    window.soapDraftsData = <?= json_encode($soapDrafts ?? []) ?>;
+    window.soapMedicineRowCount = 1;
 
     let medicinesOptionsHtml = `
-        <option value="" data-price="0" data-unit="" data-stock="0">-- Pilih Obat (Opsional) --</option>
+        <option value="" data-price="0" data-unit="" data-stock="0">-- Pilih Obat dari Apotek --</option>
         <?php if (!empty($medicines)): foreach ($medicines as $m): 
             $stk = (int)($m->total_stock ?? 0);
             $isOut = $stk <= 0;
@@ -1566,6 +1761,7 @@
             </option>
         <?php endforeach; endif; ?>
     `;
+    window.soapMedicinesOptionsHtml = medicinesOptionsHtml;
 
     function calculateMedicineRow(idx) {
         const row = $(`#med-presc-row-${idx}`);
@@ -1623,8 +1819,110 @@
     }
 
     $(document).ready(function() {
-        let medicineRowCount = 1;
-        const medicinesOptionsHtml = $('#med-presc-row-0 select.select-med').html() || '';
+        window.soapMedicineRowCount = 1;
+
+        function buildSoapMedicineRowHtml(idx, item) {
+            const qty = item && item.qty ? Math.max(1, parseInt(item.qty, 10) || 1) : 1;
+            const dosage = (item && item.dosage) ? String(item.dosage).replace(/"/g, '&quot;') : '';
+            return `
+                <tr class="med-presc-row" data-index="${idx}" id="med-presc-row-${idx}">
+                    <td>
+                        <select name="medicines[${idx}][medicine_id]" class="form-control form-control-sm select-searchable select-med font-weight-bold" data-index="${idx}" data-search-placeholder="🔍 Ketik nama obat...">
+                            ${window.soapMedicinesOptionsHtml}
+                        </select>
+                        <div class="stock-warning-container mt-1" id="stock-warning-${idx}" style="display:none;"></div>
+                    </td>
+                    <td>
+                        <input type="number" name="medicines[${idx}][qty]" class="form-control form-control-sm text-center font-weight-bold input-qty" data-index="${idx}" placeholder="Qty" min="1" value="${qty}">
+                    </td>
+                    <td>
+                        <input type="text" name="medicines[${idx}][dosage]" class="form-control form-control-sm input-dosage" list="dosage-suggestions" placeholder="Contoh: 3 x 1 tablet sesudah makan" value="${dosage}">
+                    </td>
+                    <td class="text-center no-compact">
+                        <button type="button" class="btn btn-outline-danger btn-xs remove-row" title="Hapus"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `;
+        }
+
+        window.applySoapDraftToForm = function(visitId, draft, triageFallback, itemEl) {
+            if (typeof window.resetSoapRacikCanvas === 'function') {
+                window.resetSoapRacikCanvas();
+            }
+            $('#clear_existing_racik').val('0');
+            $('#btn-toggle-clear-existing-racik').removeClass('btn-outline-secondary').addClass('btn-outline-danger').html('<i class="fas fa-times mr-1"></i> Lepas Lampiran Racik Lama');
+            $('#existing-racik-state-badge').removeClass('badge-danger').addClass('badge-info').text('Tetap Dilampirkan');
+
+            const mr = (draft && draft.medical_record) ? draft.medical_record : null;
+            if (mr) {
+                $('#doc-subjective').val(mr.subjective || '');
+                $('#doc-objective').val(mr.objective || '');
+                $('#doc-assessment').val(mr.assessment || '');
+                $('#doc-plan').val(mr.plan || '');
+                $('#input-icd10-code').val(mr.icd10_code || '').trigger('change');
+                if (!mr.icd10_code) $('#input-icd10-desc').val('');
+                $('#input-icd9-code').val(mr.icd9_code || '').trigger('change');
+                if (!mr.icd9_code) $('#input-icd9-desc').val('');
+            } else {
+                $('#doc-subjective, #doc-objective, #doc-assessment, #doc-plan, #input-icd10-code, #input-icd10-desc, #input-icd9-code, #input-icd9-desc').val('');
+                if (triageFallback && typeof window.updateLiveSoapPanelsFromTriage === 'function') {
+                    window.updateLiveSoapPanelsFromTriage(triageFallback);
+                }
+            }
+
+            // Rebuild e-Resep table rows from previous prescription
+            const pr = (draft && draft.prescription) ? draft.prescription : null;
+            const items = (pr && Array.isArray(pr.items) && pr.items.length > 0) ? pr.items : [];
+            const $tbody = $('#prescription-table tbody');
+            $tbody.empty();
+
+            if (items.length > 0) {
+                items.forEach(function(it, idx) {
+                    $tbody.append(buildSoapMedicineRowHtml(idx, it));
+                    $tbody.find(`select[name="medicines[${idx}][medicine_id]"]`).val(String(it.medicine_id || ''));
+                });
+                window.soapMedicineRowCount = items.length;
+            } else {
+                $tbody.append(buildSoapMedicineRowHtml(0, null));
+                window.soapMedicineRowCount = 1;
+            }
+
+            if (window.initSearchableSelects) {
+                window.initSearchableSelects($('#prescription-table'));
+            }
+            items.forEach(function(it, idx) {
+                calculateMedicineRow(idx);
+            });
+            if (typeof checkDrugAllergySafety === 'function') {
+                checkDrugAllergySafety();
+            }
+
+            // Existing Racik Image preview
+            const racikUrl = (pr && pr.racik_image_url) ? pr.racik_image_url : '';
+            if (racikUrl) {
+                $('#existing-racik-img').attr('src', racikUrl);
+                $('#existing-racik-box').show();
+                $('#racik-pad-wrapper').show();
+                $('#btn-toggle-racik-collapse-soap').find('i').removeClass('fa-chevron-down').addClass('fa-chevron-up');
+                $('#btn-toggle-racik-collapse-soap').find('span').text('Lipat Kanvas Racik');
+            } else {
+                $('#existing-racik-img').attr('src', '');
+                $('#existing-racik-box').hide();
+            }
+
+            // Pharmacist Revision Alert Banner & Submit Button Label
+            const $vItem = itemEl || $(`.visit-item[data-id="${visitId}"]`);
+            const prescStatus = ((pr && pr.status) ? pr.status : ($vItem.attr('data-presc-status') || '')).toLowerCase();
+            const revNote = (pr && pr.revision_note) ? pr.revision_note : ($vItem.attr('data-revision-note') || '');
+            if (prescStatus === 'revision') {
+                $('#lbl-soap-revision-note').text(revNote || 'Mohon tinjau dan perbarui resep pasien ini.');
+                $('#soap-revision-alert').slideDown(150);
+                $('#btn-submit-soap').html('<i class="fas fa-paper-plane mr-1"></i> Simpan Revisi SOAP &amp; Kirim Ulang ke Farmasi');
+            } else {
+                $('#soap-revision-alert').hide();
+                $('#btn-submit-soap').html('<i class="fas fa-check-circle mr-1"></i> Simpan SOAP &amp; Arahkan ke Kasir / Farmasi');
+            }
+        };
 
         // Nav Tab Switchers
         $('#tab-btn-soap').click(function() {
@@ -1749,37 +2047,12 @@
 
         // Add new row for medicine prescription
         $('#add-medicine-row').click(function() {
-            const currentIdx = medicineRowCount;
-            let row = `
-                <tr class="med-presc-row" data-index="${currentIdx}" id="med-presc-row-${currentIdx}">
-                    <td>
-                        <select name="medicines[${currentIdx}][medicine_id]" class="form-control form-control-sm select-searchable select-med font-weight-bold" data-index="${currentIdx}" data-search-placeholder="🔍 Ketik nama obat...">
-                            ${medicinesOptionsHtml}
-                        </select>
-                        <div class="stock-warning-container mt-1" id="stock-warning-${currentIdx}" style="display:none;"></div>
-                    </td>
-                    <td>
-                        <input type="number" name="medicines[${currentIdx}][qty]" class="form-control form-control-sm text-center font-weight-bold input-qty" data-index="${currentIdx}" placeholder="Qty" min="1" value="1">
-                    </td>
-                    <td class="text-right text-muted text-xs pt-2 font-weight-bold" id="lbl-unitprice-${currentIdx}">
-                        Rp 0
-                    </td>
-                    <td class="text-right font-weight-bold text-teal text-xs pt-2" id="lbl-subtotal-${currentIdx}">
-                        Rp 0
-                    </td>
-                    <td>
-                        <input type="text" name="medicines[${currentIdx}][dosage]" class="form-control form-control-sm input-dosage" list="dosage-suggestions" placeholder="Contoh: 3 x 1 tablet sesudah makan">
-                    </td>
-                    <td class="text-center">
-                        <button type="button" class="btn btn-outline-danger btn-xs remove-row" title="Hapus Baris"><i class="fas fa-trash"></i></button>
-                    </td>
-                </tr>
-            `;
-            $('#prescription-table tbody').append(row);
+            const currentIdx = window.soapMedicineRowCount;
+            $('#prescription-table tbody').append(buildSoapMedicineRowHtml(currentIdx, null));
             if (window.initSearchableSelects) {
                 window.initSearchableSelects($(`#med-presc-row-${currentIdx}`));
             }
-            medicineRowCount++;
+            window.soapMedicineRowCount++;
         });
 
         // Remove row
@@ -1984,8 +2257,8 @@
                     }
 
                     histHtml += `
-                        <div class="card bg-white border mb-3" style="border: 1px solid #e2e8f0 !important;">
-                            <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center" style="border-bottom: 1px solid #e2e8f0;">
+                        <div class="card ehr-history-card mb-3">
+                            <div class="card-header py-2 d-flex justify-content-between align-items-center">
                                 <span class="font-weight-bold text-dark text-sm"><i class="fas fa-calendar-alt text-teal mr-1"></i> Kunjungan: ${h.visit_date} (${h.polyclinic_name || 'Layanan Medis'})</span>
                                 <span class="badge badge-secondary font-weight-normal">Dokter: ${h.doctor_name || '-'}</span>
                             </div>
@@ -2054,6 +2327,22 @@
                 resetLiveSoapPanels();
             }
 
+            // Pre-fill SOAP & e-Resep sebelumnya (jika sudah pernah diisi atau dikembalikan farmasi untuk revisi)
+            const cachedDraft = (window.soapDraftsData && window.soapDraftsData[id]) ? window.soapDraftsData[id] : null;
+            window.applySoapDraftToForm(id, cachedDraft, tr, $item);
+
+            const isRev = String($item.attr('data-presc-status') || '').toLowerCase() === 'revision';
+            if (isRev || !cachedDraft) {
+                $.getJSON('<?= base_url("klinik/visit-soap-json") ?>/' + id, function(res) {
+                    if (res && res.status === 'success' && res.data) {
+                        window.soapDraftsData[id] = res.data;
+                        if (String($('.input-visit-id').val()) === String(id)) {
+                            window.applySoapDraftToForm(id, res.data, tr, $item);
+                        }
+                    }
+                });
+            }
+
             // Activate Doctor's SOAP tab by default
             $('#tab-btn-soap').trigger('click');
 
@@ -2061,6 +2350,74 @@
                 window.initSearchableSelects($('#prescription-table'));
             }
         };
+
+        $('#btn-jump-to-eresep').on('click', function() {
+            const $target = $('#eresep-section-card');
+            if ($target.length) {
+                $('html, body').animate({ scrollTop: $target.offset().top - 80 }, 300);
+            }
+        });
+
+        $('#btn-load-racik-to-canvas').on('click', function() {
+            const imgUrl = $('#existing-racik-img').attr('src');
+            if (imgUrl && typeof window.loadImageToSoapRacikCanvas === 'function') {
+                window.loadImageToSoapRacikCanvas(imgUrl);
+                $('#clear_existing_racik').val('0');
+                if (typeof toastr !== 'undefined') {
+                    toastr.info('Gambar resep racik sebelumnya dimuat ke kanvas. Silakan coret/tambahkan revisi.');
+                }
+            }
+        });
+
+        $('#btn-toggle-clear-existing-racik').on('click', function() {
+            const isCleared = ($('#clear_existing_racik').val() === '1');
+            if (isCleared) {
+                $('#clear_existing_racik').val('0');
+                $('#existing-racik-state-badge').removeClass('badge-danger').addClass('badge-info').text('Tetap Dilampirkan');
+                $(this).removeClass('btn-outline-secondary').addClass('btn-outline-danger').html('<i class="fas fa-times mr-1"></i> Lepas Lampiran Racik Lama');
+            } else {
+                $('#clear_existing_racik').val('1');
+                $('#existing-racik-state-badge').removeClass('badge-info').addClass('badge-danger').text('Akan Dilepas Saat Simpan');
+                $(this).removeClass('btn-outline-danger').addClass('btn-outline-secondary').html('<i class="fas fa-undo mr-1"></i> Pertahankan Lampiran Lama');
+            }
+        });
+
+        // Perluas / Normal Cockpit SOAP (sinkron dengan /apotek/resep)
+        $('#btn-toggle-expand-soap').on('click', function() {
+            const $qCol = $('#soap-queue-col');
+            const $wCol = $('#soap-workspace-col');
+            const isExpanded = $wCol.hasClass('col-12');
+            if (isExpanded) {
+                $qCol.show();
+                $wCol.removeClass('col-12').addClass('col-lg-9 col-md-8');
+                $(this).find('i').removeClass('fa-compress-alt').addClass('fa-expand-alt');
+                $(this).find('span').text('Perluas');
+            } else {
+                $qCol.hide();
+                $wCol.removeClass('col-lg-9 col-md-8').addClass('col-12');
+                $(this).find('i').removeClass('fa-expand-alt').addClass('fa-compress-alt');
+                $(this).find('span').text('Tampilkan Antrean');
+            }
+            setTimeout(function() { $(window).trigger('resize'); }, 60);
+        });
+
+        // Lipat / Buka Kanvas Resep Racik
+        $('#btn-toggle-racik-collapse-soap').on('click', function() {
+            const $pad = $('#racik-pad-wrapper');
+            const willHide = $pad.is(':visible');
+            $pad.slideToggle(150, function() {
+                if (!willHide) {
+                    $(window).trigger('resize');
+                }
+            });
+            if (willHide) {
+                $(this).find('i').removeClass('fa-chevron-up').addClass('fa-chevron-down');
+                $(this).find('span').text('Buka Kanvas Racik');
+            } else {
+                $(this).find('i').removeClass('fa-chevron-down').addClass('fa-chevron-up');
+                $(this).find('span').text('Lipat Kanvas Racik');
+            }
+        });
 
         // Delegated Click Patient Queue Item
         $(document).on('click', '.visit-item', function(e) {
@@ -2782,6 +3139,369 @@
                 }
             }, 300);
         <?php endif; endif; ?>
+
+        // =========================================================================
+        // KANVAS TULIS RESEP OBAT RACIK (IPAD PEN / STYLUS / TOUCH / MOUSE)
+        // =========================================================================
+        (function initRacikCanvas() {
+            const canvas = document.getElementById('racik-canvas');
+            const wrapper = document.getElementById('racik-pad-wrapper');
+            const anchor = document.getElementById('racik-pad-anchor');
+            const scrollBox = document.getElementById('racik-paper-scroll-box');
+            if (!canvas || !wrapper || !scrollBox) return;
+            const ctx = canvas.getContext('2d');
+            const $input = $('#racik_image_data');
+            const $status = $('#racik-canvas-status');
+            const $heightBadge = $('#racik-height-badge');
+            const $form = $('#form-soap-doctor');
+
+            const DEFAULT_HEIGHT = 380;
+            const GROW_STEP = 240;
+            const MAX_HEIGHT = 2800;
+            const AUTO_GROW_THRESHOLD = 80;
+
+            let drawing = false;
+            let penColor = '#0f172a';
+            let penSize = 3;
+            let strokes = [];
+            let currentStroke = null;
+            let bgImage = null;
+            let bgDrawMetrics = null;
+            let canvasLogicalHeight = DEFAULT_HEIGHT;
+            let isFullscreen = false;
+            let fingerPanOnly = false;
+            let resizingDrag = false;
+            let resizeStartY = 0;
+            let resizeStartHeight = DEFAULT_HEIGHT;
+
+            function getContentBounds() {
+                let maxX = 0;
+                let maxY = 0;
+                if (bgDrawMetrics) {
+                    maxX = Math.max(maxX, bgDrawMetrics.w || 0);
+                    maxY = Math.max(maxY, bgDrawMetrics.h || 0);
+                }
+                strokes.forEach(function(st) {
+                    if (!st.points) return;
+                    st.points.forEach(function(pt) {
+                        if (pt.x > maxX) maxX = pt.x;
+                        if (pt.y > maxY) maxY = pt.y;
+                    });
+                });
+                return { maxX: maxX, maxY: maxY };
+            }
+
+            function applyCanvasCssDimensions() {
+                const containerW = Math.max(scrollBox.clientWidth || 0, 300);
+                const bounds = getContentBounds();
+                const targetWidth = Math.max(containerW, Math.ceil(bounds.maxX + 40));
+                canvas.style.width = (targetWidth > containerW) ? (targetWidth + 'px') : '100%';
+                canvas.style.height = canvasLogicalHeight + 'px';
+                if ($heightBadge.length) {
+                    $heightBadge.text(canvasLogicalHeight + 'px');
+                }
+            }
+
+            function resizeCanvas() {
+                applyCanvasCssDimensions();
+                const rect = canvas.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                let dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const maxPixels = 12000000;
+                if (rect.width * rect.height * dpr * dpr > maxPixels) {
+                    dpr = Math.max(1, Math.sqrt(maxPixels / (rect.width * rect.height)));
+                }
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                redrawAll();
+            }
+
+            function redrawAll() {
+                const rect = canvas.getBoundingClientRect();
+                const w = rect.width || canvas.width;
+                const h = rect.height || canvas.height;
+                ctx.clearRect(0, 0, w, h);
+                // White-cream paper background so exported PNG is crisp and legible
+                ctx.fillStyle = '#fffefb';
+                ctx.fillRect(0, 0, w, h);
+
+                // Subtle clinical ruled paper guide lines (helps neat iPad handwriting)
+                ctx.save();
+                ctx.strokeStyle = 'rgba(13, 148, 136, 0.10)';
+                ctx.lineWidth = 1;
+                for (let y = 36; y < h; y += 36) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y + 0.5);
+                    ctx.lineTo(w, y + 0.5);
+                    ctx.stroke();
+                }
+                ctx.strokeStyle = 'rgba(220, 38, 38, 0.14)';
+                ctx.beginPath();
+                ctx.moveTo(44.5, 0);
+                ctx.lineTo(44.5, h);
+                ctx.stroke();
+                ctx.restore();
+
+                if (bgImage && bgImage.naturalWidth > 0 && bgImage.naturalHeight > 0) {
+                    const scale = Math.min(1, w / bgImage.naturalWidth);
+                    const dw = bgImage.naturalWidth * scale;
+                    const dh = bgImage.naturalHeight * scale;
+                    const dx = Math.max(0, (w - dw) / 2);
+                    const dy = 0;
+                    bgDrawMetrics = { w: dx + dw, h: dy + dh };
+                    ctx.drawImage(bgImage, dx, dy, dw, dh);
+                } else {
+                    bgDrawMetrics = null;
+                }
+
+                strokes.forEach(function(st) {
+                    if (!st.points || st.points.length === 0) return;
+                    ctx.strokeStyle = st.color;
+                    ctx.lineWidth = st.size;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(st.points[0].x, st.points[0].y);
+                    for (let i = 1; i < st.points.length; i++) {
+                        ctx.lineTo(st.points[i].x, st.points[i].y);
+                    }
+                    if (st.points.length === 1) {
+                        ctx.lineTo(st.points[0].x + 0.1, st.points[0].y + 0.1);
+                    }
+                    ctx.stroke();
+                });
+            }
+
+            function syncExport() {
+                if (strokes.length === 0 && !bgImage) {
+                    $input.val('');
+                    $status.removeClass('badge-teal').addClass('badge-secondary').text('Kosong');
+                } else {
+                    $input.val(canvas.toDataURL('image/png'));
+                    $status.removeClass('badge-secondary').addClass('badge-teal').text(bgImage ? ('Revisi (' + strokes.length + ' goresan baru)') : ('Tersimpan (' + strokes.length + ' goresan)'));
+                }
+            }
+
+            function setFullscreenMode(enable) {
+                isFullscreen = Boolean(enable);
+                const $btn = $('#btn-racik-toggle-fullscreen');
+                if (isFullscreen) {
+                    if (wrapper.parentNode !== document.body) {
+                        document.body.appendChild(wrapper);
+                    }
+                    wrapper.classList.add('racik-pad-fullscreen');
+                    document.body.classList.add('racik-fullscreen-lock');
+                    const minFsHeight = Math.max(DEFAULT_HEIGHT, Math.min(MAX_HEIGHT, window.innerHeight - 190));
+                    if (canvasLogicalHeight < minFsHeight) {
+                        canvasLogicalHeight = minFsHeight;
+                    }
+                    $btn.removeClass('btn-outline-teal').addClass('btn-teal').html('<i class="fas fa-compress-alt mr-1"></i> <span>Selesai &amp; Kembali ke SOAP</span>');
+                } else {
+                    wrapper.classList.remove('racik-pad-fullscreen');
+                    document.body.classList.remove('racik-fullscreen-lock');
+                    if (anchor && anchor.parentNode) {
+                        anchor.parentNode.insertBefore(wrapper, anchor.nextSibling);
+                    }
+                    const b = getContentBounds();
+                    if (b.maxY === 0 && !bgImage) {
+                        canvasLogicalHeight = DEFAULT_HEIGHT;
+                    } else {
+                        canvasLogicalHeight = Math.max(DEFAULT_HEIGHT, Math.min(MAX_HEIGHT, Math.max(canvasLogicalHeight, Math.ceil((b.maxY + 90) / 40) * 40)));
+                    }
+                    $btn.removeClass('btn-teal').addClass('btn-outline-teal').html('<i class="fas fa-expand-alt mr-1"></i> <span>Perluas Area Tulis</span>');
+                }
+                setTimeout(resizeCanvas, 30);
+            }
+
+            window.resetSoapRacikCanvas = function() {
+                if (isFullscreen) setFullscreenMode(false);
+                strokes = [];
+                bgImage = null;
+                bgDrawMetrics = null;
+                canvasLogicalHeight = DEFAULT_HEIGHT;
+                resizeCanvas();
+                syncExport();
+            };
+
+            window.loadImageToSoapRacikCanvas = function(imgUrl) {
+                if (!imgUrl) return;
+                const img = new Image();
+                img.onload = function() {
+                    const containerW = Math.max(scrollBox.clientWidth || 0, 800);
+                    const neededH = Math.round(img.naturalHeight * Math.min(1, containerW / Math.max(1, img.naturalWidth)));
+                    canvasLogicalHeight = Math.min(MAX_HEIGHT, Math.max(canvasLogicalHeight, DEFAULT_HEIGHT, neededH + 40));
+                    bgImage = img;
+                    strokes = [];
+                    resizeCanvas();
+                    syncExport();
+                };
+                img.src = imgUrl;
+            };
+
+            function getPoint(e) {
+                const rect = canvas.getBoundingClientRect();
+                return {
+                    x: e.clientX - rect.left,
+                    y: e.clientY - rect.top
+                };
+            }
+
+            canvas.addEventListener('pointerdown', function(e) {
+                if (fingerPanOnly && e.pointerType === 'touch') return;
+                if (e.button !== 0 && e.pointerType === 'mouse') return;
+                e.preventDefault();
+                canvas.setPointerCapture(e.pointerId);
+                drawing = true;
+                const pt = getPoint(e);
+                currentStroke = { color: penColor, size: penSize, points: [pt] };
+                strokes.push(currentStroke);
+                redrawAll();
+            });
+
+            canvas.addEventListener('pointermove', function(e) {
+                if (!drawing || !currentStroke) return;
+                e.preventDefault();
+                const pt = getPoint(e);
+                currentStroke.points.push(pt);
+                const pts = currentStroke.points;
+                const n = pts.length;
+                ctx.strokeStyle = currentStroke.color;
+                ctx.lineWidth = currentStroke.size;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(pts[n - 2].x, pts[n - 2].y);
+                ctx.lineTo(pts[n - 1].x, pts[n - 1].y);
+                ctx.stroke();
+            });
+
+            function finishStroke() {
+                if (!drawing) return;
+                drawing = false;
+                currentStroke = null;
+                const bounds = getContentBounds();
+                if (bounds.maxY >= (canvasLogicalHeight - AUTO_GROW_THRESHOLD) && canvasLogicalHeight < MAX_HEIGHT) {
+                    canvasLogicalHeight = Math.min(MAX_HEIGHT, Math.max(canvasLogicalHeight + GROW_STEP, Math.ceil(bounds.maxY + GROW_STEP)));
+                    resizeCanvas();
+                }
+                syncExport();
+            }
+
+            canvas.addEventListener('pointerup', finishStroke);
+            canvas.addEventListener('pointercancel', finishStroke);
+
+            $('.racik-color-btn').on('click', function() {
+                $('.racik-color-btn').removeClass('active');
+                $(this).addClass('active');
+                penColor = $(this).data('color') || '#0f172a';
+            });
+
+            $('#racik-pen-size').on('change', function() {
+                penSize = parseInt($(this).val(), 10) || 3;
+            });
+
+            $('#btn-racik-touch-mode').on('click', function() {
+                fingerPanOnly = !fingerPanOnly;
+                if (fingerPanOnly) {
+                    canvas.style.touchAction = 'pan-y';
+                    $(this).removeClass('btn-outline-secondary').addClass('btn-outline-info')
+                           .html('<i class="fas fa-hand-paper mr-1"></i> <span>Sentuh: Geser Kertas (Pen Tetap Tulis)</span>');
+                } else {
+                    canvas.style.touchAction = 'none';
+                    $(this).removeClass('btn-outline-info').addClass('btn-outline-secondary')
+                           .html('<i class="fas fa-pen mr-1"></i> <span>Sentuh: Tulis</span>');
+                }
+            });
+
+            $('#btn-racik-undo').on('click', function() {
+                if (strokes.length > 0) {
+                    strokes.pop();
+                    redrawAll();
+                    syncExport();
+                }
+            });
+
+            $('#btn-racik-clear').on('click', function() {
+                strokes = [];
+                bgImage = null;
+                bgDrawMetrics = null;
+                redrawAll();
+                syncExport();
+            });
+
+            $('#btn-racik-add-height').on('click', function() {
+                if (canvasLogicalHeight >= MAX_HEIGHT) {
+                    if (typeof toastr !== 'undefined') toastr.info('Panjang maksimum area tulis (' + MAX_HEIGHT + 'px) telah tercapai.');
+                    return;
+                }
+                canvasLogicalHeight = Math.min(MAX_HEIGHT, canvasLogicalHeight + GROW_STEP);
+                resizeCanvas();
+                syncExport();
+                scrollBox.scrollTop = Math.min(scrollBox.scrollHeight, scrollBox.scrollTop + 160);
+            });
+
+            $('#btn-racik-fit-height').on('click', function() {
+                const b = getContentBounds();
+                const minNeeded = isFullscreen ? Math.max(DEFAULT_HEIGHT, window.innerHeight - 190) : DEFAULT_HEIGHT;
+                canvasLogicalHeight = Math.max(minNeeded, Math.min(MAX_HEIGHT, Math.ceil((b.maxY + 90) / 40) * 40));
+                resizeCanvas();
+                syncExport();
+            });
+
+            $('#btn-racik-toggle-fullscreen').on('click', function() {
+                if (!isFullscreen) {
+                    $('#racik-pad-wrapper').show();
+                    $('#btn-toggle-racik-collapse-soap').find('i').removeClass('fa-chevron-down').addClass('fa-chevron-up');
+                    $('#btn-toggle-racik-collapse-soap').find('span').text('Lipat Kanvas Racik');
+                }
+                setFullscreenMode(!isFullscreen);
+            });
+
+            $(document).on('keydown.racikFullscreen', function(e) {
+                if (e.key === 'Escape' && isFullscreen) {
+                    setFullscreenMode(false);
+                }
+            });
+
+            const resizeHandle = document.getElementById('racik-resize-handle');
+            if (resizeHandle) {
+                resizeHandle.addEventListener('pointerdown', function(e) {
+                    e.preventDefault();
+                    resizeHandle.setPointerCapture(e.pointerId);
+                    resizingDrag = true;
+                    resizeStartY = e.clientY;
+                    resizeStartHeight = canvasLogicalHeight;
+                });
+                resizeHandle.addEventListener('pointermove', function(e) {
+                    if (!resizingDrag) return;
+                    const dy = e.clientY - resizeStartY;
+                    const minAllowed = Math.max(DEFAULT_HEIGHT, Math.ceil(getContentBounds().maxY + 60));
+                    const nextH = Math.max(minAllowed, Math.min(MAX_HEIGHT, Math.round(resizeStartHeight + dy)));
+                    if (nextH !== canvasLogicalHeight) {
+                        canvasLogicalHeight = nextH;
+                        resizeCanvas();
+                    }
+                });
+                function stopResizeDrag() {
+                    if (!resizingDrag) return;
+                    resizingDrag = false;
+                    syncExport();
+                }
+                resizeHandle.addEventListener('pointerup', stopResizeDrag);
+                resizeHandle.addEventListener('pointercancel', stopResizeDrag);
+            }
+
+            $form.on('submit', function() {
+                syncExport();
+                if (isFullscreen) {
+                    setFullscreenMode(false);
+                }
+            });
+
+            setTimeout(resizeCanvas, 200);
+            $(window).on('resize', resizeCanvas);
+        })();
     });
 </script>
 <?= $this->endSection() ?>

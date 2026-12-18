@@ -68,12 +68,15 @@ body.dark-mode .modal-content {
             </li>
         </ul>
     </div>
-    <div class="d-flex align-items-center mt-2 mt-md-0">
-        <button class="btn btn-outline-teal btn-sm font-weight-bold mr-2 shadow-xs" type="button" data-toggle="collapse" data-target="#guideDoubleEntry" aria-expanded="true" aria-controls="guideDoubleEntry">
+    <div class="d-flex align-items-center mt-2 mt-md-0" style="gap: 6px;">
+        <button class="btn btn-outline-teal btn-sm font-weight-bold shadow-xs" type="button" data-toggle="collapse" data-target="#guideDoubleEntry" aria-expanded="true" aria-controls="guideDoubleEntry">
             <i class="fas fa-book-open-reader mr-1"></i> <span id="guideBtnText">Panduan Cara Baca Jurnal</span>
         </button>
         <button class="btn btn-teal btn-sm font-weight-bold shadow-xs" data-toggle="modal" data-target="#journalModal">
             <i class="fas fa-plus mr-1"></i> Input Jurnal Manual
+        </button>
+        <button type="button" class="btn btn-outline-teal btn-sm font-weight-bold shadow-xs" id="btnOpenAccountingDrawer" title="Pengaturan Modul Akuntansi & Jurnal">
+            <i class="fas fa-sliders mr-1"></i> Pengaturan Modul
         </button>
     </div>
 </div>
@@ -479,5 +482,48 @@ body.dark-mode .modal-content {
         });
     }
 </script>
+<?= view('partials/module_left_drawer', [
+    'drawerId'        => 'accountingSettingsDrawer',
+    'drawerTitle'     => 'Pengaturan Akuntansi & Jurnal',
+    'drawerSubtitle'  => 'Jurnal otomatis, kunci tutup buku & periode akuntansi',
+    'triggerSelector' => '#btnOpenAccountingDrawer',
+    'quickLinks'      => [
+        ['label' => 'Bagan Akun (COA)', 'url' => 'accounting/coa', 'icon' => 'fa-book-bookmark'],
+        ['label' => 'Aturan Jurnal', 'url' => 'accounting/aturan-jurnal', 'icon' => 'fa-sliders'],
+        ['label' => 'Setup Saldo Awal', 'url' => 'accounting/saldo-awal', 'icon' => 'fa-scale-balanced'],
+        ['label' => '5 Laporan Keuangan', 'url' => 'accounting/laporan', 'icon' => 'fa-chart-pie'],
+    ],
+    'fields' => [
+        [
+            'key'     => 'accounting_auto_journal',
+            'label'   => 'Posting Jurnal Otomatis (JournalEngine)',
+            'type'    => 'select',
+            'default' => 'true',
+            'options' => [
+                'true'  => 'Aktif (Semua transaksi otomatis dijurnal)',
+                'false' => 'Non-Aktif (Posting manual)',
+            ],
+        ],
+        [
+            'key'     => 'accounting_lock_date',
+            'label'   => 'Tanggal Kunci Tutup Buku (Period Lock)',
+            'type'    => 'date',
+            'default' => '',
+            'help'    => 'Kosongkan jika tidak dikunci. Mencegah perubahan jurnal sebelum tanggal ini.',
+        ],
+        [
+            'key'     => 'accounting_fiscal_year_start',
+            'label'   => 'Bulan Awal Tahun Buku',
+            'type'    => 'select',
+            'default' => '01',
+            'options' => [
+                '01' => 'Januari (Kalender Penuh)',
+                '04' => 'April',
+                '07' => 'Juli',
+                '10' => 'Oktober',
+            ],
+        ],
+    ],
+]) ?>
 <?= $this->endSection() ?>
 

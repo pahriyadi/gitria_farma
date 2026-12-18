@@ -78,33 +78,18 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link font-weight-bold py-3 text-truncate" id="unit-bisnis-tab" data-toggle="pill" href="#unit-bisnis" role="tab">
-                                <i class="fas fa-boxes-stacked text-warning mr-1"></i> 4. Farmasi & Resto
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link font-weight-bold py-3 text-truncate" id="online-reg-tab" data-toggle="pill" href="#online-reg" role="tab">
-                                <i class="fas fa-calendar-check text-primary mr-1"></i> 5. Pendaftaran Online
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link font-weight-bold py-3 text-truncate" id="display-voice-tab" data-toggle="pill" href="#display-voice" role="tab">
-                                <i class="fas fa-bullhorn text-teal mr-1"></i> 6. Display TV & Voice
-                            </a>
-                        </li>
-                        <li class="nav-item">
                             <a class="nav-link font-weight-bold py-3 text-truncate" id="diagnostics-tab" data-toggle="pill" href="#diagnostics" role="tab">
-                                <i class="fas fa-server text-secondary mr-1"></i> 7. Diagnostik Sistem
+                                <i class="fas fa-server text-secondary mr-1"></i> 4. Diagnostik Sistem
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link font-weight-bold py-3 text-truncate" id="satusehat-tab" data-toggle="pill" href="#satusehat" role="tab">
-                                <i class="fas fa-heart-pulse text-danger mr-1"></i> 8. SATUSEHAT Kemenkes
+                                <i class="fas fa-heart-pulse text-danger mr-1"></i> 5. SATUSEHAT Kemenkes
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link font-weight-bold py-3 text-truncate" id="google-sso-tab" data-toggle="pill" href="#google-sso" role="tab">
-                                <i class="fab fa-google text-primary mr-1"></i> 9. Login Google
+                                <i class="fab fa-google text-primary mr-1"></i> 7. Login Google
                             </a>
                         </li>
                     </ul>
@@ -162,22 +147,15 @@
                             </div>
 
                             <div class="row">
-                                <div class="col-md-4 form-group mb-3">
+                                <div class="col-md-6 form-group mb-3">
                                     <label class="text-xs font-weight-bold text-dark">Nomor Izin Operasional Klinik (Dinkes/Kemenkes):</label>
                                     <input type="text" name="settings[clinic_license_number]" id="input-clinic-license" class="form-control form-control-sm font-weight-bold" value="<?= esc(clinic_setting('clinic_license_number')) ?>" placeholder="445/012/DINKES/2024">
                                     <small class="text-muted text-xs">Nomor registrasi perizinan resmi yang tertera pada lembar resep.</small>
                                 </div>
-                                <div class="col-md-4 form-group mb-3">
+                                <div class="col-md-6 form-group mb-3">
                                     <label class="text-xs font-weight-bold text-dark">Kode Fasilitas Kesehatan (Kode Faskes / SatuSehat):</label>
                                     <input type="text" name="settings[clinic_faskes_code]" id="input-clinic-faskes" class="form-control form-control-sm font-weight-bold text-teal" value="<?= esc(clinic_setting('clinic_faskes_code', '52040101')) ?>" placeholder="52040101">
-                                    <small class="text-muted text-xs">Digunakan untuk bridging BPJS P-Care dan integrasi SatuSehat Kemenkes.</small>
-                                </div>
-                                <div class="col-md-4 form-group mb-3">
-                                    <label class="text-xs font-weight-bold text-dark">Status Integrasi BPJS Kesehatan:</label>
-                                    <select name="settings[clinic_bpjs_active]" class="form-control form-control-sm font-weight-bold">
-                                        <option value="true" <?= clinic_setting('clinic_bpjs_active') === 'true' ? 'selected' : '' ?>>🟢 Aktif (Terintegrasi BPJS Kesehatan)</option>
-                                        <option value="false" <?= clinic_setting('clinic_bpjs_active') === 'false' ? 'selected' : '' ?>>⚪ Non-Aktif (Khusus Pasien Umum / Swasta)</option>
-                                    </select>
+                                    <small class="text-muted text-xs">Digunakan untuk bridging BPJS P-Care dan integrasi SatuSehat Kemenkes. Pengaturan BPJS, Pendaftaran Online, Display TV &amp; Voice kini berada di <a href="<?= base_url('klinik/pendaftaran') ?>" class="text-teal font-weight-bold">Modul Pendaftaran &amp; Antrean</a>.</small>
                                 </div>
                             </div>
 
@@ -454,247 +432,8 @@
                         <!-- ========================================================================= -->
                         <!-- TAB 4: PARAMETER FARMASI & RESTO POS -->
                         <!-- ========================================================================= -->
-                        <div class="tab-pane fade" id="unit-bisnis" role="tabpanel">
-                            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-                                <div>
-                                    <h5 class="font-weight-bold text-dark mb-0"><i class="fas fa-boxes-stacked text-warning mr-2"></i>Parameter Operasional Farmasi & Restoran</h5>
-                                    <small class="text-muted">Kelola batas stok kritis apotek, margin keuntungan obat standar, pajak penjualan, dan integrasi kasir resto rawat inap.</small>
-                                </div>
-                            </div>
-
-                            <div class="card border rounded p-3 mb-4 shadow-none bg-light">
-                                <h6 class="font-weight-bold text-success mb-3"><i class="fas fa-pills mr-1"></i> Regulasi Farmasi & Apotek</h6>
-                                <div class="row">
-                                    <div class="col-md-4 form-group mb-2">
-                                        <label class="text-xs font-weight-bold text-dark">Batas Notifikasi Stok Kritis:</label>
-                                        <div class="input-group input-group-sm">
-                                            <input type="number" name="settings[pharmacy_min_stock_alert]" class="form-control font-weight-bold" value="<?= esc(clinic_setting('pharmacy_min_stock_alert', '10')) ?>" min="0">
-                                            <div class="input-group-append">
-                                                <span class="input-group-text font-weight-bold">Unit / Box</span>
-                                            </div>
-                                        </div>
-                                        <small class="text-muted text-xs">Pemicu warna merah dan alert stok menipis pada katalog obat.</small>
-                                    </div>
-                                    <div class="col-md-4 form-group mb-2">
-                                        <label class="text-xs font-weight-bold text-dark">Margin Keuntungan Standar Obat:</label>
-                                        <div class="input-group input-group-sm">
-                                            <input type="number" name="settings[pharmacy_profit_margin_percent]" class="form-control font-weight-bold" value="<?= esc(clinic_setting('pharmacy_profit_margin_percent', '20')) ?>" min="0">
-                                            <div class="input-group-append">
-                                                <span class="input-group-text font-weight-bold">%</span>
-                                            </div>
-                                        </div>
-                                        <small class="text-muted text-xs">Persentase markup default dari harga beli HPP obat.</small>
-                                    </div>
-                                    <div class="col-md-4 form-group mb-2">
-                                        <label class="text-xs font-weight-bold text-dark">Pajak Penjualan Obat (PPN):</label>
-                                        <div class="input-group input-group-sm">
-                                            <input type="number" name="settings[pharmacy_tax_percent]" class="form-control font-weight-bold" value="<?= esc(clinic_setting('pharmacy_tax_percent', '10')) ?>" min="0">
-                                            <div class="input-group-append">
-                                                <span class="input-group-text font-weight-bold">%</span>
-                                            </div>
-                                        </div>
-                                        <small class="text-muted text-xs">Diterapkan pada invoice kwitansi penjualan obat kasir.</small>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="card border rounded p-3 shadow-none bg-light">
-                                <h6 class="font-weight-bold text-warning mb-3"><i class="fas fa-utensils mr-1"></i> Parameter POS Restoran & Nutrisi Gizi</h6>
-                                <div class="row">
-                                    <div class="col-md-4 form-group mb-2">
-                                        <label class="text-xs font-weight-bold text-dark">Pajak Restoran (PB1 / Pajak Daerah):</label>
-                                        <div class="input-group input-group-sm">
-                                            <input type="number" name="settings[resto_tax_percent]" class="form-control font-weight-bold" value="<?= esc(clinic_setting('resto_tax_percent', '10')) ?>" min="0">
-                                            <div class="input-group-append">
-                                                <span class="input-group-text font-weight-bold">%</span>
-                                            </div>
-                                        </div>
-                                        <small class="text-muted text-xs">Pajak resto yang otomatis dihitung pada nota makanan/minuman.</small>
-                                    </div>
-                                    <div class="col-md-4 form-group mb-2">
-                                        <label class="text-xs font-weight-bold text-dark">Biaya Pelayanan (Service Charge):</label>
-                                        <div class="input-group input-group-sm">
-                                            <input type="number" name="settings[resto_service_charge_percent]" class="form-control font-weight-bold" value="<?= esc(clinic_setting('resto_service_charge_percent', '5')) ?>" min="0">
-                                            <div class="input-group-append">
-                                                <span class="input-group-text font-weight-bold">%</span>
-                                            </div>
-                                        </div>
-                                        <small class="text-muted text-xs">Biaya layanan pesanan makan di tempat (dine-in).</small>
-                                    </div>
-                                    <div class="col-md-4 form-group mb-2">
-                                        <label class="text-xs font-weight-bold text-dark">Pembebanan Billing Pasien Rawat Inap:</label>
-                                        <select name="settings[resto_auto_billing_inpatient]" class="form-control form-control-sm font-weight-bold">
-                                            <option value="true" <?= clinic_setting('resto_auto_billing_inpatient') === 'true' ? 'selected' : '' ?>>🟢 Otomatis Gabung Ke Billing Kasir Inap</option>
-                                            <option value="false" <?= clinic_setting('resto_auto_billing_inpatient') === 'false' ? 'selected' : '' ?>>⚪ Pisahkan Kasir Resto Mandiri</option>
-                                        </select>
-                                        <small class="text-muted text-xs">Integrasi pesanan makanan kamar langsung ke settlement pasien.</small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
                         <!-- ========================================================================= -->
-                        <!-- TAB 5: PENDAFTARAN ONLINE & JAM OPERASIONAL -->
-                        <!-- ========================================================================= -->
-                        <div class="tab-pane fade" id="online-reg" role="tabpanel">
-                            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-                                <div>
-                                    <h5 class="font-weight-bold text-dark mb-0"><i class="fas fa-calendar-check text-primary mr-2"></i>Pengaturan Jam Operasional & Status Pendaftaran Online</h5>
-                                    <small class="text-muted">Kontrol akses pasien untuk mendaftar antrean mandiri secara daring melalui portal publik klinik.</small>
-                                </div>
-                                <div>
-                                    <?php if (is_online_registration_open()): ?>
-                                        <span class="badge badge-success px-3 py-1 font-weight-bold"><i class="fas fa-door-open mr-1"></i> Pendaftaran Sedang DIBUKA</span>
-                                    <?php else: ?>
-                                        <span class="badge badge-danger px-3 py-1 font-weight-bold"><i class="fas fa-door-closed mr-1"></i> Pendaftaran Sedang DITUTUP</span>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-
-                            <div class="row">
-                                <div class="col-md-4 form-group mb-3">
-                                    <label class="text-xs font-weight-bold text-dark">Status Pendaftaran Online Mandiri: <span class="text-danger">*</span></label>
-                                    <select name="settings[online_registration_active]" class="form-control form-control-sm font-weight-bold">
-                                        <option value="true" <?= clinic_setting('online_registration_active', 'true') === 'true' ? 'selected' : '' ?>>🟢 Aktif (Buka Akses Pendaftaran)</option>
-                                        <option value="false" <?= clinic_setting('online_registration_active', 'true') === 'false' ? 'selected' : '' ?>>🔴 Non-Aktif (Tutup Akses Mandiri)</option>
-                                    </select>
-                                    <small class="text-muted text-xs">Gunakan tombol Non-Aktif jika ingin menutup kuota secara manual sewaktu-waktu.</small>
-                                </div>
-                                <div class="col-md-4 form-group mb-3">
-                                    <label class="text-xs font-weight-bold text-dark">Jam Buka Pendaftaran Online (WITA):</label>
-                                    <input type="time" name="settings[online_registration_open_time]" class="form-control form-control-sm font-weight-bold text-teal" value="<?= esc(clinic_setting('online_registration_open_time', '06:00')) ?>">
-                                    <small class="text-muted text-xs">Pasien hanya dapat mengambil nomor antrean mulai dari jam ini.</small>
-                                </div>
-                                <div class="col-md-4 form-group mb-3">
-                                    <label class="text-xs font-weight-bold text-dark">Jam Tutup Pendaftaran Online (WITA):</label>
-                                    <input type="time" name="settings[online_registration_close_time]" class="form-control form-control-sm font-weight-bold text-teal" value="<?= esc(clinic_setting('online_registration_close_time', '21:00')) ?>">
-                                    <small class="text-muted text-xs">Form pendaftaran otomatis terkunci setelah jam ini.</small>
-                                </div>
-                            </div>
-
-                            <div class="form-group mb-3">
-                                <label class="text-xs font-weight-bold text-dark">Pesan Pemberitahuan Saat Pendaftaran Ditutup:</label>
-                                <textarea name="settings[online_registration_closed_message]" class="form-control form-control-sm" rows="3" placeholder="Pendaftaran online saat ini sedang ditutup di luar jam operasional..."><?= esc(clinic_setting('online_registration_closed_message', 'Pendaftaran online saat ini sedang ditutup di luar jam operasional. Jam pendaftaran online dibuka setiap hari pukul 06.00 - 21.00 WITA. Untuk penanganan medis darurat 24 Jam atau pendaftaran via WhatsApp, silakan hubungi kontak resmi klinik kami.')) ?></textarea>
-                                <small class="text-muted text-xs">Pesan ini otomatis muncul di layar pasien apabila mereka mengakses form pendaftaran di luar jadwal.</small>
-                            </div>
-                        </div>
-
-                        <!-- ========================================================================= -->
-                        <!-- TAB 6: DISPLAY TV ANTREAN & VOICE CALLER -->
-                        <!-- ========================================================================= -->
-                        <div class="tab-pane fade" id="display-voice" role="tabpanel">
-                            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-                                <div>
-                                    <h5 class="font-weight-bold text-dark mb-0"><i class="fas fa-bullhorn text-teal mr-2"></i>Media Layar TV Antrean & Pemanggil Suara Otomatis</h5>
-                                    <small class="text-muted">Kustomisasi display media edukasi di ruang tunggu serta intonasi suara pemanggil antrean poliklinik & farmasi.</small>
-                                </div>
-                            </div>
-
-                            <!-- Display TV Antrean Section -->
-                            <div class="card border rounded p-3 mb-4 shadow-none bg-light">
-                                <h6 class="font-weight-bold text-teal mb-3"><i class="fas fa-tv mr-1"></i> Media Iklan / Video Layar Display Antrean TV</h6>
-                                <div class="row">
-                                    <div class="col-md-4 form-group mb-2">
-                                        <label class="text-xs font-weight-bold text-dark">Tipe Media Tampilan TV:</label>
-                                        <select name="settings[tv_media_type]" id="tv_media_type" class="form-control form-control-sm font-weight-bold">
-                                            <option value="slideshow" <?= clinic_setting('tv_media_type', 'slideshow') === 'slideshow' ? 'selected' : '' ?>>🖼️ Slideshow Edukasi Kesehatan & Poster</option>
-                                            <option value="youtube" <?= clinic_setting('tv_media_type', 'slideshow') === 'youtube' ? 'selected' : '' ?>>📺 Video Streaming YouTube</option>
-                                            <option value="local_video" <?= clinic_setting('tv_media_type', 'slideshow') === 'local_video' ? 'selected' : '' ?>>📁 Video Lokal Offline (.MP4)</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-4 form-group mb-2">
-                                        <label class="text-xs font-weight-bold text-dark">ID / Link Video YouTube:</label>
-                                        <input type="text" name="settings[tv_youtube_id]" class="form-control form-control-sm font-weight-bold" value="<?= esc(clinic_setting('tv_youtube_id', 'dQw4w9WgXcQ')) ?>" placeholder="dQw4w9WgXcQ atau URL lengkap">
-                                        <small class="text-muted text-xs">ID 11 karakter video edukasi di YouTube.</small>
-                                    </div>
-                                    <div class="col-md-4 form-group mb-2">
-                                        <label class="text-xs font-weight-bold text-dark">URL Video Lokal:</label>
-                                        <input type="text" name="settings[tv_video_url]" class="form-control form-control-sm" value="<?= esc(clinic_setting('tv_video_url', '')) ?>" placeholder="https://.../video.mp4">
-                                        <small class="text-muted text-xs">Diisi jika memilih media video lokal tersimpan.</small>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Voice Synthesizer Section -->
-                            <div class="card border rounded p-3 shadow-none bg-light">
-                                <h6 class="font-weight-bold text-dark mb-3"><i class="fas fa-volume-high text-teal mr-1"></i> Konfigurasi Artikulasi Suara Pemanggil Antrean</h6>
-                                
-                                <div class="row">
-                                    <div class="col-md-6 form-group mb-3">
-                                        <label class="text-xs font-weight-bold text-dark">Karakter Suara Panggilan (Voice Gender): <span class="text-danger">*</span></label>
-                                        <select name="settings[voice_gender]" id="voice-setting-gender" class="form-control form-control-sm font-weight-bold">
-                                            <option value="female" <?= clinic_setting('voice_gender', 'female') === 'female' ? 'selected' : '' ?>>👩 Suara Perempuan (Ramah, Hangat, & Jelas - Standar Rekomendasi)</option>
-                                            <option value="male" <?= clinic_setting('voice_gender', 'female') === 'male' ? 'selected' : '' ?>>👨 Suara Laki-Laki (Tegas, Berwibawa, & Jelas)</option>
-                                            <option value="auto" <?= clinic_setting('voice_gender', 'female') === 'auto' ? 'selected' : '' ?>>🤖 Otomatis Sistem (Default Bahasa Indonesia Browser)</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6 form-group mb-3">
-                                        <label class="text-xs font-weight-bold text-dark">Melodi Notifikasi Chime Panggilan: <span class="text-danger">*</span></label>
-                                        <select name="settings[voice_chime_type]" id="voice-setting-chime" class="form-control form-control-sm font-weight-bold">
-                                            <option value="hospital_2tone" <?= clinic_setting('voice_chime_type', 'hospital_2tone') === 'hospital_2tone' ? 'selected' : '' ?>>🔔 Chime Rumah Sakit 2-Tone (Klasik E5 &rarr; C5 - Standar RS)</option>
-                                            <option value="modern_3tone" <?= clinic_setting('voice_chime_type', 'hospital_2tone') === 'modern_3tone' ? 'selected' : '' ?>>🎵 Chime Modern 3-Tone (Harmonik C5 &rarr; E5 &rarr; G5)</option>
-                                            <option value="airport_4tone" <?= clinic_setting('voice_chime_type', 'hospital_2tone') === 'airport_4tone' ? 'selected' : '' ?>>📢 Ding-Dong Bandara 4-Tone (Mayor C5 &rarr; E5 &rarr; G5 &rarr; C6)</option>
-                                            <option value="soft_bell" <?= clinic_setting('voice_chime_type', 'hospital_2tone') === 'soft_bell' ? 'selected' : '' ?>>🛎️ Soft Bell / Ting Lembut (F5 Minimalis Poliklinik)</option>
-                                            <option value="none" <?= clinic_setting('voice_chime_type', 'hospital_2tone') === 'none' ? 'selected' : '' ?>>🔕 Tanpa Chime (Langsung Suara Panggilan)</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="col-md-4 form-group mb-3">
-                                        <label class="text-xs font-weight-bold text-dark">Kecepatan Artikulasi (Speed / Rate):</label>
-                                        <select name="settings[voice_rate]" id="voice-setting-rate" class="form-control form-control-sm font-weight-bold">
-                                            <option value="0.75" <?= clinic_setting('voice_rate', '0.85') == '0.75' ? 'selected' : '' ?>>0.75x &mdash; Lambat (Sangat Santai & Jelas)</option>
-                                            <option value="0.85" <?= clinic_setting('voice_rate', '0.85') == '0.85' ? 'selected' : '' ?>>0.85x &mdash; Standar Pelayanan Medis (Rekomendasi)</option>
-                                            <option value="0.95" <?= clinic_setting('voice_rate', '0.85') == '0.95' ? 'selected' : '' ?>>0.95x &mdash; Sedang Normal</option>
-                                            <option value="1.0" <?= clinic_setting('voice_rate', '0.85') == '1.0' ? 'selected' : '' ?>>1.00x &mdash; Kecepatan Penuh Natural</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-4 form-group mb-3">
-                                        <label class="text-xs font-weight-bold text-dark">Tinggi-Rendah Nada Suara (Pitch):</label>
-                                        <select name="settings[voice_pitch]" id="voice-setting-pitch" class="form-control form-control-sm font-weight-bold">
-                                            <option value="0.85" <?= clinic_setting('voice_pitch', '1.0') == '0.85' ? 'selected' : '' ?>>0.85 &mdash; Bass / Berat & Berwibawa</option>
-                                            <option value="1.0" <?= clinic_setting('voice_pitch', '1.0') == '1.0' ? 'selected' : '' ?>>1.00 &mdash; Nada Natural Seimbang</option>
-                                            <option value="1.15" <?= clinic_setting('voice_pitch', '1.0') == '1.15' ? 'selected' : '' ?>>1.15 &mdash; Tinggi / Lembut & Ramah</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-4 form-group mb-3">
-                                        <label class="text-xs font-weight-bold text-dark">Volume Suara Output:</label>
-                                        <select name="settings[voice_volume]" id="voice-setting-volume" class="form-control form-control-sm font-weight-bold">
-                                            <option value="1.0" <?= clinic_setting('voice_volume', '1.0') == '1.0' ? 'selected' : '' ?>>100% &mdash; Maksimal Jernih</option>
-                                            <option value="0.8" <?= clinic_setting('voice_volume', '1.0') == '0.8' ? 'selected' : '' ?>>80% &mdash; Sedang Optimal</option>
-                                            <option value="0.6" <?= clinic_setting('voice_volume', '1.0') == '0.6' ? 'selected' : '' ?>>60% &mdash; Lembut / Tenang</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <!-- Live Playground Testing Box -->
-                                <div class="card p-3 border rounded shadow-none bg-white mt-2">
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="font-weight-bold text-dark text-xs"><i class="fas fa-play-circle text-teal mr-1"></i> Uji Coba Suara & Nada Panggilan Langsung (Live Audio Preview)</span>
-                                        <span class="badge badge-pill badge-info text-xs font-weight-normal px-2 py-1"><i class="fas fa-headphones mr-1"></i> Tes di Speaker Browser Anda</span>
-                                    </div>
-                                    <div class="form-group mb-2">
-                                        <input type="text" id="voice-test-text" class="form-control form-control-sm font-weight-bold text-teal" value="Nomor antrean A, nol nol satu, atas nama Budi Santoso, silakan menuju ke Loket Pelayanan Farmasi. Terima kasih.">
-                                        <small class="text-muted text-xs">Ubah teks contoh di atas jika ingin mendengarkan variasi kombinasi kalimat lain.</small>
-                                    </div>
-                                    <div class="d-flex flex-wrap gap-2">
-                                        <button type="button" id="btn-test-full-voice" class="btn btn-teal btn-sm font-weight-bold mr-2 mb-2 shadow-xs">
-                                            <i class="fas fa-volume-high mr-1"></i> 🔊 Uji Suara Panggilan Lengkap (Chime + Suara)
-                                        </button>
-                                        <button type="button" id="btn-test-chime-only" class="btn btn-outline-info btn-sm font-weight-bold mr-2 mb-2 shadow-xs">
-                                            <i class="fas fa-bell mr-1"></i> 🔔 Uji Melodi Chime Saja
-                                        </button>
-                                        <button type="button" id="btn-stop-audio-test" class="btn btn-outline-secondary btn-sm font-weight-bold mb-2 shadow-xs">
-                                            <i class="fas fa-stop mr-1"></i> Hentikan Audio
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- ========================================================================= -->
-                        <!-- TAB 7: DIAGNOSTIK & INFORMASI TEKNIS SISTEM -->
+                        <!-- TAB 4: DIAGNOSTIK & INFORMASI TEKNIS SISTEM -->
                         <!-- ========================================================================= -->
                         <div class="tab-pane fade" id="diagnostics" role="tabpanel">
                             <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">

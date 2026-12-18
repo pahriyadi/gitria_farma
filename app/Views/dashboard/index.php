@@ -28,6 +28,383 @@
 </div>
 
 <!-- ========================================================================= -->
+<!-- FASE 1: PETA ALUR KERJA INTERAKTIF & TUGAS HARI INI (BERANDA ALUR KERJA)   -->
+<!-- ========================================================================= -->
+<style>
+    body:not(.dark-mode) .workflow-map-card {
+        background: rgba(255, 254, 251, 0.34) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.65) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+    }
+    body:not(.dark-mode) .workflow-map-card .card-header,
+    body:not(.dark-mode) .workflow-map-card .card-body,
+    body:not(.dark-mode) .workflow-map-card .card-footer {
+        background-color: transparent !important;
+    }
+    body.dark-mode .workflow-map-card {
+        background: rgba(15, 23, 42, 0.55) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid rgba(212, 168, 67, 0.25) !important;
+        border-radius: 14px !important;
+    }
+    body.dark-mode .workflow-map-card .card-header,
+    body.dark-mode .workflow-map-card .card-body,
+    body.dark-mode .workflow-map-card .card-footer {
+        background-color: transparent !important;
+    }
+
+    .wf-flow-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 10px;
+        align-items: stretch;
+    }
+    @media (max-width: 1399.98px) {
+        .wf-flow-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 767.98px) {
+        .wf-flow-grid {
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+        }
+    }
+
+    .wf-step-tile {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 11px 12px;
+        border-radius: 12px !important;
+        background: rgba(255, 254, 251, 0.24) !important;
+        border: 1px solid rgba(212, 168, 67, 0.30) !important;
+        transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        text-decoration: none !important;
+        color: inherit;
+    }
+    .wf-step-tile:hover {
+        transform: translateY(-2px);
+        background: rgba(254, 243, 199, 0.36) !important;
+        border-color: rgba(13, 148, 136, 0.50) !important;
+        box-shadow: 0 6px 18px rgba(212, 168, 67, 0.14);
+        color: inherit;
+    }
+    body.dark-mode .wf-step-tile {
+        background: rgba(30, 41, 59, 0.55) !important;
+        border-color: rgba(212, 168, 67, 0.25) !important;
+    }
+    body.dark-mode .wf-step-tile:hover {
+        background: rgba(30, 41, 59, 0.78) !important;
+        border-color: rgba(45, 212, 191, 0.55) !important;
+    }
+
+    .wf-step-num {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #0d9488, #0f766e);
+        color: #fff;
+        flex-shrink: 0;
+    }
+    .wf-step-auto {
+        font-size: 10.5px;
+        padding: 3px 7px;
+        border-radius: 6px;
+        background: rgba(212, 168, 67, 0.14);
+        border: 1px dashed rgba(212, 168, 67, 0.40);
+        color: #78350f;
+        margin-top: 6px;
+    }
+    body.dark-mode .wf-step-auto {
+        background: rgba(212, 168, 67, 0.12);
+        color: #fde68a;
+    }
+    .wf-sub-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 7px;
+        border-radius: 7px;
+        font-size: 11.5px;
+        font-weight: 600;
+        background: rgba(255, 254, 251, 0.30);
+        border: 1px solid rgba(13, 148, 136, 0.20);
+        color: #0f766e;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+    }
+    .wf-sub-link:hover {
+        background: linear-gradient(135deg, #0d9488, #0f766e);
+        color: #fff !important;
+        border-color: transparent;
+    }
+    body.dark-mode .wf-sub-link {
+        background: rgba(15, 23, 42, 0.55);
+        color: #5eead4;
+        border-color: rgba(45, 212, 191, 0.25);
+    }
+
+    .wf-task-pill {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: rgba(255, 254, 251, 0.26);
+        border: 1px solid rgba(212, 168, 67, 0.30);
+        text-decoration: none !important;
+        transition: all 0.16s ease;
+    }
+    .wf-task-pill:hover {
+        background: rgba(254, 243, 199, 0.40);
+        border-color: #0d9488;
+        transform: translateY(-1px);
+    }
+    body.dark-mode .wf-task-pill {
+        background: rgba(30, 41, 59, 0.60);
+        border-color: rgba(212, 168, 67, 0.25);
+    }
+    .wf-alt-strip {
+        background: rgba(255, 254, 251, 0.22);
+        border: 1px solid rgba(212, 168, 67, 0.28);
+        border-radius: 10px;
+        padding: 8px 12px;
+    }
+    body.dark-mode .wf-alt-strip {
+        background: rgba(30, 41, 59, 0.48);
+        border-color: rgba(212, 168, 67, 0.22);
+    }
+</style>
+
+<?php
+    $roleLower = strtolower($roleName ?? '');
+    $roleTasks = [];
+    if (strpos($roleLower, 'daftar') !== false || strpos($roleLower, 'front') !== false) {
+        $roleTasks = [
+            ['label' => 'Daftarkan Pasien / Kunjungan Baru', 'count' => ($today_visits ?? 0) . ' hari ini', 'url' => 'klinik/pendaftaran', 'icon' => 'fa-user-plus', 'badge' => 'badge-teal'],
+            ['label' => 'Pantau & Panggil Antrean TV', 'count' => ($today_visits_waiting ?? 0) . ' menunggu', 'url' => 'klinik/antrean', 'icon' => 'fa-tv', 'badge' => 'badge-warning'],
+        ];
+    } elseif (strpos($roleLower, 'dokter') !== false || strpos($roleLower, 'perawat') !== false) {
+        $roleTasks = [
+            ['label' => 'Pasien Menunggu Triase / Periksa', 'count' => ($today_visits_waiting ?? 0) . ' antre', 'url' => 'klinik/soap', 'icon' => 'fa-stethoscope', 'badge' => 'badge-warning'],
+            ['label' => 'Sedang Diperiksa (RME SOAP)', 'count' => ($today_visits_examining ?? 0) . ' aktif', 'url' => 'klinik/soap', 'icon' => 'fa-notes-medical', 'badge' => 'badge-teal'],
+            ['label' => 'Cek Hasil Lab & Surat Medis', 'count' => 'Buka Lab', 'url' => 'klinik/lab', 'icon' => 'fa-flask', 'badge' => 'badge-info'],
+        ];
+    } elseif (strpos($roleLower, 'farmasi') !== false || strpos($roleLower, 'apotek') !== false) {
+        $roleTasks = [
+            ['label' => 'Dispensing e-Resep Masuk', 'count' => ($today_prescriptions_pending ?? 0) . ' pending', 'url' => 'apotek/resep', 'icon' => 'fa-prescription-bottle-alt', 'badge' => 'badge-warning'],
+            ['label' => 'Penjualan Obat Bebas (OTC)', 'count' => 'Kasir OTC', 'url' => 'apotek/penjualan', 'icon' => 'fa-shopping-bag', 'badge' => 'badge-teal'],
+            ['label' => 'Cek Stok Kritis & Kadaluarsa', 'count' => ($low_stock ?? 0) . ' kritis', 'url' => 'apotek/stok', 'icon' => 'fa-boxes', 'badge' => 'badge-danger'],
+        ];
+    } elseif (strpos($roleLower, 'kasir') !== false || strpos($roleLower, 'keuangan') !== false || strpos($roleLower, 'akuntan') !== false) {
+        $roleTasks = [
+            ['label' => 'Proses Tagihan Pasien di Kasir', 'count' => 'Buka Kasir', 'url' => 'keuangan/kasir', 'icon' => 'fa-cash-register', 'badge' => 'badge-teal'],
+            ['label' => 'Cek Jurnal Otomatis & Buku Besar', 'count' => 'Double-Entry', 'url' => 'accounting/jurnal', 'icon' => 'fa-book', 'badge' => 'badge-info'],
+            ['label' => 'Terbitkan 5 Laporan Keuangan', 'count' => 'Laba Rugi & Neraca', 'url' => 'accounting/laporan', 'icon' => 'fa-file-invoice-dollar', 'badge' => 'badge-success'],
+        ];
+    } elseif (strpos($roleLower, 'resto') !== false || strpos($roleLower, 'dapur') !== false || strpos($roleLower, 'chef') !== false) {
+        $roleTasks = [
+            ['label' => 'POS & Pesanan Diet Pasien', 'count' => ($today_resto_orders ?? 0) . ' order', 'url' => 'resto/pos', 'icon' => 'fa-utensils', 'badge' => 'badge-teal'],
+            ['label' => 'Kitchen Display System (KDS)', 'count' => ($today_resto_active_orders ?? 0) . ' dimasak', 'url' => 'resto/dapur', 'icon' => 'fa-fire', 'badge' => 'badge-warning'],
+        ];
+    } else {
+        $roleTasks = [
+            ['label' => '1. Pendaftaran & Antrean', 'count' => ($today_visits ?? 0) . ' kunjungan', 'url' => 'klinik/pendaftaran', 'icon' => 'fa-user-plus', 'badge' => 'badge-teal'],
+            ['label' => '2. RME SOAP Dokter', 'count' => ($today_visits_waiting ?? 0) . ' menunggu', 'url' => 'klinik/soap', 'icon' => 'fa-stethoscope', 'badge' => 'badge-warning'],
+            ['label' => '3. e-Resep Farmasi', 'count' => ($today_prescriptions_pending ?? 0) . ' pending', 'url' => 'apotek/resep', 'icon' => 'fa-pills', 'badge' => 'badge-info'],
+            ['label' => '4. Kasir & Laporan', 'count' => 'Buka Kasir', 'url' => 'keuangan/kasir', 'icon' => 'fa-cash-register', 'badge' => 'badge-success'],
+        ];
+    }
+?>
+
+<div class="card mb-3 workflow-map-card">
+    <div class="card-header py-2 px-3 d-flex align-items-center justify-content-between border-bottom" style="border-color: rgba(212, 168, 67, 0.25) !important;">
+        <div>
+            <h6 class="font-weight-bold text-dark mb-0 d-flex align-items-center">
+                <i class="fas fa-route text-teal mr-2"></i>
+                Peta Alur Kerja Sistem (Pasien Datang &rarr; Laporan Terbit)
+                <span class="badge badge-teal ml-2" style="font-size: 10.5px;">Panduan Interaktif</span>
+            </h6>
+            <small class="text-muted">Klik langsung kotak tahapan di bawah untuk bekerja sesuai urutan alur tanpa bingung mencari menu.</small>
+        </div>
+        <button type="button" class="btn btn-outline-teal btn-xs font-weight-bold" id="btnToggleWorkflowMap">
+            <i class="fas fa-chevron-up mr-1" id="iconToggleWorkflowMap"></i> <span id="textToggleWorkflowMap">Sembunyikan Peta</span>
+        </button>
+    </div>
+
+    <div class="card-body p-3" id="workflowMapBody">
+        <!-- Tugas Hari Ini per Peran -->
+        <div class="mb-3">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="font-weight-bold text-dark" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px;">
+                    <i class="fas fa-clipboard-check text-teal mr-1"></i> Tugas Hari Ini untuk Peran: <span class="text-teal"><?= esc($roleName) ?></span>
+                </span>
+                <span class="text-muted" style="font-size: 11px;">Pintasan cepat sesuai tugas harian Anda</span>
+            </div>
+            <div class="row">
+                <?php foreach ($roleTasks as $task): ?>
+                <div class="col-xl-3 col-md-6 col-12 mb-2">
+                    <a href="<?= base_url($task['url']) ?>" class="wf-task-pill">
+                        <div class="d-flex align-items-center" style="min-width: 0;">
+                            <span class="mr-2 text-teal"><i class="fas <?= esc($task['icon']) ?>"></i></span>
+                            <span class="font-weight-bold text-dark text-truncate" style="font-size: 12.5px;"><?= esc($task['label']) ?></span>
+                        </div>
+                        <span class="badge <?= esc($task['badge']) ?> ml-2 flex-shrink-0" style="font-size: 10.5px;"><?= esc($task['count']) ?></span>
+                    </a>
+                </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
+        <!-- 7 Langkah Alur Utama End-to-End -->
+        <div class="wf-flow-grid mb-3">
+            <!-- Step 1 -->
+            <a href="<?= base_url('klinik/pendaftaran') ?>" class="wf-step-tile">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="wf-step-num">1</span>
+                        <span class="badge badge-teal" style="font-size: 10px;"><?= (int) ($today_visits ?? 0) ?> Hari Ini</span>
+                    </div>
+                    <div class="font-weight-bold text-dark" style="font-size: 12.5px;">Pasien Datang &amp; Daftar</div>
+                    <div class="text-muted mt-1" style="font-size: 11px; line-height: 1.35;">Input pasien baru/lama, pilih poli, dokter &amp; penjamin bayar.</div>
+                </div>
+                <div class="wf-step-auto"><i class="fas fa-magic mr-1"></i> Auto: No. RM &amp; Antrean</div>
+            </a>
+
+            <!-- Step 2 -->
+            <a href="<?= base_url('klinik/antrean') ?>" class="wf-step-tile">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="wf-step-num">2</span>
+                        <span class="badge badge-warning" style="font-size: 10px;"><?= (int) ($today_visits_waiting ?? 0) ?> Antre</span>
+                    </div>
+                    <div class="font-weight-bold text-dark" style="font-size: 12.5px;">Triase &amp; Antrean TV</div>
+                    <div class="text-muted mt-1" style="font-size: 11px; line-height: 1.35;">Panggil pasien &amp; catat tanda vital (tensi, suhu, nadi).</div>
+                </div>
+                <div class="wf-step-auto"><i class="fas fa-volume-up mr-1"></i> Auto: Voice TTS &amp; Display TV</div>
+            </a>
+
+            <!-- Step 3 -->
+            <a href="<?= base_url('klinik/soap') ?>" class="wf-step-tile">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="wf-step-num">3</span>
+                        <span class="badge badge-info" style="font-size: 10px;"><?= (int) ($today_visits_examining ?? 0) ?> Periksa</span>
+                    </div>
+                    <div class="font-weight-bold text-dark" style="font-size: 12.5px;">Pemeriksaan RME SOAP</div>
+                    <div class="text-muted mt-1" style="font-size: 11px; line-height: 1.35;">Dokter isi S-O-A-P, diagnosa ICD-10, tindakan &amp; e-Resep.</div>
+                </div>
+                <div class="wf-step-auto"><i class="fas fa-paper-plane mr-1"></i> Auto: Kirim Resep &amp; Billing</div>
+            </a>
+
+            <!-- Step 4 (Paralel) -->
+            <div class="wf-step-tile">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="wf-step-num">4</span>
+                        <span class="badge badge-secondary" style="font-size: 10px;">Paralel</span>
+                    </div>
+                    <div class="font-weight-bold text-dark mb-1" style="font-size: 12.5px;">Unit Layanan Penunjang</div>
+                    <div class="d-flex flex-column" style="gap: 4px;">
+                        <a href="<?= base_url('apotek/resep') ?>" class="wf-sub-link">
+                            <span><i class="fas fa-pills mr-1"></i> e-Resep</span>
+                            <span><?= (int) ($today_prescriptions_pending ?? 0) ?></span>
+                        </a>
+                        <a href="<?= base_url('klinik/lab') ?>" class="wf-sub-link">
+                            <span><i class="fas fa-flask mr-1"></i> Lab</span>
+                            <span><i class="fas fa-arrow-right"></i></span>
+                        </a>
+                        <a href="<?= base_url('resto/pos') ?>" class="wf-sub-link">
+                            <span><i class="fas fa-utensils mr-1"></i> Resto</span>
+                            <span><?= (int) ($today_resto_active_orders ?? 0) ?></span>
+                        </a>
+                    </div>
+                </div>
+                <div class="wf-step-auto"><i class="fas fa-layer-group mr-1"></i> Auto: Potong Stok &amp; Tagih</div>
+            </div>
+
+            <!-- Step 5 -->
+            <a href="<?= base_url('keuangan/kasir') ?>" class="wf-step-tile">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="wf-step-num">5</span>
+                        <span class="badge badge-success" style="font-size: 10px;">Billing</span>
+                    </div>
+                    <div class="font-weight-bold text-dark" style="font-size: 12.5px;">Kasir Terpadu</div>
+                    <div class="text-muted mt-1" style="font-size: 11px; line-height: 1.35;">Gabungkan tagihan Poli + Obat + Lab + Resto dalam 1 bayar.</div>
+                </div>
+                <div class="wf-step-auto"><i class="fas fa-receipt mr-1"></i> Auto: Kuitansi &amp; Lunas</div>
+            </a>
+
+            <!-- Step 6 -->
+            <a href="<?= base_url('accounting/jurnal') ?>" class="wf-step-tile">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="wf-step-num">6</span>
+                        <span class="badge badge-teal" style="font-size: 10px;">Otomatis</span>
+                    </div>
+                    <div class="font-weight-bold text-dark" style="font-size: 12.5px;">Jurnal Double-Entry</div>
+                    <div class="text-muted mt-1" style="font-size: 11px; line-height: 1.35;">Setiap pembayaran otomatis tercatat ke Debit/Kredit Buku Besar.</div>
+                </div>
+                <div class="wf-step-auto"><i class="fas fa-balance-scale mr-1"></i> Auto: JournalEngine COA</div>
+            </a>
+
+            <!-- Step 7 (Laporan) -->
+            <div class="wf-step-tile">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="wf-step-num">7</span>
+                        <span class="badge badge-teal" style="font-size: 10px;">Output</span>
+                    </div>
+                    <div class="font-weight-bold text-dark mb-1" style="font-size: 12.5px;">Laporan Terbit</div>
+                    <div class="d-flex flex-column" style="gap: 4px;">
+                        <a href="<?= base_url('accounting/laporan') ?>" class="wf-sub-link">
+                            <span><i class="fas fa-file-invoice-dollar mr-1"></i> Keuangan</span>
+                            <span><i class="fas fa-arrow-right"></i></span>
+                        </a>
+                        <a href="<?= base_url('klinik/laporan') ?>" class="wf-sub-link">
+                            <span><i class="fas fa-chart-bar mr-1"></i> Pelayanan</span>
+                            <span><i class="fas fa-arrow-right"></i></span>
+                        </a>
+                        <a href="<?= base_url('apotek/laporan') ?>" class="wf-sub-link">
+                            <span><i class="fas fa-capsules mr-1"></i> Farmasi</span>
+                            <span><i class="fas fa-arrow-right"></i></span>
+                        </a>
+                    </div>
+                </div>
+                <div class="wf-step-auto"><i class="fas fa-check-double mr-1"></i> Real-Time Siap Cetak</div>
+            </div>
+        </div>
+
+        <!-- Jalur Mandiri / Non-Klinik -->
+        <div class="wf-alt-strip d-flex flex-wrap align-items-center justify-content-between" style="gap: 8px; font-size: 12px;">
+            <span class="font-weight-bold text-dark"><i class="fas fa-code-branch text-teal mr-1"></i> Jalur Usaha Mandiri (Tanpa Daftar Poli):</span>
+            <div class="d-flex flex-wrap" style="gap: 6px;">
+                <a href="<?= base_url('apotek/penjualan') ?>" class="btn btn-outline-teal btn-xs font-weight-bold">
+                    <i class="fas fa-shopping-basket mr-1"></i> Apotek OTC (Beli Obat Langsung)
+                </a>
+                <a href="<?= base_url('distributor') ?>" class="btn btn-outline-teal btn-xs font-weight-bold">
+                    <i class="fas fa-truck-loading mr-1"></i> Portal Distributor Grosir B2B
+                </a>
+                <a href="<?= base_url('procurement/po') ?>" class="btn btn-outline-teal btn-xs font-weight-bold">
+                    <i class="fas fa-boxes mr-1"></i> Pengadaan Supplier (PO &rarr; GRN)
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
 <!-- 1. EXECUTIVE FINANCIAL SUITE (Khusus Peran Eksekutif / Keuangan / Super Admin) -->
 <!-- ========================================================================= -->
 <?php if ($isExecutive): ?>
@@ -828,6 +1205,26 @@ $(document).ready(function() {
         $(this).addClass('active');
         $('#btnShowVisitsChart').removeClass('active');
         renderFinanceChart();
+    });
+
+    // Fase 1: Toggle & Persist Peta Alur Kerja
+    function applyWorkflowMapState(hidden) {
+        if (hidden) {
+            $('#workflowMapBody').hide();
+            $('#iconToggleWorkflowMap').removeClass('fa-chevron-up').addClass('fa-chevron-down');
+            $('#textToggleWorkflowMap').text('Tampilkan Peta');
+        } else {
+            $('#workflowMapBody').show();
+            $('#iconToggleWorkflowMap').removeClass('fa-chevron-down').addClass('fa-chevron-up');
+            $('#textToggleWorkflowMap').text('Sembunyikan Peta');
+        }
+    }
+    var wfHidden = localStorage.getItem('sawamawa_wf_map_hidden') === '1';
+    applyWorkflowMapState(wfHidden);
+    $('#btnToggleWorkflowMap').on('click', function() {
+        wfHidden = !wfHidden;
+        localStorage.setItem('sawamawa_wf_map_hidden', wfHidden ? '1' : '0');
+        applyWorkflowMapState(wfHidden);
     });
 });
 </script>

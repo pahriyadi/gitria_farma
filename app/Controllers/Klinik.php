@@ -259,6 +259,44 @@ class Klinik extends BaseController
                              ->get()
                              ->getResult();
 
+        $allPolyclinics = $db->table('polikliniks')->orderBy('id', 'ASC')->get()->getResult();
+        $allDoctors = $db->table('doctors')->orderBy('id', 'ASC')->get()->getResult();
+        $allRooms = $db->table('rooms')->orderBy('id', 'ASC')->get()->getResult();
+        $allPaymentMethods = $db->table('payment_methods')->orderBy('category', 'ASC')->orderBy('id', 'ASC')->get()->getResult();
+        $allTindakan = $db->table('tindakan')
+                          ->select('tindakan.id, tindakan.code, tindakan.name, tindakan.parent_id, tindakan.price, tindakan.status, parent_tind.name as parent_name')
+                          ->join('tindakan as parent_tind', 'parent_tind.id = tindakan.parent_id', 'left')
+                          ->where('tindakan.price >', 0)
+                          ->orderBy('tindakan.id', 'ASC')
+                          ->get()
+                          ->getResult();
+        $tindakanGroups = $db->table('tindakan')
+                             ->select('id, name')
+                             ->where('parent_id IS NULL', null, false)
+                             ->groupStart()
+                                 ->where('price IS NULL', null, false)
+                                 ->orWhere('price', 0)
+                             ->groupEnd()
+                             ->orderBy('id', 'ASC')
+                             ->get()
+                             ->getResult();
+
+        $defaultVisitCats = [
+            ['value' => 'poli', 'label' => 'Pemeriksaan Poliklinik (Konsultasi & Rawat Jalan)', 'is_active' => true],
+            ['value' => 'tindakan', 'label' => 'Tindakan Medis Langsung (Saja)', 'is_active' => true],
+        ];
+        $rawVisitCats = clinic_setting('custom_visit_categories', '');
+        $visitCategories = json_decode((string)$rawVisitCats, true);
+        if (!is_array($visitCategories) || empty($visitCategories)) {
+            $visitCategories = $defaultVisitCats;
+        }
+
+        $rawDocRoomMap = clinic_setting('doctor_room_map', '');
+        $doctorRoomMap = json_decode((string)$rawDocRoomMap, true);
+        if (!is_array($doctorRoomMap)) {
+            $doctorRoomMap = [];
+        }
+
         $today = date('Y-m-d');
         $totalPatients = $db->table('patients')->countAllResults();
         $totalTodayVisits = $db->table('patient_visits')->where('visit_date', $today)->countAllResults();
@@ -313,6 +351,8 @@ class Klinik extends BaseController
             $tq->arrival_seq = $arrivalOrderMap[$tq->visit_id] ?? 1;
         }
 
+        $closedQueues = $this->fetchClosedQueues($db, $today);
+
         $rooms = $db->table('rooms')->where('status', 'active')->orderBy('id', 'ASC')->get()->getResult();
         $insuranceProviders = $db->table('insurance_providers')->where('status', 'active')->orderBy('name', 'ASC')->get()->getResult();
         $doctorSchedules = $db->table('doctor_schedules ds')
@@ -332,13 +372,82 @@ class Klinik extends BaseController
             'doctorSchedules'      => $doctorSchedules,
             'tindakanServices'     => $tindakanServices,
             'paymentMethods'       => $paymentMethods,
+            'allPolyclinics'       => $allPolyclinics,
+            'allDoctors'           => $allDoctors,
+            'allRooms'             => $allRooms,
+            'allPaymentMethods'    => $allPaymentMethods,
+            'allTindakan'          => $allTindakan,
+            'tindakanGroups'       => $tindakanGroups,
+            'visitCategories'      => $visitCategories,
+            'doctorRoomMap'        => $doctorRoomMap,
             'todayQueues'          => $todayQueues,
+            'closedQueues'         => $closedQueues,
             'totalPatients'        => $totalPatients,
             'totalTodayVisits'     => $totalTodayVisits,
             'totalCompletedVisits' => $totalCompletedVisits
         ];
 
         return view('klinik/pendaftaran', $data);
+    }
+
+    /**
+     * Ambil daftar tiket antrean yang sudah selesai / ditutup / dibatalkan pada tanggal tertentu
+     */
+    private function fetchClosedQueues($db, string $date): array
+    {
+        $closedStatuses = ['cancelled', 'completed', 'cashier', 'prescription', 'pharmacy', 'done', 'finished', 'closed'];
+        return $db->table('patient_visits pv')
+                  ->select('pv.id as visit_id,
+                            COALESCE(qn.id, pv.id) as id,
+                            COALESCE(qn.queue_no, pv.no_visit) as queue_no,
+                            COALESCE(qn.status, pv.status) as status,
+                            pv.visit_date,
+                            pv.created_at,
+                            pv.no_visit,
+                            pv.visit_type,
+                            pv.payment_method,
+                            COALESCE(polikliniks.name, poly.name) as polyclinic_name,
+                            tindakan.name as tindakan_name,
+                            p.name as patient_name,
+                            p.no_rm,
+                            d.name as doctor_name,
+                            r.name as room_name')
+                  ->join('queue_numbers qn', 'qn.visit_id = pv.id', 'left')
+                  ->join('polyclinics poly', 'poly.id = pv.polyclinic_id', 'left')
+                  ->join('polikliniks', 'polikliniks.id = pv.polyclinic_id', 'left')
+                  ->join('tindakan', 'tindakan.id = pv.service_id', 'left')
+                  ->join('doctors d', 'd.id = pv.doctor_id', 'left')
+                  ->join('rooms r', 'r.id = pv.room_id', 'left')
+                  ->join('patients p', 'p.id = pv.patient_id', 'left')
+                  ->where('pv.visit_date', $date)
+                  ->groupStart()
+                      ->whereIn('pv.status', $closedStatuses)
+                      ->orWhereIn('COALESCE(qn.status, pv.status)', $closedStatuses)
+                  ->groupEnd()
+                  ->orderBy('pv.updated_at', 'DESC')
+                  ->orderBy('pv.id', 'DESC')
+                  ->limit(50)
+                  ->get()
+                  ->getResult();
+    }
+
+    /**
+     * AJAX Riwayat Tiket Antrean per Tanggal (untuk cetak ulang tiket yang sudah ditutup)
+     * GET klinik/queue-history?date=YYYY-MM-DD
+     */
+    public function queueHistoryJson()
+    {
+        $db   = \Config\Database::connect('default');
+        $date = trim((string)$this->request->getGet('date'));
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            $date = date('Y-m-d');
+        }
+        $rows = $this->fetchClosedQueues($db, $date);
+        return $this->response->setJSON([
+            'status' => 'success',
+            'date'   => $date,
+            'items'  => $rows,
+        ]);
     }
 
     /**
@@ -623,6 +732,7 @@ class Klinik extends BaseController
     public function soap()
     {
         $db = \Config\Database::connect('default');
+        $this->ensurePrescriptionSchema($db);
 
         if (strtolower($this->request->getMethod()) === 'post') {
             $action = $this->request->getPost('action');
@@ -826,26 +936,85 @@ class Klinik extends BaseController
                         }
                     }
 
-                    // 4. Save e-Resep (Prescriptions) & update billing details
-                    $medicines = $this->request->getPost('medicines'); // Array of [medicine_id, qty, dosage]
-                    $hasMedicines = false;
+                    // 4. Save e-Resep (Prescriptions + Gambar Racik iPad) & update billing details
+                    $medicines    = $this->request->getPost('medicines'); // Array of [medicine_id, qty, dosage]
+                    $racikDataUri = trim((string)$this->request->getPost('racik_image_data'));
+                    $racikImagePath = '';
 
+                    if (str_starts_with($racikDataUri, 'data:image/png;base64,')) {
+                        $base64Part = substr($racikDataUri, strlen('data:image/png;base64,'));
+                        $binaryImg  = base64_decode($base64Part, true);
+                        if ($binaryImg !== false && strlen($binaryImg) > 100) {
+                            $uploadDir = FCPATH . 'uploads' . DIRECTORY_SEPARATOR . 'racik';
+                            if (!is_dir($uploadDir)) {
+                                @mkdir($uploadDir, 0775, true);
+                            }
+                            $fileName = 'racik_' . $visitId . '_' . date('YmdHis') . '_' . substr(md5(uniqid('', true)), 0, 6) . '.png';
+                            if (@file_put_contents($uploadDir . DIRECTORY_SEPARATOR . $fileName, $binaryImg) !== false) {
+                                $racikImagePath = 'uploads/racik/' . $fileName;
+                            }
+                        }
+                    }
+
+                    $hasValidMedicineItems = false;
                     if (!empty($medicines) && is_array($medicines)) {
-                        // Check if prescription already exists for this visit_id
-                        $existingPresc = $db->table('prescriptions')->where('visit_id', $visitId)->get()->getRow();
+                        foreach ($medicines as $mCheck) {
+                            if (!empty($mCheck['medicine_id'] ?? $mCheck['id'] ?? null)) {
+                                $hasValidMedicineItems = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    $hasMedicines = false;
+                    $existingPresc = $db->table('prescriptions')->where('visit_id', $visitId)->get()->getRow();
+                    $wasRevision   = ($existingPresc && ($existingPresc->status ?? '') === 'revision');
+                    $clearExistingRacik = ($this->request->getPost('clear_existing_racik') === '1');
+                    $keepExistingRacik  = ($existingPresc && !empty($existingPresc->racik_image) && !$clearExistingRacik && $racikImagePath === '');
+
+                    // Resolve valid doctors.id for FK prescriptions_ibfk_2
+                    $visitObjForDoc   = $db->table('patient_visits')->where('id', $visitId)->get()->getRow();
+                    $resolvedDoctorId = null;
+                    if ($visitObjForDoc && !empty($visitObjForDoc->doctor_id)) {
+                        $docRow = $db->table('doctors')->where('id', $visitObjForDoc->doctor_id)->get()->getRow();
+                        if ($docRow) $resolvedDoctorId = (int)$docRow->id;
+                    }
+                    if (!$resolvedDoctorId && $existingPresc && !empty($existingPresc->doctor_id)) {
+                        $docRow = $db->table('doctors')->where('id', $existingPresc->doctor_id)->get()->getRow();
+                        if ($docRow) $resolvedDoctorId = (int)$docRow->id;
+                    }
+                    if (!$resolvedDoctorId) {
+                        $firstDoc = $db->table('doctors')->select('id')->orderBy('id', 'ASC')->limit(1)->get()->getRow();
+                        $resolvedDoctorId = $firstDoc ? (int)$firstDoc->id : 1;
+                    }
+
+                    if ($hasValidMedicineItems || $racikImagePath !== '' || $keepExistingRacik) {
                         if ($existingPresc) {
                             $prescId = $existingPresc->id;
-                            $db->table('prescriptions')->where('id', $prescId)->update([
-                                'doctor_id' => session('user_id') ?: 1,
+                            $prescUpdate = [
+                                'doctor_id' => $resolvedDoctorId,
                                 'status'    => 'waiting'
-                            ]);
+                            ];
+                            if ($wasRevision) {
+                                $prescUpdate['is_revised'] = 1;
+                            }
+                            if ($racikImagePath !== '') {
+                                $prescUpdate['racik_image'] = $racikImagePath;
+                            } elseif ($clearExistingRacik) {
+                                $prescUpdate['racik_image'] = null;
+                            }
+                            $db->table('prescriptions')->where('id', $prescId)->update($prescUpdate);
                             $db->table('prescription_details')->where('prescription_id', $prescId)->delete();
                         } else {
-                            $db->table('prescriptions')->insert([
+                            $prescInsert = [
                                 'visit_id'  => $visitId,
-                                'doctor_id' => session('user_id') ?: 1,
+                                'doctor_id' => $resolvedDoctorId,
                                 'status'    => 'waiting'
-                            ]);
+                            ];
+                            if ($racikImagePath !== '') {
+                                $prescInsert['racik_image'] = $racikImagePath;
+                            }
+                            $db->table('prescriptions')->insert($prescInsert);
                             $prescId = $db->insertID();
                         }
 
@@ -853,6 +1022,7 @@ class Klinik extends BaseController
                         // Clear existing medicines in billing if any and re-populate
                         $db->table('billing_details')->where('billing_id', $bill->id)->where('item_type', 'obat')->delete();
 
+                        if ($hasValidMedicineItems) {
                         foreach ($medicines as $med) {
                             $medId = $med['medicine_id'] ?? $med['id'] ?? null;
                             if (empty($medId)) continue;
@@ -893,6 +1063,17 @@ class Klinik extends BaseController
                                 $hasMedicines = true;
                             }
                         }
+                        }
+                        if ($racikImagePath !== '' || $keepExistingRacik) {
+                            $hasMedicines = true;
+                        }
+                    } elseif ($existingPresc) {
+                        $db->table('prescriptions')->where('id', $existingPresc->id)->update([
+                            'status'     => 'cancelled',
+                            'is_revised' => $wasRevision ? 1 : (int)($existingPresc->is_revised ?? 0),
+                        ]);
+                        $db->table('prescription_details')->where('prescription_id', $existingPresc->id)->delete();
+                        $db->table('billing_details')->where('billing_id', $bill->id)->where('item_type', 'obat')->delete();
                     }
 
                     // 5. Always recalculate Billing Totals accurately from all billing_details
@@ -1004,7 +1185,11 @@ class Klinik extends BaseController
                         'queue_number' => $qNumber,
                         'patient_name' => $pName
                     ]);
-                    session()->setFlashdata('success', 'Pemeriksaan SOAP selesai. Pasien ' . esc($pName) . ' (' . esc($qNumber) . ') berhasil diarahkan ke Kasir Utama untuk pembayaran.');
+                    if ($wasRevision) {
+                        session()->setFlashdata('success', 'Revisi SOAP & e-Resep pasien ' . esc($pName) . ' (' . esc($qNumber) . ') berhasil disimpan dan dikirim kembali ke Farmasi.');
+                    } else {
+                        session()->setFlashdata('success', 'Pemeriksaan SOAP selesai. Pasien ' . esc($pName) . ' (' . esc($qNumber) . ') berhasil diarahkan ke Kasir Utama untuk pembayaran.');
+                    }
                 } else {
                     session()->setFlashdata('error', $res['message']);
                 }
@@ -1029,7 +1214,11 @@ class Klinik extends BaseController
                                       COALESCE(polikliniks.name, polyclinics.name) as polyclinic_name,
                                       tindakan.name as tindakan_name,
                                       parent_tind.name as parent_tindakan_name,
-                                      doctors.name as doctor_name')
+                                      doctors.name as doctor_name,
+                                      prescriptions.id as prescription_id,
+                                      prescriptions.status as presc_status,
+                                      prescriptions.revision_note as presc_revision_note,
+                                      prescriptions.racik_image as presc_racik_image')
                             ->join('patients', 'patients.id = patient_visits.patient_id', 'left')
                             ->join('queue_numbers', 'queue_numbers.visit_id = patient_visits.id', 'left')
                             ->join('polyclinics', 'polyclinics.id = patient_visits.polyclinic_id', 'left')
@@ -1037,7 +1226,11 @@ class Klinik extends BaseController
                             ->join('tindakan', 'tindakan.id = patient_visits.service_id', 'left')
                             ->join('tindakan as parent_tind', 'parent_tind.id = tindakan.parent_id', 'left')
                             ->join('doctors', 'doctors.id = patient_visits.doctor_id', 'left')
-                            ->where('patient_visits.visit_date', $today)
+                            ->join('prescriptions', 'prescriptions.visit_id = patient_visits.id', 'left')
+                            ->groupStart()
+                                ->where('patient_visits.visit_date', $today)
+                                ->orWhere('prescriptions.status', 'revision')
+                            ->groupEnd()
                             ->whereNotIn('patient_visits.status', ['cancelled', 'completed', 'cashier', 'prescription', 'pharmacy', 'done', 'finished', 'closed'])
                             ->whereNotIn('COALESCE(queue_numbers.status, patient_visits.status)', ['cancelled', 'completed', 'cashier', 'prescription', 'pharmacy', 'done', 'finished', 'closed']);
 
@@ -1048,7 +1241,7 @@ class Klinik extends BaseController
             $visitsBuilder->where('patient_visits.doctor_id', $filterDocId);
         }
 
-        $visits = $visitsBuilder->orderBy("CASE WHEN COALESCE(queue_numbers.status, patient_visits.status) = 'called' THEN 1 WHEN COALESCE(queue_numbers.status, patient_visits.status) = 'waiting' THEN 2 ELSE 3 END", '', false)
+        $visits = $visitsBuilder->orderBy("CASE WHEN prescriptions.status = 'revision' THEN 0 WHEN COALESCE(queue_numbers.status, patient_visits.status) = 'called' THEN 1 WHEN COALESCE(queue_numbers.status, patient_visits.status) = 'waiting' THEN 2 ELSE 3 END", '', false)
                                 ->orderBy('patient_visits.created_at', 'ASC')
                                 ->orderBy('patient_visits.id', 'ASC')
                                 ->get()
@@ -1082,6 +1275,50 @@ class Klinik extends BaseController
         $triages = [];
         foreach ($triageRows as $tr) {
             $triages[$tr->visit_id] = $tr;
+        }
+
+        // Pre-load draft SOAP & resep sebelumnya untuk setiap kunjungan aktif (termasuk resep yang dikembalikan untuk revisi)
+        $soapDrafts = [];
+        $visitIds = array_values(array_unique(array_map(function($v) { return (int)$v->id; }, $visits)));
+        if (!empty($visitIds)) {
+            $mrRows = $db->table('medical_records')->whereIn('visit_id', $visitIds)->get()->getResult();
+            $mrMap = [];
+            foreach ($mrRows as $mr) {
+                $mrMap[(int)$mr->visit_id] = $mr;
+            }
+
+            $prRows = $db->table('prescriptions')->whereIn('visit_id', $visitIds)->get()->getResult();
+            $prMap = [];
+            $prescIds = [];
+            foreach ($prRows as $pr) {
+                $pr->racik_image_url = !empty($pr->racik_image) ? base_url($pr->racik_image) : '';
+                $pr->items = [];
+                $prMap[(int)$pr->visit_id] = $pr;
+                $prescIds[] = (int)$pr->id;
+            }
+
+            if (!empty($prescIds)) {
+                $pdRows = $db->table('prescription_details')
+                             ->select('prescription_details.*, medicines.name as medicine_name, medicines.unit, medicines.price as medicine_price')
+                             ->join('medicines', 'medicines.id = prescription_details.medicine_id', 'left')
+                             ->whereIn('prescription_id', $prescIds)
+                             ->get()
+                             ->getResult();
+                foreach ($prMap as $vId => $prObj) {
+                    foreach ($pdRows as $pd) {
+                        if ((int)$pd->prescription_id === (int)$prObj->id) {
+                            $prObj->items[] = $pd;
+                        }
+                    }
+                }
+            }
+
+            foreach ($visitIds as $vId) {
+                $soapDrafts[$vId] = [
+                    'medical_record' => $mrMap[$vId] ?? null,
+                    'prescription'   => $prMap[$vId] ?? null,
+                ];
+            }
         }
 
         // Fetch longitudinal medical records & prescription history for all active patients
@@ -1235,6 +1472,7 @@ class Klinik extends BaseController
             'active_menu'        => 'soap',
             'visits'             => $visits,
             'triages'            => $triages,
+            'soapDrafts'         => $soapDrafts,
             'patientHistory'     => $patientHistory,
             'medicines'          => $medicinesList,
             'services'           => $servicesList,
@@ -1248,6 +1486,59 @@ class Klinik extends BaseController
         ];
 
         return view('klinik/soap', $data);
+    }
+
+    /**
+     * Pastikan schema tabel prescriptions mendukung status 'pending'/'revision' dan kolom revisi
+     */
+    private function ensurePrescriptionSchema($db): void
+    {
+        try {
+            $colInfo = $db->query("SHOW COLUMNS FROM prescriptions LIKE 'status'")->getRow();
+            if ($colInfo && isset($colInfo->Type) && (strpos($colInfo->Type, "'pending'") === false || strpos($colInfo->Type, "'revision'") === false)) {
+                $db->query("ALTER TABLE prescriptions MODIFY COLUMN status ENUM('waiting','processing','pending','revision','completed','cancelled') DEFAULT 'waiting'");
+            }
+            if (!$db->fieldExists('racik_image', 'prescriptions')) {
+                $db->query("ALTER TABLE prescriptions ADD COLUMN racik_image VARCHAR(255) NULL AFTER status");
+            }
+            if (!$db->fieldExists('revision_note', 'prescriptions')) {
+                $db->query("ALTER TABLE prescriptions ADD COLUMN revision_note TEXT NULL AFTER status");
+            }
+            if (!$db->fieldExists('is_revised', 'prescriptions')) {
+                $db->query("ALTER TABLE prescriptions ADD COLUMN is_revised TINYINT(1) NOT NULL DEFAULT 0 AFTER revision_note");
+            }
+        } catch (\Throwable $e) {}
+    }
+
+    /**
+     * AJAX Endpoint: Ambil data SOAP & e-Resep sebelumnya untuk pre-fill saat pasien dipilih atau direvisi
+     * GET klinik/visit-soap-json/(:num)
+     */
+    public function getVisitSoapJson($visitId)
+    {
+        $db = \Config\Database::connect('default');
+        $this->ensurePrescriptionSchema($db);
+        $visitId = (int)$visitId;
+
+        $mr = $db->table('medical_records')->where('visit_id', $visitId)->get()->getRow();
+        $presc = $db->table('prescriptions')->where('visit_id', $visitId)->get()->getRow();
+        if ($presc) {
+            $presc->racik_image_url = !empty($presc->racik_image) ? base_url($presc->racik_image) : '';
+            $presc->items = $db->table('prescription_details')
+                               ->select('prescription_details.*, medicines.name as medicine_name, medicines.unit, medicines.price as medicine_price')
+                               ->join('medicines', 'medicines.id = prescription_details.medicine_id', 'left')
+                               ->where('prescription_id', $presc->id)
+                               ->get()
+                               ->getResult();
+        }
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'data'   => [
+                'medical_record' => $mr ?: null,
+                'prescription'   => $presc ?: null,
+            ],
+        ]);
     }
 
     /**
@@ -2444,6 +2735,44 @@ class Klinik extends BaseController
                              ->get()
                              ->getResult();
 
+        $allPolyclinics = $db->table('polikliniks')->orderBy('id', 'ASC')->get()->getResult();
+        $allDoctors = $db->table('doctors')->orderBy('id', 'ASC')->get()->getResult();
+        $allRooms = $db->table('rooms')->orderBy('id', 'ASC')->get()->getResult();
+        $allPaymentMethods = $db->table('payment_methods')->orderBy('category', 'ASC')->orderBy('id', 'ASC')->get()->getResult();
+        $allTindakan = $db->table('tindakan')
+                          ->select('tindakan.id, tindakan.code, tindakan.name, tindakan.parent_id, tindakan.price, tindakan.status, parent_tind.name as parent_name')
+                          ->join('tindakan as parent_tind', 'parent_tind.id = tindakan.parent_id', 'left')
+                          ->where('tindakan.price >', 0)
+                          ->orderBy('tindakan.id', 'ASC')
+                          ->get()
+                          ->getResult();
+        $tindakanGroups = $db->table('tindakan')
+                             ->select('id, name')
+                             ->where('parent_id IS NULL', null, false)
+                             ->groupStart()
+                                 ->where('price IS NULL', null, false)
+                                 ->orWhere('price', 0)
+                             ->groupEnd()
+                             ->orderBy('id', 'ASC')
+                             ->get()
+                             ->getResult();
+
+        $defaultVisitCats = [
+            ['value' => 'poli', 'label' => 'Pemeriksaan Poliklinik (Konsultasi & Rawat Jalan)', 'is_active' => true],
+            ['value' => 'tindakan', 'label' => 'Tindakan Medis Langsung (Saja)', 'is_active' => true],
+        ];
+        $rawVisitCats = clinic_setting('custom_visit_categories', '');
+        $visitCategories = json_decode((string)$rawVisitCats, true);
+        if (!is_array($visitCategories) || empty($visitCategories)) {
+            $visitCategories = $defaultVisitCats;
+        }
+
+        $rawDocRoomMap = clinic_setting('doctor_room_map', '');
+        $doctorRoomMap = json_decode((string)$rawDocRoomMap, true);
+        if (!is_array($doctorRoomMap)) {
+            $doctorRoomMap = [];
+        }
+
         $data = [
             'title'            => 'Anjungan Pendaftaran Mandiri (Kiosk) - ' . clinic_setting('clinic_name', 'Gitria Klinik'),
             'polyclinics'      => $polyclinics,
@@ -3471,6 +3800,518 @@ class Klinik extends BaseController
         session()->setFlashdata('success', "Status pendaftaran online publik berhasil {$statusText}.");
 
         return redirect()->back();
+    }
+
+    /**
+     * Simpan pengaturan terpusat Modul Pendaftaran & Antrean langsung dari Left Drawer
+     * POST klinik/save-module-settings
+     */
+    public function saveModuleSettings()
+    {
+        $settings = $this->request->getPost('settings');
+        if (!is_array($settings)) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Data pengaturan tidak valid.'
+            ])->setStatusCode(400);
+        }
+
+        $allowedGroups = [
+            'online_registration_active'         => 'online_reg',
+            'online_registration_open_time'      => 'online_reg',
+            'online_registration_close_time'     => 'online_reg',
+            'online_registration_closed_message' => 'online_reg',
+            'kiosk_registration_mode'            => 'pendaftaran',
+            'clinic_bpjs_active'                 => 'klinik',
+            'queue_auto_print_ticket'            => 'pendaftaran',
+            'queue_daily_quota_per_poly'         => 'pendaftaran',
+            'queue_auto_whatsapp'                => 'pendaftaran',
+            'tv_media_type'                      => 'display',
+            'tv_youtube_id'                      => 'display',
+            'tv_video_url'                       => 'display',
+            'voice_gender'                       => 'display',
+            'voice_chime_type'                   => 'display',
+            'voice_rate'                         => 'display',
+            'voice_pitch'                        => 'display',
+            'voice_volume'                       => 'display',
+            'default_visit_type'                 => 'pendaftaran',
+            'default_polyclinic_id'              => 'pendaftaran',
+            'default_doctor_id'                  => 'pendaftaran',
+            'default_room_id'                    => 'pendaftaran',
+            'default_payment_method'             => 'pendaftaran',
+        ];
+
+        $db = \Config\Database::connect('default');
+        $table = $db->table('system_settings');
+
+        foreach ($settings as $key => $value) {
+            if (!array_key_exists($key, $allowedGroups)) {
+                continue;
+            }
+            $val = is_string($value) ? trim($value) : (string) $value;
+            $exists = $table->where('setting_key', $key)->countAllResults();
+            if ($exists > 0) {
+                $table->where('setting_key', $key)->update(['setting_value' => $val]);
+            } else {
+                $table->insert([
+                    'setting_group' => $allowedGroups[$key],
+                    'setting_key'   => $key,
+                    'setting_value' => $val,
+                    'description'   => ucwords(str_replace('_', ' ', $key)),
+                ]);
+            }
+        }
+
+        // Hitung status open terbaru langsung dari nilai yang baru disimpan
+        $activeVal = $settings['online_registration_active'] ?? clinic_setting('online_registration_active', 'true');
+        $openTime  = $settings['online_registration_open_time'] ?? clinic_setting('online_registration_open_time', '06:00');
+        $closeTime = $settings['online_registration_close_time'] ?? clinic_setting('online_registration_close_time', '21:00');
+        $nowHm     = date('H:i');
+        $isOpen    = ($activeVal === 'true') && ($nowHm >= $openTime && $nowHm <= $closeTime);
+
+        return $this->response->setJSON([
+            'status'     => 'success',
+            'message'    => 'Pengaturan Modul Pendaftaran & Antrean berhasil disimpan.',
+            'is_open'    => $isOpen,
+            'active'     => $activeVal,
+            'open_time'  => $openTime,
+            'close_time' => $closeTime,
+            'defaults'   => [
+                'visit_type'     => $settings['default_visit_type'] ?? clinic_setting('default_visit_type', 'poli'),
+                'polyclinic_id'  => $settings['default_polyclinic_id'] ?? clinic_setting('default_polyclinic_id', ''),
+                'doctor_id'      => $settings['default_doctor_id'] ?? clinic_setting('default_doctor_id', ''),
+                'room_id'        => $settings['default_room_id'] ?? clinic_setting('default_room_id', ''),
+                'payment_method' => $settings['default_payment_method'] ?? clinic_setting('default_payment_method', ''),
+            ],
+            'csrf_hash'  => csrf_hash(),
+        ]);
+    }
+
+    /**
+     * Kelola Master Data Pendaftaran (Kategori Kunjungan, Poliklinik, Dokter, Ruangan, Metode Bayar)
+     * langsung dari Left Drawer /klinik/pendaftaran via AJAX
+     * POST klinik/manage-master-item
+     */
+    public function manageMasterItem()
+    {
+        $db     = \Config\Database::connect('default');
+        $entity = trim((string)$this->request->getPost('entity'));
+        $action = trim((string)$this->request->getPost('action'));
+        $msg    = 'Berhasil diperbarui.';
+
+        try {
+            if ($entity === 'polyclinic') {
+                if ($action === 'create') {
+                    $name = strtoupper(trim((string)$this->request->getPost('name')));
+                    if ($name === '') {
+                        return $this->response->setJSON(['status' => 'error', 'message' => 'Nama poliklinik wajib diisi.', 'csrf_hash' => csrf_hash()])->setStatusCode(400);
+                    }
+                    $db->table('polikliniks')->insert([
+                        'category_id' => 1,
+                        'name'        => $name,
+                        'description' => trim((string)$this->request->getPost('description')),
+                        'status'      => 'active',
+                    ]);
+                    $id = $db->insertID();
+                    $db->table('polyclinics')->insert([
+                        'id'          => $id,
+                        'name'        => $name,
+                        'description' => trim((string)$this->request->getPost('description')),
+                        'status'      => 'active',
+                    ]);
+                    $msg = "Poliklinik {$name} berhasil ditambahkan.";
+                } elseif ($action === 'update') {
+                    $id   = (int)$this->request->getPost('id');
+                    $name = strtoupper(trim((string)$this->request->getPost('name')));
+                    if ($name === '') {
+                        return $this->response->setJSON(['status' => 'error', 'message' => 'Nama poliklinik wajib diisi.', 'csrf_hash' => csrf_hash()])->setStatusCode(400);
+                    }
+                    $db->table('polikliniks')->where('id', $id)->update(['name' => $name]);
+                    $db->table('polyclinics')->where('id', $id)->update(['name' => $name]);
+                    $msg = "Poliklinik berhasil diperbarui menjadi {$name}.";
+                } elseif ($action === 'toggle') {
+                    $id  = (int)$this->request->getPost('id');
+                    $row = $db->table('polikliniks')->where('id', $id)->get()->getRow();
+                    if ($row) {
+                        $next = ($row->status === 'active') ? 'inactive' : 'active';
+                        $db->table('polikliniks')->where('id', $id)->update(['status' => $next]);
+                        $db->table('polyclinics')->where('id', $id)->update(['status' => $next]);
+                        $msg = "Status Poliklinik {$row->name} diubah menjadi {$next}.";
+                    }
+                } elseif ($action === 'delete') {
+                    $id = (int)$this->request->getPost('id');
+                    $refs = $db->table('doctors')->where('polyclinic_id', $id)->countAllResults()
+                          + $db->table('nurses')->where('polyclinic_id', $id)->countAllResults()
+                          + $db->table('patient_visits')->where('polyclinic_id', $id)->countAllResults()
+                          + $db->table('queue_numbers')->where('polyclinic_id', $id)->countAllResults();
+                    if ($refs > 0) {
+                        $db->table('polikliniks')->where('id', $id)->update(['status' => 'inactive']);
+                        $db->table('polyclinics')->where('id', $id)->update(['status' => 'inactive']);
+                        $msg = 'Poliklinik masih terkait dengan data dokter/kunjungan/antrean, sehingga otomatis dinonaktifkan (riwayat tetap aman).';
+                    } else {
+                        $db->table('polyclinics')->where('id', $id)->delete();
+                        $db->table('polikliniks')->where('id', $id)->delete();
+                        $msg = 'Poliklinik berhasil dihapus.';
+                    }
+                }
+                $items = $db->table('polikliniks')->orderBy('id', 'ASC')->get()->getResult();
+            } elseif ($entity === 'doctor') {
+                $rawMap = clinic_setting('doctor_room_map', '');
+                $docRoomMap = json_decode((string)$rawMap, true);
+                if (!is_array($docRoomMap)) {
+                    $docRoomMap = [];
+                }
+                if ($action === 'create') {
+                    $name = strtoupper(trim((string)$this->request->getPost('name')));
+                    if ($name === '') {
+                        return $this->response->setJSON(['status' => 'error', 'message' => 'Nama dokter wajib diisi.', 'csrf_hash' => csrf_hash()])->setStatusCode(400);
+                    }
+                    $polyId = $this->request->getPost('polyclinic_id') ?: null;
+                    $roomId = $this->request->getPost('room_id') ?: null;
+                    $fee    = (float)($this->request->getPost('fee_per_pasien') ?: 0);
+                    $db->table('doctors')->insert([
+                        'nik_employee'             => 'DOC-' . date('His'),
+                        'name'                     => $name,
+                        'category_id'              => 1,
+                        'polyclinic_id'            => $polyId,
+                        'fee_type'                 => 'fixed_amount',
+                        'fee_per_pasien'           => $fee,
+                        'prescription_fee_percent' => 5.00,
+                        'sip_number'               => 'SIP-DEFAULT',
+                        'str_number'               => 'STR-DEFAULT',
+                        'str_expiry'               => date('Y-12-31', strtotime('+5 years')),
+                        'status'                   => 'active',
+                    ]);
+                    $newDocId = (int)$db->insertID();
+                    if ($roomId) {
+                        $docRoomMap[(string)$newDocId] = (string)$roomId;
+                    }
+                    $msg = "Dokter {$name} berhasil ditambahkan.";
+                } elseif ($action === 'update') {
+                    $id     = (int)$this->request->getPost('id');
+                    $name   = strtoupper(trim((string)$this->request->getPost('name')));
+                    $polyId = $this->request->getPost('polyclinic_id') ?: null;
+                    $roomId = $this->request->getPost('room_id') ?: null;
+                    $fee    = (float)($this->request->getPost('fee_per_pasien') ?: 0);
+                    if ($name === '') {
+                        return $this->response->setJSON(['status' => 'error', 'message' => 'Nama dokter wajib diisi.', 'csrf_hash' => csrf_hash()])->setStatusCode(400);
+                    }
+                    $db->table('doctors')->where('id', $id)->update([
+                        'name'           => $name,
+                        'polyclinic_id'  => $polyId,
+                        'fee_per_pasien' => $fee,
+                    ]);
+                    if ($roomId) {
+                        $docRoomMap[(string)$id] = (string)$roomId;
+                        $db->table('doctor_schedules')->where('doctor_id', $id)->update(['room_id' => (int)$roomId]);
+                    } else {
+                        unset($docRoomMap[(string)$id]);
+                    }
+                    $msg = "Data Dokter {$name} berhasil diperbarui.";
+                } elseif ($action === 'toggle') {
+                    $id  = (int)$this->request->getPost('id');
+                    $row = $db->table('doctors')->where('id', $id)->get()->getRow();
+                    if ($row) {
+                        $next = ($row->status === 'active') ? 'inactive' : 'active';
+                        $db->table('doctors')->where('id', $id)->update(['status' => $next]);
+                        $msg = "Status Dokter {$row->name} diubah menjadi {$next}.";
+                    }
+                } elseif ($action === 'delete') {
+                    $id = (int)$this->request->getPost('id');
+                    $refs = $db->table('patient_visits')->where('doctor_id', $id)->countAllResults()
+                          + $db->table('doctor_schedules')->where('doctor_id', $id)->countAllResults()
+                          + $db->table('prescriptions')->where('doctor_id', $id)->countAllResults()
+                          + $db->table('fee_transactions')->where('doctor_id', $id)->countAllResults()
+                          + $db->table('medical_letters')->where('doctor_id', $id)->countAllResults()
+                          + $db->table('medical_informed_consents')->where('doctor_id', $id)->countAllResults();
+                    if ($refs > 0) {
+                        $db->table('doctors')->where('id', $id)->update(['status' => 'inactive']);
+                        $msg = 'Dokter masih terkait dengan jadwal/kunjungan/resep/fee, sehingga otomatis dinonaktifkan (riwayat tetap aman).';
+                    } else {
+                        $db->table('doctors')->where('id', $id)->delete();
+                        unset($docRoomMap[(string)$id]);
+                        $msg = 'Data Dokter berhasil dihapus.';
+                    }
+                }
+                $jsonMap = json_encode($docRoomMap);
+                $mapExists = $db->table('system_settings')->where('setting_key', 'doctor_room_map')->countAllResults();
+                if ($mapExists > 0) {
+                    $db->table('system_settings')->where('setting_key', 'doctor_room_map')->update(['setting_value' => $jsonMap]);
+                } else {
+                    $db->table('system_settings')->insert([
+                        'setting_group' => 'pendaftaran',
+                        'setting_key'   => 'doctor_room_map',
+                        'setting_value' => $jsonMap,
+                        'description'   => 'Pemetaan Ruangan Praktek Default per Dokter',
+                    ]);
+                }
+                $items = $db->table('doctors')->orderBy('id', 'ASC')->get()->getResult();
+            } elseif ($entity === 'room') {
+                if ($action === 'create') {
+                    $code = strtoupper(trim((string)$this->request->getPost('code')));
+                    $name = strtoupper(trim((string)$this->request->getPost('name')));
+                    if ($code === '' || $name === '') {
+                        return $this->response->setJSON(['status' => 'error', 'message' => 'Kode dan Nama Ruangan wajib diisi.', 'csrf_hash' => csrf_hash()])->setStatusCode(400);
+                    }
+                    $db->table('rooms')->insert([
+                        'code'           => $code,
+                        'name'           => $name,
+                        'type'           => $this->request->getPost('type') ?: 'poli',
+                        'floor'          => $this->request->getPost('floor') ?: 'Lantai 1',
+                        'capacity'       => 1,
+                        'tariff_per_day' => 0.00,
+                        'status'         => 'active',
+                    ]);
+                    $msg = "Ruangan {$name} berhasil ditambahkan.";
+                } elseif ($action === 'update') {
+                    $id   = (int)$this->request->getPost('id');
+                    $code = strtoupper(trim((string)$this->request->getPost('code')));
+                    $name = strtoupper(trim((string)$this->request->getPost('name')));
+                    if ($code === '' || $name === '') {
+                        return $this->response->setJSON(['status' => 'error', 'message' => 'Kode dan Nama Ruangan wajib diisi.', 'csrf_hash' => csrf_hash()])->setStatusCode(400);
+                    }
+                    $db->table('rooms')->where('id', $id)->update([
+                        'code'  => $code,
+                        'name'  => $name,
+                        'type'  => $this->request->getPost('type') ?: 'poli',
+                        'floor' => $this->request->getPost('floor') ?: 'Lantai 1',
+                    ]);
+                    $msg = "Ruangan {$name} berhasil diperbarui.";
+                } elseif ($action === 'toggle') {
+                    $id  = (int)$this->request->getPost('id');
+                    $row = $db->table('rooms')->where('id', $id)->get()->getRow();
+                    if ($row) {
+                        $next = ($row->status === 'active') ? 'inactive' : 'active';
+                        $db->table('rooms')->where('id', $id)->update(['status' => $next]);
+                        $msg = "Status Ruangan {$row->name} diubah menjadi {$next}.";
+                    }
+                } elseif ($action === 'delete') {
+                    $id = (int)$this->request->getPost('id');
+                    $refs = $db->table('beds')->where('room_id', $id)->countAllResults()
+                          + $db->table('doctor_schedules')->where('room_id', $id)->countAllResults()
+                          + $db->table('patient_visits')->where('room_id', $id)->countAllResults();
+                    if ($refs > 0) {
+                        $db->table('rooms')->where('id', $id)->update(['status' => 'inactive']);
+                        $msg = 'Ruangan masih terkait dengan data bed/jadwal/kunjungan, sehingga otomatis dinonaktifkan (riwayat tetap aman).';
+                    } else {
+                        $db->table('rooms')->where('id', $id)->delete();
+                        $msg = 'Ruangan berhasil dihapus.';
+                    }
+                }
+                $items = $db->table('rooms')->orderBy('id', 'ASC')->get()->getResult();
+            } elseif ($entity === 'payment_method') {
+                if ($action === 'create') {
+                    $code = strtolower(preg_replace('/[^a-zA-Z0-9_]/', '_', trim((string)$this->request->getPost('code'))));
+                    $name = trim((string)$this->request->getPost('name'));
+                    $cat  = $this->request->getPost('category') === 'insurance' ? 'insurance' : 'cash';
+                    if ($code === '' || $name === '') {
+                        return $this->response->setJSON(['status' => 'error', 'message' => 'Kode dan Nama Metode Bayar wajib diisi.', 'csrf_hash' => csrf_hash()])->setStatusCode(400);
+                    }
+                    $db->table('payment_methods')->insert([
+                        'code'      => $code,
+                        'name'      => $name,
+                        'category'  => $cat,
+                        'is_active' => 1,
+                    ]);
+                    $msg = "Metode Pembayaran {$name} berhasil ditambahkan.";
+                } elseif ($action === 'update') {
+                    $id   = (int)$this->request->getPost('id');
+                    $code = strtolower(preg_replace('/[^a-zA-Z0-9_]/', '_', trim((string)$this->request->getPost('code'))));
+                    $name = trim((string)$this->request->getPost('name'));
+                    $cat  = $this->request->getPost('category') === 'insurance' ? 'insurance' : 'cash';
+                    if ($code === '' || $name === '') {
+                        return $this->response->setJSON(['status' => 'error', 'message' => 'Kode dan Nama Metode Bayar wajib diisi.', 'csrf_hash' => csrf_hash()])->setStatusCode(400);
+                    }
+                    $db->table('payment_methods')->where('id', $id)->update([
+                        'code'     => $code,
+                        'name'     => $name,
+                        'category' => $cat,
+                    ]);
+                    $msg = "Metode Pembayaran {$name} berhasil diperbarui.";
+                } elseif ($action === 'toggle') {
+                    $id  = (int)$this->request->getPost('id');
+                    $row = $db->table('payment_methods')->where('id', $id)->get()->getRow();
+                    if ($row) {
+                        $next = !empty($row->is_active) ? 0 : 1;
+                        $db->table('payment_methods')->where('id', $id)->update(['is_active' => $next]);
+                        $msg = "Status Metode Bayar {$row->name} diperbarui.";
+                    }
+                } elseif ($action === 'delete') {
+                    $id = (int)$this->request->getPost('id');
+                    $refs = $db->table('billing_transactions')->where('payment_method_id', $id)->countAllResults();
+                    if ($refs > 0) {
+                        $db->table('payment_methods')->where('id', $id)->update(['is_active' => 0]);
+                        $msg = 'Metode Pembayaran masih terkait dengan transaksi billing, sehingga otomatis dinonaktifkan (riwayat tetap aman).';
+                    } else {
+                        $db->table('payment_methods')->where('id', $id)->delete();
+                        $msg = 'Metode Pembayaran berhasil dihapus.';
+                    }
+                }
+                $items = $db->table('payment_methods')->orderBy('category', 'ASC')->orderBy('id', 'ASC')->get()->getResult();
+            } elseif ($entity === 'visit_category') {
+                $defaultVisitCats = [
+                    ['value' => 'poli', 'label' => 'Pemeriksaan Poliklinik (Konsultasi & Rawat Jalan)', 'is_active' => true],
+                    ['value' => 'tindakan', 'label' => 'Tindakan Medis Langsung (Saja)', 'is_active' => true],
+                ];
+                $raw = clinic_setting('custom_visit_categories', '');
+                $cats = json_decode((string)$raw, true);
+                if (!is_array($cats) || empty($cats)) {
+                    $cats = $defaultVisitCats;
+                }
+                if ($action === 'create') {
+                    $val   = strtolower(preg_replace('/[^a-zA-Z0-9_]/', '_', trim((string)$this->request->getPost('value'))));
+                    $label = trim((string)$this->request->getPost('label'));
+                    if ($val === '' || $label === '') {
+                        return $this->response->setJSON(['status' => 'error', 'message' => 'Kode dan Nama Kategori Kunjungan wajib diisi.', 'csrf_hash' => csrf_hash()])->setStatusCode(400);
+                    }
+                    $rawServices = $this->request->getPost('service_ids');
+                    $serviceIds  = is_array($rawServices) ? array_values(array_unique(array_filter(array_map('intval', $rawServices)))) : [];
+                    $docId       = (int)$this->request->getPost('doctor_id');
+                    $roomId      = (int)$this->request->getPost('room_id');
+                    $cats[] = [
+                        'value'       => $val,
+                        'label'       => $label,
+                        'is_active'   => true,
+                        'service_ids' => $serviceIds,
+                        'doctor_id'   => $docId > 0 ? $docId : '',
+                        'room_id'     => $roomId > 0 ? $roomId : '',
+                    ];
+                    $msg = "Kategori Kunjungan {$label} berhasil ditambahkan.";
+                } elseif ($action === 'update') {
+                    $origVal = trim((string)$this->request->getPost('orig_value'));
+                    $label   = trim((string)$this->request->getPost('label'));
+                    if ($label === '') {
+                        return $this->response->setJSON(['status' => 'error', 'message' => 'Nama Kategori Kunjungan wajib diisi.', 'csrf_hash' => csrf_hash()])->setStatusCode(400);
+                    }
+                    $rawServices = $this->request->getPost('service_ids');
+                    $serviceIds  = is_array($rawServices) ? array_values(array_unique(array_filter(array_map('intval', $rawServices)))) : [];
+                    $docId       = (int)$this->request->getPost('doctor_id');
+                    $roomId      = (int)$this->request->getPost('room_id');
+                    foreach ($cats as &$c) {
+                        if ($c['value'] === $origVal) {
+                            $c['label']       = $label;
+                            $c['service_ids'] = $serviceIds;
+                            $c['doctor_id']   = $docId > 0 ? $docId : '';
+                            $c['room_id']     = $roomId > 0 ? $roomId : '';
+                        }
+                    }
+                    unset($c);
+                    $msg = "Kategori Kunjungan berhasil diperbarui.";
+                } elseif ($action === 'toggle') {
+                    $val = trim((string)$this->request->getPost('value'));
+                    foreach ($cats as &$c) {
+                        if ($c['value'] === $val) {
+                            $c['is_active'] = empty($c['is_active']);
+                        }
+                    }
+                    unset($c);
+                    $msg = 'Status Kategori Kunjungan diperbarui.';
+                } elseif ($action === 'delete') {
+                    $val = trim((string)$this->request->getPost('value'));
+                    $cats = array_values(array_filter($cats, fn($c) => $c['value'] !== $val && !in_array($val, ['poli', 'tindakan'], true) ? true : ($c['value'] !== $val)));
+                    $msg = 'Kategori Kunjungan dihapus.';
+                }
+                $jsonCats = json_encode($cats);
+                $exists = $db->table('system_settings')->where('setting_key', 'custom_visit_categories')->countAllResults();
+                if ($exists > 0) {
+                    $db->table('system_settings')->where('setting_key', 'custom_visit_categories')->update(['setting_value' => $jsonCats]);
+                } else {
+                    $db->table('system_settings')->insert([
+                        'setting_group' => 'pendaftaran',
+                        'setting_key'   => 'custom_visit_categories',
+                        'setting_value' => $jsonCats,
+                        'description'   => 'Daftar Kategori Kunjungan Dinamis',
+                    ]);
+                }
+                $items = $cats;
+            } elseif ($entity === 'tindakan') {
+                if ($action === 'create') {
+                    $name     = trim((string)$this->request->getPost('name'));
+                    $price    = (float)$this->request->getPost('price');
+                    $parentId = (int)$this->request->getPost('parent_id');
+                    if ($name === '') {
+                        return $this->response->setJSON(['status' => 'error', 'message' => 'Nama layanan / tindakan wajib diisi.', 'csrf_hash' => csrf_hash()])->setStatusCode(400);
+                    }
+                    if ($price <= 0) {
+                        return $this->response->setJSON(['status' => 'error', 'message' => 'Harga layanan harus lebih dari Rp 0.', 'csrf_hash' => csrf_hash()])->setStatusCode(400);
+                    }
+                    $code = strtoupper(trim((string)$this->request->getPost('code')));
+                    if ($code === '') {
+                        $code = 'TND-' . strtoupper(substr(uniqid(), -5));
+                    }
+                    $db->table('tindakan')->insert([
+                        'category_id' => 2,
+                        'parent_id'   => $parentId > 0 ? $parentId : null,
+                        'code'        => $code,
+                        'name'        => $name,
+                        'price'       => $price,
+                        'status'      => 'active',
+                    ]);
+                    $msg = "Layanan {$name} (Rp " . number_format($price, 0, ',', '.') . ") berhasil ditambahkan.";
+                } elseif ($action === 'update') {
+                    $id       = (int)$this->request->getPost('id');
+                    $name     = trim((string)$this->request->getPost('name'));
+                    $price    = (float)$this->request->getPost('price');
+                    $parentId = (int)$this->request->getPost('parent_id');
+                    if ($name === '' || $price <= 0) {
+                        return $this->response->setJSON(['status' => 'error', 'message' => 'Nama layanan dan harga (> 0) wajib diisi.', 'csrf_hash' => csrf_hash()])->setStatusCode(400);
+                    }
+                    $db->table('tindakan')->where('id', $id)->update([
+                        'name'      => $name,
+                        'price'     => $price,
+                        'parent_id' => $parentId > 0 ? $parentId : null,
+                    ]);
+                    $msg = "Layanan {$name} berhasil diperbarui.";
+                } elseif ($action === 'toggle') {
+                    $id  = (int)$this->request->getPost('id');
+                    $row = $db->table('tindakan')->where('id', $id)->get()->getRow();
+                    if ($row) {
+                        $next = ($row->status === 'active') ? 'inactive' : 'active';
+                        $db->table('tindakan')->where('id', $id)->update(['status' => $next]);
+                        $msg = "Status layanan {$row->name} diubah menjadi {$next}.";
+                    }
+                } elseif ($action === 'delete') {
+                    $id   = (int)$this->request->getPost('id');
+                    $used = $db->table('patient_visits')->where('service_id', $id)->countAllResults();
+                    if ($used > 0) {
+                        $db->table('tindakan')->where('id', $id)->update(['status' => 'inactive']);
+                        $msg = 'Layanan sudah dipakai pada riwayat kunjungan, status dinonaktifkan (aman dari error FK).';
+                    } else {
+                        try {
+                            $db->table('tindakan')->where('id', $id)->delete();
+                            $msg = 'Layanan tindakan berhasil dihapus.';
+                        } catch (\Throwable $fkEx) {
+                            $db->table('tindakan')->where('id', $id)->update(['status' => 'inactive']);
+                            $msg = 'Layanan masih terhubung dengan transaksi lama, status dinonaktifkan.';
+                        }
+                    }
+                }
+                $items = $db->table('tindakan')
+                            ->select('tindakan.id, tindakan.code, tindakan.name, tindakan.parent_id, tindakan.price, tindakan.status, parent_tind.name as parent_name')
+                            ->join('tindakan as parent_tind', 'parent_tind.id = tindakan.parent_id', 'left')
+                            ->where('tindakan.price >', 0)
+                            ->orderBy('tindakan.id', 'ASC')
+                            ->get()
+                            ->getResult();
+            } else {
+                return $this->response->setJSON(['status' => 'error', 'message' => 'Entitas tidak dikenal.', 'csrf_hash' => csrf_hash()])->setStatusCode(400);
+            }
+
+            return $this->response->setJSON([
+                'status'         => 'success',
+                'message'        => $msg,
+                'entity'         => $entity,
+                'items'          => $items,
+                'doctor_room_map'=> $docRoomMap ?? json_decode((string)clinic_setting('doctor_room_map', '{}'), true),
+                'csrf_hash'      => csrf_hash(),
+            ]);
+        } catch (\Throwable $e) {
+            return $this->response->setJSON([
+                'status'    => 'error',
+                'message'   => 'Gagal memproses data: ' . $e->getMessage(),
+                'csrf_hash' => csrf_hash(),
+            ])->setStatusCode(500);
+        }
     }
 
     /**

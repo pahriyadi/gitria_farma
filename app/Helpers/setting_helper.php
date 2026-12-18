@@ -214,12 +214,25 @@ if (!function_exists('clinic_latest_update_info')) {
             try {
                 $db = \Config\Database::connect('default');
                 if ($db->tableExists('system_updates')) {
-                    // Auto-seed log rilis v2.13.0 otomatis saat sistem pertama kali dibuka setelah deploy
+                    // Auto-seed log rilis v2.13.0 & v2.14.0 otomatis saat sistem pertama kali dibuka setelah deploy
                     $hasV2130 = $db->table('system_updates')->where('version', 'v2.13.0')->countAllResults();
                     if ($hasV2130 === 0 && class_exists(\App\Database\Seeds\UpdateV2130Seeder::class)) {
                         try {
                             ob_start();
                             \Config\Database::seeder()->call(\App\Database\Seeds\UpdateV2130Seeder::class);
+                            ob_end_clean();
+                        } catch (\Throwable $se) {
+                            if (ob_get_level() > 0) {
+                                ob_end_clean();
+                            }
+                        }
+                    }
+
+                    $hasV2140 = $db->table('system_updates')->where('version', 'v2.14.0')->countAllResults();
+                    if ($hasV2140 === 0 && class_exists(\App\Database\Seeds\UpdateV2140Seeder::class)) {
+                        try {
+                            ob_start();
+                            \Config\Database::seeder()->call(\App\Database\Seeds\UpdateV2140Seeder::class);
                             ob_end_clean();
                         } catch (\Throwable $se) {
                             if (ob_get_level() > 0) {

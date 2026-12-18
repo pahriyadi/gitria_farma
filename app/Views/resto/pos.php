@@ -219,21 +219,31 @@
     </div>
     <div class="col-lg-7 col-md-12 text-lg-right">
         <div class="d-inline-flex flex-wrap align-items-center justify-content-lg-end" style="gap: 6px;">
-            <a href="<?= base_url('resto/display-antrean') ?>" target="_blank" class="btn btn-outline-secondary btn-sm font-weight-bold shadow-none" title="Layar Antrean TV">
-                <i class="fas fa-tv mr-1 text-teal"></i> Display Antrean TV
-            </a>
-            <a href="<?= base_url('resto/laporan') ?>" class="btn btn-outline-teal btn-sm font-weight-bold shadow-none" title="Laporan & Analitik Penjualan">
-                <i class="fas fa-chart-pie mr-1"></i> Laporan & Analitik
-            </a>
-            <button type="button" class="btn btn-outline-secondary btn-sm font-weight-bold shadow-none" data-toggle="modal" data-target="#modalManageMenusList">
-                <i class="fas fa-boxes-stacked mr-1 text-teal"></i> Master Menu & Stok
-            </button>
             <button type="button" class="btn btn-teal btn-sm font-weight-bold shadow-none text-white" data-toggle="modal" data-target="#modalAddMenu">
                 <i class="fas fa-plus-circle mr-1"></i> Tambah Menu
             </button>
-            <a href="<?= base_url('resto/dapur') ?>" class="btn btn-dark btn-sm font-weight-bold shadow-none">
-                <i class="fas fa-fire-burner mr-1 text-warning"></i> Kitchen (KDS)
-            </a>
+            <div class="dropdown">
+                <button type="button" class="btn btn-outline-teal btn-sm font-weight-bold dropdown-toggle shadow-none" data-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-ellipsis-h mr-1"></i> Menu Resto
+                </button>
+                <div class="dropdown-menu dropdown-menu-right shadow-sm">
+                    <a href="<?= base_url('resto/dapur') ?>" class="dropdown-item font-weight-bold">
+                        <i class="fas fa-fire-burner text-warning mr-2"></i> Kitchen Display (KDS)
+                    </a>
+                    <button type="button" class="dropdown-item" data-toggle="modal" data-target="#modalManageMenusList">
+                        <i class="fas fa-boxes-stacked text-teal mr-2"></i> Master Menu &amp; Stok
+                    </button>
+                    <a href="<?= base_url('resto/laporan') ?>" class="dropdown-item">
+                        <i class="fas fa-chart-pie text-success mr-2"></i> Laporan &amp; Analitik
+                    </a>
+                    <a href="<?= base_url('resto/display-antrean') ?>" target="_blank" class="dropdown-item">
+                        <i class="fas fa-tv text-primary mr-2"></i> Display Antrean TV
+                    </a>
+                </div>
+            </div>
+            <button type="button" class="btn btn-outline-teal btn-sm font-weight-bold shadow-none" id="btnOpenRestoDrawer" title="Pengaturan Modul Resto & Dapur Gizi">
+                <i class="fas fa-sliders mr-1"></i> Pengaturan Modul
+            </button>
         </div>
     </div>
 </div>
@@ -1397,4 +1407,44 @@ $(document).ready(function() {
     });
 });
 </script>
+<?= view('partials/module_left_drawer', [
+    'drawerId'        => 'restoSettingsDrawer',
+    'drawerTitle'     => 'Pengaturan Resto & Dapur Gizi',
+    'drawerSubtitle'  => 'Pajak resto PB1, service charge & integrasi billing inap',
+    'triggerSelector' => '#btnOpenRestoDrawer',
+    'quickLinks'      => [
+        ['label' => 'Kitchen Display (KDS)', 'url' => 'resto/dapur', 'icon' => 'fa-fire-burner'],
+        ['label' => 'Display Antrean TV', 'url' => 'resto/display-antrean', 'icon' => 'fa-tv'],
+        ['label' => 'Laporan Resto', 'url' => 'resto/laporan', 'icon' => 'fa-chart-pie'],
+    ],
+    'fields' => [
+        [
+            'key'     => 'resto_tax_percent',
+            'label'   => 'Pajak Restoran (PB1 / Pajak Daerah)',
+            'type'    => 'number',
+            'default' => '10',
+            'suffix'  => '%',
+            'help'    => 'Pajak resto yang otomatis dihitung pada nota makanan/minuman.',
+        ],
+        [
+            'key'     => 'resto_service_charge_percent',
+            'label'   => 'Biaya Pelayanan (Service Charge)',
+            'type'    => 'number',
+            'default' => '5',
+            'suffix'  => '%',
+            'help'    => 'Biaya layanan pesanan makan di tempat (dine-in).',
+        ],
+        [
+            'key'     => 'resto_auto_billing_inpatient',
+            'label'   => 'Pembebanan Billing Pasien Rawat Inap',
+            'type'    => 'select',
+            'default' => 'true',
+            'options' => [
+                'true'  => 'Otomatis Gabung Ke Billing Kasir Inap',
+                'false' => 'Pisahkan Kasir Resto Mandiri',
+            ],
+            'help'    => 'Integrasi pesanan makanan kamar langsung ke settlement pasien.',
+        ],
+    ],
+]) ?>
 <?= $this->endSection() ?>

@@ -62,6 +62,9 @@ class Apotek extends BaseController
             return redirect()->to(base_url('apotek/resep'));
         }
 
+        // Pastikan enum status & kolom revisi pada prescriptions tersedia
+        $this->ensurePrescriptionRevisionSchema($db);
+
         // Fetch pending prescriptions with cashier payment status
         $prescriptions = $db->table('prescriptions')
                             ->select('prescriptions.*, 
@@ -162,12 +165,33 @@ class Apotek extends BaseController
             $cp->total_embalase = $totalEmbalase;
         }
 
+        $medicinesList = $db->table('medicines')
+                            ->select('medicines.id, medicines.name, medicines.unit, medicines.price, COALESCE(SUM(medicine_batches.stock), 0) as total_stock')
+                            ->join('medicine_batches', 'medicine_batches.medicine_id = medicines.id AND medicine_batches.stock > 0', 'left')
+                            ->groupBy('medicines.id, medicines.name, medicines.unit, medicines.price')
+                            ->orderBy('medicines.name', 'ASC')
+                            ->get()
+                            ->getResult();
+
+        $pendingPrescriptions = $db->table('prescriptions')
+                                   ->select('prescriptions.*, patient_visits.no_visit, patients.name as patient_name, patients.no_rm, COALESCE(doctors.name, users.username, "Dokter Pemeriksa") as doctor_name')
+                                   ->join('patient_visits', 'patient_visits.id = prescriptions.visit_id', 'left')
+                                   ->join('patients', 'patients.id = patient_visits.patient_id', 'left')
+                                   ->join('doctors', 'doctors.id = prescriptions.doctor_id', 'left')
+                                   ->join('users', 'users.id = prescriptions.doctor_id', 'left')
+                                   ->where('prescriptions.status', 'pending')
+                                   ->orderBy('prescriptions.created_at', 'DESC')
+                                   ->get()
+                                   ->getResult();
+
         $data = [
             'title'                  => 'Tebus e-Resep Pasien',
             'active_menu'            => 'apotek-resep',
             'prescriptions'          => $prescriptions,
+            'pendingPrescriptions'   => $pendingPrescriptions,
             'details'                => $prescriptionDetails,
-            'completedPrescriptions' => $completedPrescriptions
+            'completedPrescriptions' => $completedPrescriptions,
+            'medicinesList'          => $medicinesList,
         ];
 
         return view('apotek/resep', $data);
@@ -594,16 +618,460 @@ class Apotek extends BaseController
         $grandTotal = max(0, $totalGross + $totalTusla + $totalEmbalase - $totalDiscount);
 
         return $this->response->setJSON([
-            'status'         => 'success',
-            'prescription'   => $prescription,
-            'details'        => $details,
-            'summary'        => [
+            'status'          => 'success',
+            'prescription'    => $prescription,
+            'racik_image_url' => !empty($prescription->racik_image) ? base_url($prescription->racik_image) : '',
+            'details'         => $details,
+            'summary'         => [
                 'total_gross'    => $totalGross,
                 'total_tusla'    => $totalTusla,
                 'total_embalase' => $totalEmbalase,
                 'total_discount' => $totalDiscount,
                 'grand_total'    => $grandTotal,
             ]
+        ]);
+    }
+
+    /**
+     * Tambah satu atau banyak item obat/bahan racik sekaligus dari gambar resep dokter ke rincian resep & billing
+     * POST apotek/add-racik-item
+     */
+    public function addRacikItem()
+    {
+        $db = \Config\Database::connect('default');
+        $prescriptionId = (int)$this->request->getPost('prescription_id');
+        $dosageRaw      = trim((string)$this->request->getPost('dosage')) ?: 'Racikan sesuai resep dokter';
+        $dosage         = str_starts_with($dosageRaw, '[RACIK]') ? $dosageRaw : '[RACIK] ' . $dosageRaw;
+
+        // Dukung multi-baris (`items`) maupun single (`medicine_id` + `qty`)
+        $rawItems = $this->request->getPost('items');
+        $itemsToSave = [];
+        if (is_array($rawItems)) {
+            foreach ($rawItems as $row) {
+                $mId = (int)($row['medicine_id'] ?? 0);
+                $q   = max(1, (int)($row['qty'] ?? 1));
+                if ($mId > 0) {
+                    $itemsToSave[] = ['medicine_id' => $mId, 'qty' => $q];
+                }
+            }
+        } else {
+            $mId = (int)$this->request->getPost('medicine_id');
+            $q   = max(1, (int)$this->request->getPost('qty'));
+            if ($mId > 0) {
+                $itemsToSave[] = ['medicine_id' => $mId, 'qty' => $q];
+            }
+        }
+
+        if ($prescriptionId <= 0 || empty($itemsToSave)) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status'    => 'error',
+                'message'   => 'Pilih minimal 1 obat/bahan racik terlebih dahulu.',
+                'csrf_hash' => csrf_hash(),
+            ]);
+        }
+
+        $prescription = $db->table('prescriptions')->where('id', $prescriptionId)->get()->getRow();
+        if (!$prescription) {
+            return $this->response->setStatusCode(404)->setJSON([
+                'status'    => 'error',
+                'message'   => 'Data resep tidak ditemukan.',
+                'csrf_hash' => csrf_hash(),
+            ]);
+        }
+
+        $bill = $db->table('billing_transactions')->where('visit_id', $prescription->visit_id)->get()->getRow();
+        $addedCount = 0;
+
+        foreach ($itemsToSave as $it) {
+            $medicine = $db->table('medicines')->where('id', $it['medicine_id'])->get()->getRow();
+            if (!$medicine) {
+                continue;
+            }
+            $qty = $it['qty'];
+
+            $existingDetail = $db->table('prescription_details')
+                                 ->where('prescription_id', $prescriptionId)
+                                 ->where('medicine_id', $medicine->id)
+                                 ->get()->getRow();
+
+            if ($existingDetail) {
+                $newQty = (int)$existingDetail->qty + $qty;
+                $db->table('prescription_details')->where('id', $existingDetail->id)->update([
+                    'qty'    => $newQty,
+                    'dosage' => $dosage,
+                    'price'  => $medicine->price,
+                ]);
+            } else {
+                $db->table('prescription_details')->insert([
+                    'prescription_id' => $prescriptionId,
+                    'medicine_id'     => $medicine->id,
+                    'qty'             => $qty,
+                    'dosage'          => $dosage,
+                    'price'           => $medicine->price,
+                    'discount'        => 0.00,
+                    'status'          => 'served',
+                ]);
+            }
+
+            if ($bill) {
+                $subMed = (float)$medicine->price * $qty;
+                $db->table('billing_details')->insert([
+                    'billing_id' => $bill->id,
+                    'item_type'  => 'obat',
+                    'item_name'  => $medicine->name . ' (Racik)',
+                    'qty'        => $qty,
+                    'price'      => $medicine->price,
+                    'discount'   => 0.00,
+                    'subtotal'   => $subMed,
+                ]);
+            }
+            $addedCount++;
+        }
+
+        if ($bill && $addedCount > 0) {
+            $sumRow = $db->table('billing_details')
+                         ->select('COALESCE(SUM(CASE WHEN item_type="obat" THEN (price * qty) ELSE 0 END), 0) as gross_med, COALESCE(SUM(subtotal), 0) as net_grand')
+                         ->where('billing_id', $bill->id)
+                         ->get()->getRow();
+            $db->table('billing_transactions')->where('id', $bill->id)->update([
+                'total_medicines' => $sumRow->gross_med ?? 0,
+                'grand_total'     => $sumRow->net_grand ?? 0,
+            ]);
+        }
+
+        // Ambil rincian terbaru beserta batch FEFO
+        $details = $this->fetchPrescriptionDetailsWithBatches($db, $prescriptionId);
+
+        return $this->response->setJSON([
+            'status'    => 'success',
+            'message'   => "{$addedCount} bahan obat racik berhasil digabungkan ke rincian resep.",
+            'details'   => $details,
+            'csrf_hash' => csrf_hash(),
+        ]);
+    }
+
+    /**
+     * Edit item obat pada rincian resep (jika ada salah pilih obat, qty, atau aturan pakai)
+     * POST apotek/update-prescription-item
+     */
+    public function updatePrescriptionItem()
+    {
+        $db = \Config\Database::connect('default');
+        $detailId   = (int)$this->request->getPost('detail_id');
+        $medicineId = (int)$this->request->getPost('medicine_id');
+        $qty        = max(1, (int)$this->request->getPost('qty'));
+        $dosage     = trim((string)$this->request->getPost('dosage')) ?: '-';
+
+        $detail = $db->table('prescription_details')->where('id', $detailId)->get()->getRow();
+        if (!$detail) {
+            return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'Item resep tidak ditemukan.', 'csrf_hash' => csrf_hash()]);
+        }
+
+        $targetMedId = $medicineId > 0 ? $medicineId : (int)$detail->medicine_id;
+        $medicine    = $db->table('medicines')->where('id', $targetMedId)->get()->getRow();
+        if (!$medicine) {
+            return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'Data obat tidak ditemukan.', 'csrf_hash' => csrf_hash()]);
+        }
+
+        $db->table('prescription_details')->where('id', $detailId)->update([
+            'medicine_id' => $medicine->id,
+            'qty'         => $qty,
+            'dosage'      => $dosage,
+            'price'       => $medicine->price,
+        ]);
+
+        $this->syncPrescriptionBilling($db, (int)$detail->prescription_id);
+
+        return $this->response->setJSON([
+            'status'    => 'success',
+            'message'   => "Item {$medicine->name} ({$qty}x) berhasil diperbarui.",
+            'details'   => $this->fetchPrescriptionDetailsWithBatches($db, (int)$detail->prescription_id),
+            'csrf_hash' => csrf_hash(),
+        ]);
+    }
+
+    /**
+     * Hapus item obat dari rincian resep
+     * POST apotek/delete-prescription-item
+     */
+    public function deletePrescriptionItem()
+    {
+        $db = \Config\Database::connect('default');
+        $detailId = (int)$this->request->getPost('detail_id');
+        $detail   = $db->table('prescription_details')->where('id', $detailId)->get()->getRow();
+        if (!$detail) {
+            return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'Item resep tidak ditemukan.', 'csrf_hash' => csrf_hash()]);
+        }
+
+        $prescId = (int)$detail->prescription_id;
+        $db->table('prescription_details')->where('id', $detailId)->delete();
+        $this->syncPrescriptionBilling($db, $prescId);
+
+        return $this->response->setJSON([
+            'status'    => 'success',
+            'message'   => 'Item obat dihapus dari rincian resep.',
+            'details'   => $this->fetchPrescriptionDetailsWithBatches($db, $prescId),
+            'csrf_hash' => csrf_hash(),
+        ]);
+    }
+
+    /**
+     * Alihkan resep ke status Pending / Tahan Dulu (atau kembalikan ke Antrean Aktif)
+     * POST apotek/hold-prescription
+     */
+    public function holdPrescription()
+    {
+        $db      = \Config\Database::connect('default');
+        $prescId = (int)$this->request->getPost('prescription_id');
+        $resume  = (int)$this->request->getPost('resume') === 1;
+
+        $this->ensurePrescriptionRevisionSchema($db);
+
+        $presc = $db->table('prescriptions')->where('id', $prescId)->get()->getRow();
+        if (!$presc) {
+            return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'Resep tidak ditemukan.', 'csrf_hash' => csrf_hash()]);
+        }
+
+        $nextStatus = $resume ? 'waiting' : 'pending';
+        $db->table('prescriptions')->where('id', $prescId)->update(['status' => $nextStatus]);
+
+        return $this->response->setJSON([
+            'status'    => 'success',
+            'message'   => $resume ? 'Resep dikembalikan ke antrean aktif.' : 'Resep dialihkan ke daftar Pending / Ditahan.',
+            'csrf_hash' => csrf_hash(),
+        ]);
+    }
+
+    /**
+     * Hapus resep (jika tidak jadi diberikan atau akan diresepkan ulang oleh dokter)
+     * POST apotek/delete-prescription
+     */
+    public function deletePrescription()
+    {
+        $db      = \Config\Database::connect('default');
+        $prescId = (int)$this->request->getPost('prescription_id');
+        $presc   = $db->table('prescriptions')->where('id', $prescId)->get()->getRow();
+        if (!$presc) {
+            return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'Resep tidak ditemukan.', 'csrf_hash' => csrf_hash()]);
+        }
+
+        if ($presc->status === 'completed') {
+            return $this->response->setStatusCode(400)->setJSON(['status' => 'error', 'message' => 'Resep yang sudah selesai dispensing tidak dapat dihapus.', 'csrf_hash' => csrf_hash()]);
+        }
+
+        // Bersihkan item obat pada billing yang masih terbuka
+        $bill = $db->table('billing_transactions')->where('visit_id', $presc->visit_id)->where('status !=', 'paid')->get()->getRow();
+        if ($bill) {
+            $db->table('billing_details')->where('billing_id', $bill->id)->where('item_type', 'obat')->delete();
+            $sumRow = $db->table('billing_details')
+                         ->select('COALESCE(SUM(subtotal), 0) as net_grand')
+                         ->where('billing_id', $bill->id)
+                         ->get()->getRow();
+            $db->table('billing_transactions')->where('id', $bill->id)->update([
+                'total_medicines' => 0,
+                'grand_total'     => $sumRow->net_grand ?? 0,
+            ]);
+        }
+
+        $db->table('prescription_details')->where('prescription_id', $prescId)->delete();
+        $db->table('prescriptions')->where('id', $prescId)->delete();
+
+        return $this->response->setJSON([
+            'status'    => 'success',
+            'message'   => 'Resep berhasil dihapus dari antrean farmasi.',
+            'csrf_hash' => csrf_hash(),
+        ]);
+    }
+
+    /**
+     * Pastikan schema tabel prescriptions mendukung status 'pending'/'revision' dan kolom revisi
+     */
+    private function ensurePrescriptionRevisionSchema($db): void
+    {
+        try {
+            $colInfo = $db->query("SHOW COLUMNS FROM prescriptions LIKE 'status'")->getRow();
+            if ($colInfo && isset($colInfo->Type) && (strpos($colInfo->Type, "'pending'") === false || strpos($colInfo->Type, "'revision'") === false)) {
+                $db->query("ALTER TABLE prescriptions MODIFY COLUMN status ENUM('waiting','processing','pending','revision','completed','cancelled') DEFAULT 'waiting'");
+            }
+            if (!$db->fieldExists('racik_image', 'prescriptions')) {
+                $db->query("ALTER TABLE prescriptions ADD COLUMN racik_image VARCHAR(255) NULL AFTER status");
+            }
+            if (!$db->fieldExists('revision_note', 'prescriptions')) {
+                $db->query("ALTER TABLE prescriptions ADD COLUMN revision_note TEXT NULL AFTER status");
+            }
+            if (!$db->fieldExists('is_revised', 'prescriptions')) {
+                $db->query("ALTER TABLE prescriptions ADD COLUMN is_revised TINYINT(1) NOT NULL DEFAULT 0 AFTER revision_note");
+            }
+        } catch (\Throwable $e) {}
+    }
+
+    /**
+     * Kembalikan resep ke SOAP Dokter untuk ditinjau & direvisi
+     * POST apotek/return-to-doctor
+     */
+    public function returnToDoctor()
+    {
+        $db = \Config\Database::connect('default');
+        $this->ensurePrescriptionRevisionSchema($db);
+
+        $prescId      = (int)$this->request->getPost('prescription_id');
+        $revisionNote = trim((string)$this->request->getPost('revision_note'));
+
+        if ($prescId <= 0) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status'    => 'error',
+                'message'   => 'ID resep tidak valid.',
+                'csrf_hash' => csrf_hash(),
+            ]);
+        }
+
+        if ($revisionNote === '') {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status'    => 'error',
+                'message'   => 'Mohon isi catatan / alasan revisi untuk dokter pemeriksa.',
+                'csrf_hash' => csrf_hash(),
+            ]);
+        }
+
+        $presc = $db->table('prescriptions')
+                    ->select('prescriptions.*, patient_visits.no_visit, patient_visits.patient_id, patient_visits.doctor_id as visit_doctor_id, patients.name as patient_name, queue_numbers.queue_no')
+                    ->join('patient_visits', 'patient_visits.id = prescriptions.visit_id', 'left')
+                    ->join('patients', 'patients.id = patient_visits.patient_id', 'left')
+                    ->join('queue_numbers', 'queue_numbers.visit_id = patient_visits.id', 'left')
+                    ->where('prescriptions.id', $prescId)
+                    ->get()
+                    ->getRow();
+
+        if (!$presc) {
+            return $this->response->setStatusCode(404)->setJSON([
+                'status'    => 'error',
+                'message'   => 'Data resep tidak ditemukan.',
+                'csrf_hash' => csrf_hash(),
+            ]);
+        }
+
+        if (($presc->status ?? '') === 'completed') {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status'    => 'error',
+                'message'   => 'Resep yang sudah selesai diserahkan tidak dapat dikembalikan ke dokter.',
+                'csrf_hash' => csrf_hash(),
+            ]);
+        }
+
+        $bill = $db->table('billing_transactions')->where('visit_id', $presc->visit_id)->get()->getRow();
+        if ($bill && $bill->status === 'paid') {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status'    => 'error',
+                'message'   => 'Tagihan pasien sudah LUNAS di Kasir. Lakukan void pembayaran kasir terlebih dahulu sebelum mengembalikan resep ke dokter.',
+                'csrf_hash' => csrf_hash(),
+            ]);
+        }
+
+        if ($bill && $bill->status !== 'paid') {
+            $db->table('billing_details')->where('billing_id', $bill->id)->where('item_type', 'obat')->delete();
+            $sumRow = $db->table('billing_details')
+                         ->select('COALESCE(SUM(subtotal), 0) as net_grand')
+                         ->where('billing_id', $bill->id)
+                         ->get()->getRow();
+            $db->table('billing_transactions')->where('id', $bill->id)->update([
+                'total_medicines' => 0,
+                'grand_total'     => $sumRow->net_grand ?? 0,
+                'status'          => 'draft',
+            ]);
+        }
+
+        $db->table('prescriptions')->where('id', $prescId)->update([
+            'status'        => 'revision',
+            'revision_note' => $revisionNote,
+        ]);
+
+        $nowTs = date('Y-m-d H:i:s');
+        $db->table('patient_visits')->where('id', $presc->visit_id)->update([
+            'status'     => 'examining',
+            'updated_at' => $nowTs,
+        ]);
+        $db->table('queue_numbers')->where('visit_id', $presc->visit_id)->update([
+            'status'     => 'examining',
+            'updated_at' => $nowTs,
+        ]);
+
+        try {
+            $notif = new \App\Services\NotificationService();
+            $notif->send([
+                'notification_key' => 'prescription_revision_' . $prescId . '_' . time(),
+                'category'         => 'klinik',
+                'type'             => 'warning',
+                'badge'            => 'Revisi Resep',
+                'icon'             => 'fas fa-rotate-left',
+                'title'            => 'Revisi Resep: ' . ($presc->patient_name ?: 'Pasien'),
+                'message'          => 'Farmasi mengembalikan resep ' . ($presc->patient_name ?: 'Pasien') . ' (' . ($presc->queue_no ?: ($presc->no_visit ?? '-')) . ') untuk ditinjau: ' . $revisionNote,
+                'link'             => base_url('klinik/soap'),
+                'target_roles'     => 'dokter,super admin,administrator',
+                'sender_name'      => session('username') ?: 'Apotek / Farmasi',
+            ]);
+        } catch (\Throwable $e) {}
+
+        return $this->response->setJSON([
+            'status'    => 'success',
+            'message'   => 'Resep berhasil dikembalikan ke SOAP Dokter untuk ditinjau & direvisi.',
+            'csrf_hash' => csrf_hash(),
+        ]);
+    }
+
+    private function fetchPrescriptionDetailsWithBatches($db, int $prescriptionId): array
+    {
+        $details = $db->table('prescription_details')
+                      ->select('prescription_details.*, medicines.name as medicine_name, medicines.unit')
+                      ->join('medicines', 'medicines.id = prescription_details.medicine_id', 'left')
+                      ->where('prescription_id', $prescriptionId)
+                      ->get()->getResult();
+        foreach ($details as &$d) {
+            $d->batches = $db->table('medicine_batches')
+                             ->where('medicine_id', $d->medicine_id)
+                             ->where('stock >', 0)
+                             ->orderBy('expired_date', 'ASC')
+                             ->get()->getResult();
+            $d->subtotal = max(0, ($d->qty * $d->price) + ($d->tusla ?? 0) + ($d->embalase ?? 0) - ($d->discount ?? 0));
+        }
+        return $details;
+    }
+
+    private function syncPrescriptionBilling($db, int $prescriptionId): void
+    {
+        $prescription = $db->table('prescriptions')->where('id', $prescriptionId)->get()->getRow();
+        if (!$prescription) return;
+        $bill = $db->table('billing_transactions')->where('visit_id', $prescription->visit_id)->get()->getRow();
+        if (!$bill) return;
+
+        $db->table('billing_details')->where('billing_id', $bill->id)->where('item_type', 'obat')->delete();
+        $details = $db->table('prescription_details')
+                      ->select('prescription_details.*, medicines.name as medicine_name')
+                      ->join('medicines', 'medicines.id = prescription_details.medicine_id', 'left')
+                      ->where('prescription_id', $prescriptionId)
+                      ->where('prescription_details.status !=', 'bought_outside')
+                      ->get()->getResult();
+
+        foreach ($details as $d) {
+            $isRacik = str_starts_with((string)($d->dosage ?? ''), '[RACIK]');
+            $sub = max(0, ((float)$d->price * (int)$d->qty) + (float)($d->tusla ?? 0) + (float)($d->embalase ?? 0) - (float)($d->discount ?? 0));
+            $db->table('billing_details')->insert([
+                'billing_id' => $bill->id,
+                'item_type'  => 'obat',
+                'item_name'  => ($d->medicine_name ?? 'Obat') . ($isRacik ? ' (Racik)' : ''),
+                'qty'        => (int)$d->qty,
+                'price'      => (float)$d->price,
+                'discount'   => (float)($d->discount ?? 0),
+                'subtotal'   => $sub,
+            ]);
+        }
+
+        $sumRow = $db->table('billing_details')
+                     ->select('COALESCE(SUM(CASE WHEN item_type="obat" THEN (price * qty) ELSE 0 END), 0) as gross_med, COALESCE(SUM(subtotal), 0) as net_grand')
+                     ->where('billing_id', $bill->id)
+                     ->get()->getRow();
+        $db->table('billing_transactions')->where('id', $bill->id)->update([
+            'total_medicines' => $sumRow->gross_med ?? 0,
+            'grand_total'     => $sumRow->net_grand ?? 0,
         ]);
     }
 

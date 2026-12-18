@@ -25,8 +25,11 @@ class LiveSync extends BaseController
         $doctorId = $this->request->getGet('doctor_id') ?? 'all';
         $polyId   = $this->request->getGet('poly_id') ?? 'all';
 
+        $hasRevNote = $this->db->fieldExists('revision_note', 'prescriptions');
+        $revSelect  = $hasRevNote ? ', pr.revision_note as presc_revision_note' : '';
+
         $builder = $this->db->table('patient_visits pv')
-                            ->select('pv.id, pv.id as visit_id, pv.patient_id, pv.no_visit, pv.visit_type, pv.visit_date, pv.created_at,
+                            ->select('pv.id, pv.id as visit_id, pv.patient_id, pv.no_visit, pv.visit_type, pv.visit_date, pv.created_at, pv.satusehat_encounter_id,
                                       COALESCE(qn.updated_at, pv.updated_at, qn.created_at, pv.created_at) as call_time,
                                       COALESCE(qn.id, pv.id) as queue_id,
                                       COALESCE(qn.queue_no, pv.no_visit) as queue_number,
@@ -40,10 +43,11 @@ class LiveSync extends BaseController
                                       COALESCE(tindakan.name, s.name) as service_name,
                                       parent_tind.name as parent_tindakan_name,
                                       parent_tind.name as parent_service_name,
-                                      p.name as patient_name, p.no_rm, p.nik, p.gender,
+                                      p.name as patient_name, p.no_rm, p.nik, p.gender, p.allergies as patient_allergies,
                                       COALESCE(p.membership_tier, \'regular\') as membership_tier,
                                       pv.doctor_id,
                                       d.name as doctor_name,
+                                      pr.status as presc_status' . $revSelect . ',
                                       (CASE WHEN tr.id IS NOT NULL THEN 1 ELSE 0 END) as has_triage,
                                       tr.blood_pressure, tr.pulse, tr.temperature, tr.respiration, tr.weight, tr.height, tr.complaints, tr.anamnesis, tr.nurse_notes')
                             ->join('patients p', 'p.id = pv.patient_id', 'left')
@@ -55,22 +59,30 @@ class LiveSync extends BaseController
                             ->join('doctors d', 'd.id = pv.doctor_id', 'left')
                             ->join('services s', 's.id = pv.service_id', 'left')
                             ->join('triage_records tr', 'tr.visit_id = pv.id', 'left')
-                            ->where('pv.visit_date', $today);
+                            ->join('prescriptions pr', 'pr.visit_id = pv.id', 'left');
 
         $tab = $this->request->getGet('tab') ?: 'active';
         if ($tab === 'active') {
-            $builder->whereNotIn('pv.status', ['cancelled', 'completed', 'cashier', 'prescription', 'pharmacy', 'done', 'finished', 'closed'])
+            $builder->groupStart()
+                    ->where('pv.visit_date', $today)
+                    ->orWhere('pr.status', 'revision')
+                    ->groupEnd()
+                    ->whereNotIn('pv.status', ['cancelled', 'completed', 'cashier', 'prescription', 'pharmacy', 'done', 'finished', 'closed'])
                     ->whereNotIn('COALESCE(qn.status, pv.status)', ['cancelled', 'completed', 'cashier', 'prescription', 'pharmacy', 'done', 'finished', 'closed']);
         } elseif ($tab === 'completed') {
-            $builder->groupStart()
+            $builder->where('pv.visit_date', $today)
+                    ->groupStart()
                     ->whereIn('pv.status', ['completed', 'cashier', 'prescription', 'pharmacy', 'done', 'finished', 'closed'])
                     ->orWhere('qn.status', 'completed')
                     ->groupEnd();
         } elseif ($tab === 'cancelled') {
-            $builder->groupStart()
+            $builder->where('pv.visit_date', $today)
+                    ->groupStart()
                     ->where('pv.status', 'cancelled')
                     ->orWhere('qn.status', 'cancelled')
                     ->groupEnd();
+        } else {
+            $builder->where('pv.visit_date', $today);
         }
 
         if (!empty($polyId) && $polyId !== 'all') {
@@ -80,7 +92,7 @@ class LiveSync extends BaseController
             $builder->where('pv.doctor_id', $doctorId);
         }
 
-        $queues = $builder->orderBy("CASE WHEN COALESCE(qn.status, pv.status) = 'called' OR COALESCE(qn.status, pv.status) = 'triage' THEN 1 WHEN COALESCE(qn.status, pv.status) = 'waiting' THEN 2 ELSE 3 END", '', false)
+        $queues = $builder->orderBy("CASE WHEN pr.status = 'revision' THEN 0 WHEN COALESCE(qn.status, pv.status) = 'called' OR COALESCE(qn.status, pv.status) = 'triage' THEN 1 WHEN COALESCE(qn.status, pv.status) = 'waiting' THEN 2 ELSE 3 END", '', false)
                           ->orderBy("pv.created_at ASC, pv.id ASC", '', false)
                           ->get()
                           ->getResult();
@@ -198,8 +210,9 @@ class LiveSync extends BaseController
 
         $prescriptions = $builder->get()->getResult();
 
-        // Attach prescription details and available batches
+        // Attach prescription details, racik image url, and available batches
         foreach ($prescriptions as $item) {
+            $item->racik_image_url = !empty($item->racik_image) ? base_url($item->racik_image) : '';
             $item->items = $this->db->table('prescription_details pd')
                                     ->select('pd.*, m.name as medicine_name, m.unit, m.price')
                                     ->join('medicines m', 'm.id = pd.medicine_id', 'left')

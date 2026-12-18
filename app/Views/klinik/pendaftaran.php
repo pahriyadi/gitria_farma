@@ -140,14 +140,14 @@
 
                 <!-- Status Pendaftaran Online & Quick Actions -->
                 <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
-                    <div class="d-inline-flex align-items-center text-xs">
+                    <div class="d-inline-flex align-items-center text-xs" id="badge-online-reg-wrapper">
                         <span class="text-muted mr-1.5 d-none d-sm-inline"><i class="fas fa-globe text-teal mr-1"></i> Form Online:</span>
                         <?php if (is_online_registration_open()): ?>
-                            <span class="badge badge-success px-2 py-1 font-weight-bold" title="Jam Buka: <?= esc(clinic_setting('online_registration_open_time', '06:00')) ?> - <?= esc(clinic_setting('online_registration_close_time', '21:00')) ?> WITA">
+                            <span class="badge badge-success px-2 py-1 font-weight-bold" id="badge-online-reg-status" title="Jam Buka: <?= esc(clinic_setting('online_registration_open_time', '06:00')) ?> - <?= esc(clinic_setting('online_registration_close_time', '21:00')) ?> WITA">
                                 <i class="fas fa-check-circle mr-0.5"></i> BUKA (<?= esc(clinic_setting('online_registration_open_time', '06:00')) ?>-<?= esc(clinic_setting('online_registration_close_time', '21:00')) ?>)
                             </span>
                         <?php else: ?>
-                            <span class="badge badge-danger px-2 py-1 font-weight-bold">
+                            <span class="badge badge-danger px-2 py-1 font-weight-bold" id="badge-online-reg-status">
                                 <i class="fas fa-ban mr-0.5"></i> TUTUP
                             </span>
                         <?php endif; ?>
@@ -171,6 +171,9 @@
                     <button type="button" class="btn btn-outline-teal btn-xs font-weight-bold" data-toggle="modal" data-target="#modalSopAdmisi" title="Lihat Petunjuk SOP Admisi & Sinkronisasi RME">
                         <i class="fas fa-book-medical mr-1"></i> Panduan SOP
                     </button>
+                    <button type="button" class="btn btn-teal btn-xs font-weight-bold shadow-xs" id="btnOpenPendaftaranDrawer" title="Buka Pengaturan Terpusat Modul Pendaftaran & Antrean">
+                        <i class="fas fa-sliders mr-1"></i> Pengaturan Modul
+                    </button>
                 </div>
 
             </div>
@@ -186,7 +189,7 @@
                         <i class="fas fa-users text-teal mr-1"></i> Direktori Data Pasien Terdaftar
                     </h3>
                 </div>
-                <div class="card-tools ml-auto mt-2 mt-sm-0 d-flex align-items-center" style="gap: 6px;">
+                <div class="card-tools no-compact ml-auto mt-2 mt-sm-0 d-flex align-items-center flex-wrap" style="gap: 6px;">
                     <button type="button" class="btn btn-outline-secondary btn-sm font-weight-bold" data-toggle="modal" data-target="#modalExportPasien" title="Ekspor Database atau Cetak Laporan Pasien">
                         <i class="fas fa-file-export mr-1"></i> Ekspor / Laporan
                     </button>
@@ -228,9 +231,24 @@
                 <h3 class="card-title font-weight-bold text-dark mb-0" style="font-size: 13px;">
                     <i class="fas fa-tv text-teal mr-1"></i> Monitoring Antrean
                 </h3>
-                <div class="card-tools ml-auto d-flex align-items-center">
-                    <span class="badge badge-teal font-weight-bold" id="sidebar-queue-count" style="background:#0d9488; color:#ffffff; font-size:10.5px; padding: 3px 6px;"><?= count($todayQueues ?? []) ?> Pasien</span>
+                <div class="card-tools ml-auto d-flex align-items-center" style="gap: 4px;">
+                    <span class="badge badge-teal font-weight-bold" id="sidebar-queue-count" style="background:#0d9488; color:#ffffff; font-size:10.5px; padding: 3px 6px;"><?= count($todayQueues ?? []) ?> Aktif</span>
                 </div>
+            </div>
+            <!-- Tab Toggle: Aktif vs Riwayat Ditutup -->
+            <div class="px-2 pt-1.5 pb-1 border-bottom" style="background: rgba(255, 254, 251, 0.25);">
+                <ul class="nav nav-pills nav-fill" id="queueMonitorTabs" role="tablist" style="gap: 4px;">
+                    <li class="nav-item">
+                        <a class="nav-link active py-1 px-2 font-weight-bold" id="tab-queue-active" data-toggle="pill" href="#pane-queue-active" role="tab" style="font-size: 11px;">
+                            <i class="fas fa-clock mr-1"></i> Aktif (<?= count($todayQueues ?? []) ?>)
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link py-1 px-2 font-weight-bold" id="tab-queue-history" data-toggle="pill" href="#pane-queue-history" role="tab" style="font-size: 11px;">
+                            <i class="fas fa-history mr-1"></i> Riwayat (<span id="closed-queue-count"><?= count($closedQueues ?? []) ?></span>)
+                        </a>
+                    </li>
+                </ul>
             </div>
             <!-- Quick search in sidebar queue -->
             <div class="p-1.5 border-bottom bg-light">
@@ -238,10 +256,12 @@
                     <div class="input-group-prepend">
                         <span class="input-group-text bg-white border-right-0 px-2" style="font-size: 11px;"><i class="fas fa-search text-muted"></i></span>
                     </div>
-                    <input type="text" id="pendaftaran-queue-search" class="form-control border-left-0 py-0" style="font-size: 11.5px; height: 28px;" placeholder="Cari nama / No RM...">
+                    <input type="text" id="pendaftaran-queue-search" class="form-control border-left-0 py-0" style="font-size: 11.5px; height: 28px;" placeholder="Cari nama / No RM / tiket...">
                 </div>
             </div>
-            <div class="card-body p-0" style="max-height: 540px; overflow-y: auto;">
+            <div class="card-body p-0" style="max-height: 520px; overflow-y: auto;">
+                <div class="tab-content">
+                <div class="tab-pane fade show active" id="pane-queue-active" role="tabpanel">
                 <div class="list-group list-group-flush" id="live-pendaftaran-antrean-body">
                     <?php if (empty($todayQueues)): ?>
                         <div class="text-center text-muted p-3" id="empty-queue-placeholder">
@@ -292,6 +312,70 @@
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
+                </div><!-- /#pane-queue-active -->
+
+                <!-- TAB 2: RIWAYAT TIKET ANTREAN (SELESAI / DITUTUP / BATAL) -->
+                <div class="tab-pane fade" id="pane-queue-history" role="tabpanel">
+                    <div class="p-1.5 border-bottom d-flex align-items-center justify-content-between" style="gap: 4px; background: rgba(255, 254, 251, 0.22);">
+                        <span class="text-muted font-weight-bold" style="font-size: 10.5px;"><i class="far fa-calendar-alt mr-1"></i>Tanggal:</span>
+                        <input type="date" id="queue-history-date" class="form-control form-control-sm" style="height: 25px; font-size: 11px; max-width: 140px;" value="<?= date('Y-m-d') ?>">
+                    </div>
+                    <div class="list-group list-group-flush" id="closed-queue-history-body">
+                        <?php if (empty($closedQueues)): ?>
+                            <div class="text-center text-muted p-3">
+                                <i class="fas fa-history fa-lg mb-1 text-secondary"></i>
+                                <p class="mb-0 text-xs">Belum ada riwayat tiket ditutup pada tanggal ini.</p>
+                            </div>
+                        <?php else: ?>
+                            <?php foreach ($closedQueues as $cq): ?>
+                                <?php
+                                    $cqTarget = ($cq->visit_type === 'tindakan') ? ($cq->tindakan_name ?? 'Tindakan') : ($cq->polyclinic_name ?? 'Poli');
+                                    $cqStatus = strtolower($cq->status ?? 'completed');
+                                    $cqBadge = [
+                                        'completed'    => ['success', 'Selesai'],
+                                        'done'         => ['success', 'Selesai'],
+                                        'finished'     => ['success', 'Selesai'],
+                                        'closed'       => ['success', 'Tutup'],
+                                        'cashier'      => ['info', 'Kasir'],
+                                        'prescription' => ['primary', 'Resep'],
+                                        'pharmacy'     => ['primary', 'Farmasi'],
+                                        'cancelled'    => ['danger', 'Batal'],
+                                    ][$cqStatus] ?? ['secondary', strtoupper($cqStatus)];
+                                ?>
+                                <div class="list-group-item p-2 px-2.5 border-bottom sidebar-queue-item" style="font-size: 11.5px;" data-search="<?= strtolower(esc($cq->patient_name . ' ' . ($cq->no_rm ?? '') . ' ' . $cq->queue_no)) ?>">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <div class="d-flex align-items-center text-truncate pr-1">
+                                            <span class="badge badge-secondary font-weight-bold mr-1" style="font-size: 10.5px; padding: 2px 5px;"><?= esc($cq->queue_no) ?></span>
+                                            <strong class="text-dark text-truncate" style="max-width: 110px; font-size: 12px;"><?= esc($cq->patient_name) ?></strong>
+                                        </div>
+                                        <span class="badge badge-<?= $cqBadge[0] ?> font-weight-bold" style="font-size: 8.5px; padding: 2px 4px;"><?= strtoupper($cqBadge[1]) ?></span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center text-xs text-secondary" style="font-size: 10.5px;">
+                                        <div class="text-truncate mr-1">
+                                            <span class="font-weight-bold text-dark"><?= esc($cqTarget) ?></span> &bull; <span class="text-muted"><?= esc($cq->no_rm ?? '-') ?></span>
+                                        </div>
+                                        <button type="button"
+                                            class="btn btn-xs btn-outline-teal p-0 px-1.5 font-weight-bold btn-reprint-ticket"
+                                            data-queue="<?= esc($cq->queue_no) ?>"
+                                            data-poly="<?= esc($cqTarget) ?>"
+                                            data-novisit="<?= esc($cq->no_visit ?? '-') ?>"
+                                            data-rm="<?= esc($cq->no_rm ?? '-') ?>"
+                                            data-name="<?= esc($cq->patient_name) ?>"
+                                            data-doctor="<?= esc($cq->doctor_name ?? '-') ?>"
+                                            data-room="<?= esc($cq->room_name ?? '-') ?>"
+                                            data-payment="<?= esc($cq->payment_method ?? 'UMUM') ?>"
+                                            data-time="<?= esc(substr((string)($cq->created_at ?? ''), 0, 16)) ?>"
+                                            title="Lihat &amp; Cetak Ulang Tiket"
+                                            style="font-size: 10px; flex-shrink: 0;">
+                                            <i class="fas fa-print"></i> Tiket
+                                        </button>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
+                </div><!-- /#pane-queue-history -->
+                </div><!-- /.tab-content -->
             </div>
             <div class="card-footer bg-light p-1.5 text-center border-top">
                 <a href="<?= base_url('klinik/antrean') ?>" class="btn btn-outline-teal btn-xs font-weight-bold btn-block py-1" style="font-size: 11px;">
@@ -303,19 +387,26 @@
 </div>
 
 <!-- Modal Register Pasien Baru -->
-<div class="modal fade" id="registerPatientModal" tabindex="-1" role="dialog" aria-labelledby="registerPatientModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="true">
+<div class="modal fade modal-right-drawer" id="registerPatientModal" tabindex="-1" role="dialog" aria-labelledby="registerPatientModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
-            <div class="modal-header bg-teal">
-                <h5 class="modal-title font-weight-bold text-white" id="registerPatientModalLabel"><i class="fas fa-user-plus mr-1"></i> Register Pasien Baru</h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
+            <div class="modal-header">
+                <div>
+                    <h6 class="modal-title font-weight-bold mb-0" id="registerPatientModalLabel"><i class="fas fa-user-plus text-teal mr-1.5"></i> Register Pasien Baru</h6>
+                    <small class="text-muted" style="font-size: 11px;">Pendaftaran data induk &amp; nomor rekam medis pasien baru</small>
+                </div>
+                <button type="button" class="btn btn-xs btn-outline-secondary" data-dismiss="modal" aria-label="Close" title="Tutup Panel">
+                    <i class="fas fa-times"></i>
                 </button>
             </div>
             <form action="<?= base_url('klinik/pendaftaran') ?>" method="post">
                 <input type="hidden" name="action" value="register_patient">
                 <?= csrf_field() ?>
                 <div class="modal-body">
+                    <div class="drawer-section-box">
+                        <div class="text-xs font-weight-bold text-teal text-uppercase mb-2">
+                            <i class="fas fa-id-card mr-1"></i> 1. Identitas &amp; Kontak Pasien
+                        </div>
                     <div class="row">
                         <div class="col-md-6 form-group">
                             <label>NIK Pasien <span class="text-danger">*</span></label>
@@ -427,6 +518,7 @@
                             <label>No Telp Kontak Darurat</label>
                             <input type="text" name="emergency_contact_phone" class="form-control" placeholder="Nomor Telepon Kerabat">
                         </div>
+                    </div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -950,15 +1042,18 @@
 </div>
 
 <!-- Visit Registration Modal (Enhanced Flow) -->
-<div class="modal fade" id="visitModal" tabindex="-1" role="dialog" aria-labelledby="visitModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="true">
+<div class="modal fade modal-right-drawer" id="visitModal" tabindex="-1" role="dialog" aria-labelledby="visitModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content border-0 shadow">
-            <div class="modal-header bg-teal text-white py-2.5">
-                <h5 class="modal-title font-weight-bold text-white mb-0" id="visitModalLabel">
-                    <i class="fas fa-ticket-alt mr-1.5"></i> Registrasi Kunjungan Pasien &amp; Antrean
-                </h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
+            <div class="modal-header py-2.5">
+                <div>
+                    <h6 class="modal-title font-weight-bold mb-0" id="visitModalLabel">
+                        <i class="fas fa-ticket-alt text-teal mr-1.5"></i> Registrasi Kunjungan Pasien &amp; Antrean
+                    </h6>
+                    <small class="text-muted" style="font-size: 11px;">Pilih pasien, poli tujuan, dokter pemeriksa &amp; penjamin bayar</small>
+                </div>
+                <button type="button" class="btn btn-xs btn-outline-secondary" data-dismiss="modal" aria-label="Close" title="Tutup Panel">
+                    <i class="fas fa-times"></i>
                 </button>
             </div>
             <form id="form-visit-registration" action="<?= base_url('klinik/pendaftaran') ?>" method="post">
@@ -1024,7 +1119,8 @@
                     <!-- SECTION 2: DETAIL LAYANAN & PENJAMIN (GRID 2 KOLOM) -->
                     <div class="row">
                         <!-- KOLOM KIRI: TUJUAN LAYANAN & DOKTER -->
-                        <div class="col-md-6 border-right">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <div class="drawer-section-box h-100 mb-0">
                             <h6 class="font-weight-bold text-teal text-xs text-uppercase mb-2" style="letter-spacing: 0.5px;">
                                 <i class="fas fa-stethoscope mr-1"></i> Tujuan Layanan Medis
                             </h6>
@@ -1033,8 +1129,11 @@
                             <div class="form-group mb-2.5">
                                 <label class="font-weight-bold text-dark text-xs mb-1">Kategori Kunjungan <span class="text-danger">*</span></label>
                                 <select name="visit_type" id="modal-visit-type" class="form-control form-control-sm font-weight-bold">
-                                    <option value="poli">Pemeriksaan Poliklinik (Konsultasi &amp; Rawat Jalan)</option>
-                                    <option value="tindakan">Tindakan Medis Langsung (Saja)</option>
+                                    <?php foreach (($visitCategories ?? []) as $vc): ?>
+                                        <?php if (!empty($vc['is_active'])): ?>
+                                            <option value="<?= esc($vc['value']) ?>"><?= esc($vc['label']) ?></option>
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
                                 </select>
                             </div>
 
@@ -1095,10 +1194,12 @@
                                     <?php endif; ?>
                                 </select>
                             </div>
+                            </div>
                         </div>
 
                         <!-- KOLOM KANAN: PENJAMIN BAYAR & ANAMNESA AWAL -->
                         <div class="col-md-6">
+                            <div class="drawer-section-box h-100 mb-0">
                             <h6 class="font-weight-bold text-teal text-xs text-uppercase mb-2" style="letter-spacing: 0.5px;">
                                 <i class="fas fa-wallet mr-1"></i> Penjamin &amp; Keluhan Awal
                             </h6>
@@ -1157,6 +1258,7 @@
                                 <small class="text-muted text-xs d-block mt-0.5">
                                     <i class="fas fa-link text-teal mr-0.5"></i> Terintegrasi otomatis ke RME SOAP dokter pemeriksa.
                                 </small>
+                            </div>
                             </div>
                         </div>
                     </div>
@@ -2279,9 +2381,39 @@
             $('#patient-search-results-box').empty().hide();
         });
 
-        // Handler saat Visit Type Berubah (Poli vs Tindakan Medis)
+        // Handler saat Visit Type Berubah (Poli vs Tindakan Medis / Kategori Kustom + FK Relasi)
+        function rebuildTindakanOptions(allowedIds) {
+            const $sel = $('#modal-service-id');
+            const currentVal = $sel.val();
+            const list = window.allTindakanServices || [];
+            const hasFilter = Array.isArray(allowedIds) && allowedIds.length > 0;
+            const allowedSet = new Set((allowedIds || []).map(Number));
+            const grouped = {};
+            list.forEach(function(srv) {
+                if (srv.price === null || srv.price === undefined) return;
+                if (hasFilter && !allowedSet.has(Number(srv.id))) return;
+                const grp = srv.parent_name || 'Standalone / Umum';
+                if (!grouped[grp]) grouped[grp] = [];
+                grouped[grp].push(srv);
+            });
+            let html = '<option value="">-- Pilih Tindakan Medis --</option>';
+            Object.keys(grouped).forEach(function(grp) {
+                html += '<optgroup label="' + String(grp).replace(/"/g, '&quot;') + '">';
+                grouped[grp].forEach(function(item) {
+                    const priceFmt = Number(item.price || 0).toLocaleString('id-ID');
+                    html += '<option value="' + item.id + '">' + item.name + ' (Rp ' + priceFmt + ')</option>';
+                });
+                html += '</optgroup>';
+            });
+            $sel.html(html);
+            if (currentVal && $sel.find('option[value="' + currentVal + '"]').length) {
+                $sel.val(currentVal);
+            }
+        }
+
         $('#modal-visit-type').change(function() {
             const type = $(this).val();
+            const vcCfg = (window.visitCategoryMap && window.visitCategoryMap[type]) ? window.visitCategoryMap[type] : null;
             if (type === 'poli') {
                 $('#group-polyclinic').slideDown(150);
                 $('#group-tindakan').slideUp(150);
@@ -2292,7 +2424,16 @@
                 $('#group-polyclinic').slideUp(150);
                 $('#group-tindakan').slideDown(150);
                 $('#label-doctor').html('Dokter Pelaksana / PJ Tindakan <span class="text-danger">*</span>');
+                rebuildTindakanOptions(vcCfg && Array.isArray(vcCfg.service_ids) ? vcCfg.service_ids : []);
                 filterDoctorsByTindakan();
+            }
+            if (vcCfg) {
+                if (vcCfg.doctor_id && $('#modal-doctor-id option[value="' + vcCfg.doctor_id + '"]').length) {
+                    $('#modal-doctor-id').val(String(vcCfg.doctor_id)).trigger('change');
+                }
+                if (vcCfg.room_id && $('#modal-room-id option[value="' + vcCfg.room_id + '"]').length) {
+                    $('#modal-room-id').val(String(vcCfg.room_id)).trigger('change');
+                }
             }
         });
 
@@ -2367,7 +2508,7 @@
                 docs.forEach(d => {
                     const schedToday = allDoctorSchedules.find(s => s.doctor_id == d.id && s.day_of_week === todayName);
                     let badgeSched = '';
-                    let roomIdAttr = '';
+                    let roomIdAttr = (window.doctorRoomMap && window.doctorRoomMap[String(d.id)]) ? window.doctorRoomMap[String(d.id)] : '';
                     if (schedToday) {
                         badgeSched = ` (⭐ Praktek Hari Ini: ${schedToday.start_time.substring(0,5)}-${schedToday.end_time.substring(0,5)})`;
                         if (schedToday.room_id) {
@@ -2376,6 +2517,8 @@
                         }
                         autoSelectedDocId = d.id;
                         activeTodayCount++;
+                    } else if (roomIdAttr && !autoSelectedRoom) {
+                        autoSelectedRoom = roomIdAttr;
                     }
                     docSelect.append(`<option value="${d.id}" data-room="${roomIdAttr}">${d.name}${badgeSched}</option>`);
                 });
@@ -2418,7 +2561,8 @@
                 docSelect.append('<option value="">Tidak ada dokter aktif</option>');
             } else {
                 docs.forEach((d) => {
-                    docSelect.append('<option value="' + d.id + '">' + d.name + (d.fee_per_pasien > 0 ? ' (Fee: Rp ' + Number(d.fee_per_pasien).toLocaleString('id-ID') + ')' : '') + '</option>');
+                    const roomIdAttr = (window.doctorRoomMap && window.doctorRoomMap[String(d.id)]) ? window.doctorRoomMap[String(d.id)] : '';
+                    docSelect.append('<option value="' + d.id + '" data-room="' + roomIdAttr + '">' + d.name + (d.fee_per_pasien > 0 ? ' (Fee: Rp ' + Number(d.fee_per_pasien).toLocaleString('id-ID') + ')' : '') + '</option>');
                 });
                 docSelect.val(docs[0].id).trigger('change');
             }
@@ -2433,7 +2577,8 @@
                 docSelect.append('<option value="">Tidak ada dokter aktif</option>');
             } else {
                 docs.forEach(d => {
-                    docSelect.append('<option value="' + d.id + '">' + d.name + (d.fee_per_pasien > 0 ? ' (Fee: Rp ' + Number(d.fee_per_pasien).toLocaleString('id-ID') + ')' : '') + '</option>');
+                    const roomIdAttr = (window.doctorRoomMap && window.doctorRoomMap[String(d.id)]) ? window.doctorRoomMap[String(d.id)] : '';
+                    docSelect.append('<option value="' + d.id + '" data-room="' + roomIdAttr + '">' + d.name + (d.fee_per_pasien > 0 ? ' (Fee: Rp ' + Number(d.fee_per_pasien).toLocaleString('id-ID') + ')' : '') + '</option>');
                 });
                 docSelect.val(docs[0].id).trigger('change');
             }
@@ -3529,6 +3674,1201 @@
                     const err = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Terjadi kesalahan jaringan atau server saat membatalkan antrean.';
                     alert(err);
                     $btn.prop('disabled', false).html('<i class="fas fa-trash-alt mr-1"></i> Batal');
+                }
+            });
+        });
+    });
+</script>
+
+<!-- ========================================================================= -->
+<!-- LEFT SLIDE-OVER DRAWER: PENGATURAN TERPUSAT MODUL PENDAFTARAN & ANTREAN   -->
+<!-- ========================================================================= -->
+<style>
+    .module-left-drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.35);
+        backdrop-filter: blur(2px);
+        z-index: 1055;
+        display: none;
+    }
+    .module-left-drawer {
+        position: fixed;
+        top: 0;
+        left: -440px;
+        width: 420px;
+        max-width: 92vw;
+        height: 100vh;
+        z-index: 1060;
+        display: flex;
+        flex-direction: column;
+        transition: left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 8px 0 32px rgba(15, 23, 42, 0.16);
+    }
+    .module-left-drawer.open {
+        left: 0;
+    }
+    body:not(.dark-mode) .module-left-drawer {
+        background: linear-gradient(160deg, rgba(255, 254, 251, 0.88), rgba(254, 243, 199, 0.72));
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-right: 1.5px solid rgba(212, 168, 67, 0.38);
+        color: #1f2937;
+    }
+    body.dark-mode .module-left-drawer,
+    .dark-mode .module-left-drawer {
+        background: rgba(15, 23, 42, 0.90);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-right: 1.5px solid rgba(212, 168, 67, 0.28);
+        color: #f3f4f6;
+    }
+    .module-left-drawer-header {
+        padding: 14px 18px;
+        border-bottom: 1px solid rgba(212, 168, 67, 0.28);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .module-left-drawer-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px 18px;
+    }
+    .module-left-drawer-footer {
+        padding: 12px 18px;
+        border-top: 1px solid rgba(212, 168, 67, 0.28);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+    }
+    body:not(.dark-mode) .drawer-section-box {
+        background: rgba(255, 254, 251, 0.45);
+        border: 1px solid rgba(212, 168, 67, 0.30);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+    }
+    body.dark-mode .drawer-section-box,
+    .dark-mode .drawer-section-box {
+        background: rgba(30, 41, 59, 0.65);
+        border: 1px solid rgba(212, 168, 67, 0.25);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+    }
+    body:not(.dark-mode) .module-left-drawer .form-control {
+        background-color: rgba(255, 254, 251, 0.55) !important;
+        border-color: rgba(13, 148, 136, 0.28) !important;
+        color: #1f2937 !important;
+    }
+    body.dark-mode .module-left-drawer .form-control,
+    .dark-mode .module-left-drawer .form-control {
+        background-color: rgba(15, 23, 42, 0.70) !important;
+        border-color: rgba(255, 255, 255, 0.16) !important;
+        color: #f3f4f6 !important;
+    }
+
+    /* RIGHT SLIDE-OVER DRAWER FOR REGISTRASI PASIEN & KUNJUNGAN (SOPODATA PATTERN: NO TRANSFORM) */
+    .modal.modal-right-drawer {
+        padding-right: 0 !important;
+        z-index: 1060 !important;
+    }
+    .modal.modal-right-drawer .modal-dialog {
+        position: fixed;
+        top: 0;
+        right: -820px;
+        bottom: 0;
+        margin: 0;
+        width: 780px;
+        max-width: 95vw;
+        height: 100vh;
+        transform: none !important;
+        transition: right 0.28s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+    .modal.modal-right-drawer.show .modal-dialog {
+        right: 0;
+        transform: none !important;
+    }
+    .modal.modal-right-drawer .modal-content {
+        height: 100%;
+        border-radius: 0 !important;
+        display: flex;
+        flex-direction: column;
+        box-shadow: -8px 0 32px rgba(15, 23, 42, 0.16) !important;
+    }
+    .select2-container--open,
+    .select2-dropdown {
+        z-index: 1095 !important;
+    }
+    body:not(.dark-mode) .modal.modal-right-drawer .modal-content {
+        background: linear-gradient(160deg, rgba(255, 254, 251, 0.88), rgba(254, 243, 199, 0.72)) !important;
+        backdrop-filter: blur(18px) !important;
+        -webkit-backdrop-filter: blur(18px) !important;
+        border-left: 1.5px solid rgba(212, 168, 67, 0.38) !important;
+        color: #1f2937 !important;
+    }
+    body.dark-mode .modal.modal-right-drawer .modal-content,
+    .dark-mode .modal.modal-right-drawer .modal-content {
+        background: rgba(15, 23, 42, 0.90) !important;
+        backdrop-filter: blur(18px) !important;
+        -webkit-backdrop-filter: blur(18px) !important;
+        border-left: 1.5px solid rgba(212, 168, 67, 0.28) !important;
+        color: #f3f4f6 !important;
+    }
+    body:not(.dark-mode) .modal.modal-right-drawer .modal-header {
+        background: transparent !important;
+        background-image: none !important;
+        padding: 14px 18px !important;
+        border-bottom: 1px solid rgba(212, 168, 67, 0.28) !important;
+    }
+    body:not(.dark-mode) .modal.modal-right-drawer .modal-header .modal-title,
+    body:not(.dark-mode) .modal.modal-right-drawer .modal-header .close {
+        color: #1f2937 !important;
+        text-shadow: none !important;
+        opacity: 0.85;
+    }
+    body:not(.dark-mode) .modal.modal-right-drawer .modal-header .modal-title i {
+        color: #0d9488 !important;
+    }
+    body.dark-mode .modal.modal-right-drawer .modal-header .modal-title,
+    body.dark-mode .modal.modal-right-drawer .modal-header .close {
+        color: #f3f4f6 !important;
+    }
+    .modal.modal-right-drawer .modal-content > form {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+    }
+    .modal.modal-right-drawer .modal-body {
+        flex: 1;
+        overflow-y: auto;
+        background: transparent !important;
+        padding: 16px 18px !important;
+    }
+    .modal.modal-right-drawer .modal-footer,
+    .modal.modal-right-drawer .modal-footer.bg-light {
+        background: transparent !important;
+        border-top: 1px solid rgba(212, 168, 67, 0.28) !important;
+        padding: 12px 18px !important;
+    }
+    body:not(.dark-mode) .modal.modal-right-drawer .form-control,
+    body:not(.dark-mode) .modal.modal-right-drawer .input-group-text {
+        background-color: rgba(255, 254, 251, 0.55) !important;
+        border-color: rgba(13, 148, 136, 0.28) !important;
+        color: #1f2937 !important;
+    }
+    body:not(.dark-mode) .modal.modal-right-drawer #box-patient-search,
+    body:not(.dark-mode) .modal.modal-right-drawer #box-patient-selected {
+        background: rgba(255, 254, 251, 0.45) !important;
+        border: 1px solid rgba(212, 168, 67, 0.30) !important;
+        border-radius: 12px !important;
+    }
+    .drawer-mini-list {
+        max-height: 150px;
+        overflow-y: auto;
+    }
+    .drawer-mini-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 5px 8px;
+        border-bottom: 1px dashed rgba(212, 168, 67, 0.24);
+        font-size: 11.5px;
+        gap: 6px;
+    }
+    .drawer-mini-item:last-child { border-bottom: none; }
+</style>
+
+<div class="module-left-drawer-backdrop" id="pendaftaranDrawerBackdrop"></div>
+<aside class="module-left-drawer" id="pendaftaranSettingsDrawer" aria-hidden="true">
+    <div class="module-left-drawer-header">
+        <div>
+            <h6 class="font-weight-bold mb-0"><i class="fas fa-sliders text-teal mr-2"></i>Pengaturan Pendaftaran &amp; Antrean</h6>
+            <small class="text-muted" style="font-size: 11px;">Konfigurasi terpusat modul tanpa berpindah halaman</small>
+        </div>
+        <button type="button" class="btn btn-xs btn-outline-secondary" id="btnClosePendaftaranDrawer" title="Tutup Panel">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <div class="px-3 pt-2 pb-1 border-bottom" style="border-color: rgba(212, 168, 67, 0.24) !important;">
+        <ul class="nav nav-pills nav-fill" id="drawerSettingsTab" role="tablist" style="gap: 6px;">
+            <li class="nav-item">
+                <a class="nav-link active py-1 px-2 text-xs font-weight-bold" id="drawer-tab-config" data-toggle="pill" href="#drawer-pane-config" role="tab">
+                    <i class="fas fa-sliders mr-1"></i> Pengaturan &amp; Default
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link py-1 px-2 text-xs font-weight-bold" id="drawer-tab-master" data-toggle="pill" href="#drawer-pane-master" role="tab">
+                    <i class="fas fa-database mr-1"></i> Kelola Master Data
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="tab-content d-flex flex-column flex-grow-1" style="min-height: 0;">
+        <!-- TAB 1: PENGATURAN & DEFAULT -->
+        <div class="tab-pane fade show active flex-column flex-grow-1" id="drawer-pane-config" role="tabpanel" style="min-height: 0; display: flex;">
+            <form id="formPendaftaranModuleSettings" class="d-flex flex-column flex-grow-1" style="min-height: 0;">
+                <?= csrf_field() ?>
+                <div class="module-left-drawer-body">
+            <!-- Akses Cepat Layar & Master Terkait -->
+            <div class="drawer-section-box">
+                <div class="text-xs font-weight-bold text-teal text-uppercase mb-2">
+                    <i class="fas fa-bolt mr-1"></i> Akses Cepat Layanan Terkait
+                </div>
+                <div class="d-flex flex-wrap" style="gap: 6px;">
+                    <a href="<?= base_url('klinik/display') ?>" target="_blank" class="btn btn-xs btn-outline-teal font-weight-bold">
+                        <i class="fas fa-tv mr-1"></i> Display TV Antrean
+                    </a>
+                    <a href="<?= base_url('kiosk') ?>" target="_blank" class="btn btn-xs btn-outline-info font-weight-bold">
+                        <i class="fas fa-tablet-screen-button mr-1"></i> Kiosk Mandiri (APM)
+                    </a>
+                    <a href="<?= base_url('system/master-klinik') ?>" class="btn btn-xs btn-outline-secondary font-weight-bold">
+                        <i class="fas fa-stethoscope mr-1"></i> Master Poli &amp; Dokter
+                    </a>
+                </div>
+            </div>
+
+            <!-- 1. Jam Operasional & Akses Mandiri -->
+            <div class="drawer-section-box">
+                <div class="text-xs font-weight-bold text-teal text-uppercase mb-2">
+                    <i class="fas fa-globe mr-1"></i> 1. Jam Operasional &amp; Akses Mandiri
+                </div>
+                <div class="form-group mb-2">
+                    <label class="text-xs font-weight-bold mb-1">Status Pendaftaran Online Mandiri</label>
+                    <select name="settings[online_registration_active]" id="drawer-online-active" class="form-control form-control-sm font-weight-bold" data-native="true">
+                        <option value="true" <?= clinic_setting('online_registration_active', 'true') === 'true' ? 'selected' : '' ?>>🟢 Aktif (Buka Akses Pendaftaran)</option>
+                        <option value="false" <?= clinic_setting('online_registration_active', 'true') === 'false' ? 'selected' : '' ?>>🔴 Non-Aktif (Tutup Sementara)</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="col-6 form-group mb-2">
+                        <label class="text-xs font-weight-bold mb-1">Jam Buka (WITA)</label>
+                        <input type="time" name="settings[online_registration_open_time]" id="drawer-open-time" class="form-control form-control-sm font-weight-bold" value="<?= esc(clinic_setting('online_registration_open_time', '06:00')) ?>">
+                    </div>
+                    <div class="col-6 form-group mb-2">
+                        <label class="text-xs font-weight-bold mb-1">Jam Tutup (WITA)</label>
+                        <input type="time" name="settings[online_registration_close_time]" id="drawer-close-time" class="form-control form-control-sm font-weight-bold" value="<?= esc(clinic_setting('online_registration_close_time', '21:00')) ?>">
+                    </div>
+                </div>
+                <div class="form-group mb-2">
+                    <label class="text-xs font-weight-bold mb-1">Pesan Saat Pendaftaran Ditutup</label>
+                    <textarea name="settings[online_registration_closed_message]" class="form-control form-control-sm" rows="2"><?= esc(clinic_setting('online_registration_closed_message', 'Pendaftaran online saat ini sedang ditutup di luar jam operasional.')) ?></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="col-6 form-group mb-0">
+                        <label class="text-xs font-weight-bold mb-1">Mode Kiosk Mandiri (APM)</label>
+                        <select name="settings[kiosk_registration_mode]" class="form-control form-control-sm font-weight-bold" data-native="true">
+                            <option value="all" <?= clinic_setting('kiosk_registration_mode', 'all') === 'all' ? 'selected' : '' ?>>Pasien Lama &amp; Baru</option>
+                            <option value="existing_only" <?= clinic_setting('kiosk_registration_mode', 'all') === 'existing_only' ? 'selected' : '' ?>>Khusus Pasien Lama</option>
+                        </select>
+                    </div>
+                    <div class="col-6 form-group mb-0">
+                        <label class="text-xs font-weight-bold mb-1">Integrasi BPJS / P-Care</label>
+                        <select name="settings[clinic_bpjs_active]" class="form-control form-control-sm font-weight-bold" data-native="true">
+                            <option value="true" <?= clinic_setting('clinic_bpjs_active', 'false') === 'true' ? 'selected' : '' ?>>Aktif</option>
+                            <option value="false" <?= clinic_setting('clinic_bpjs_active', 'false') !== 'true' ? 'selected' : '' ?>>Non-Aktif</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Aturan Antrean & Tiket (Standar Kemenkes PMK 24/2022) -->
+            <div class="drawer-section-box mb-0">
+                <div class="text-xs font-weight-bold text-teal text-uppercase mb-2">
+                    <i class="fas fa-ticket-alt mr-1"></i> 2. Aturan Antrean &amp; Tiket
+                </div>
+                <div class="form-group mb-2">
+                    <label class="text-xs font-weight-bold mb-1">Auto-Cetak Tiket Antrean Setelah Daftar</label>
+                    <select name="settings[queue_auto_print_ticket]" class="form-control form-control-sm font-weight-bold" data-native="true">
+                        <option value="true" <?= clinic_setting('queue_auto_print_ticket', 'false') === 'true' ? 'selected' : '' ?>>Aktif (Tawarkan cetak langsung)</option>
+                        <option value="false" <?= clinic_setting('queue_auto_print_ticket', 'false') !== 'true' ? 'selected' : '' ?>>Manual (Cetak jika diminta)</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="col-6 form-group mb-2">
+                        <label class="text-xs font-weight-bold mb-1">Kuota Antrean / Poli / Hari</label>
+                        <input type="number" name="settings[queue_daily_quota_per_poly]" class="form-control form-control-sm font-weight-bold" min="0" value="<?= esc(clinic_setting('queue_daily_quota_per_poly', '0')) ?>">
+                        <small class="text-muted" style="font-size: 10px;">0 = Tanpa batas kuota</small>
+                    </div>
+                    <div class="col-6 form-group mb-2">
+                        <label class="text-xs font-weight-bold mb-1">Kirim Tiket via WhatsApp</label>
+                        <select name="settings[queue_auto_whatsapp]" class="form-control form-control-sm font-weight-bold" data-native="true">
+                            <option value="true" <?= clinic_setting('queue_auto_whatsapp', 'false') === 'true' ? 'selected' : '' ?>>Aktif (Auto-Kirim)</option>
+                            <option value="false" <?= clinic_setting('queue_auto_whatsapp', 'false') !== 'true' ? 'selected' : '' ?>>Non-Aktif</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="p-2 rounded" style="background: rgba(13, 148, 136, 0.08); border: 1px dashed rgba(13, 148, 136, 0.30); font-size: 11px;">
+                    <i class="fas fa-shield-alt text-teal mr-1"></i>
+                    <strong>Standar Kemenkes (PMK 24/2022 &amp; PMK 9/2014):</strong> No. RM tunggal, validasi identitas pasien (SATUSEHAT), dan alur Triase &rarr; RME SOAP aktif otomatis.
+                </div>
+            </div>
+
+            <!-- 3. Default Form Registrasi Kunjungan (Kecuali Keluhan Utama) -->
+            <div class="drawer-section-box mb-0 mt-3">
+                <div class="text-xs font-weight-bold text-teal text-uppercase mb-2">
+                    <i class="fas fa-ticket-alt mr-1"></i> 3. Default Form Kunjungan <small class="text-muted text-lowercase">(kecuali keluhan)</small>
+                </div>
+                <div class="form-group mb-2">
+                    <label class="text-xs font-weight-bold mb-1">Kategori Kunjungan Default</label>
+                    <select name="settings[default_visit_type]" id="drawer-default-visit-type" class="form-control form-control-sm font-weight-bold" data-native="true">
+                        <?php foreach (($visitCategories ?? []) as $vc): ?>
+                            <?php if (!empty($vc['is_active'])): ?>
+                                <option value="<?= esc($vc['value']) ?>" <?= clinic_setting('default_visit_type', 'poli') === $vc['value'] ? 'selected' : '' ?>><?= esc($vc['label']) ?></option>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group mb-2">
+                    <label class="text-xs font-weight-bold mb-1">Poliklinik Tujuan Default</label>
+                    <select name="settings[default_polyclinic_id]" class="form-control form-control-sm" data-native="true">
+                        <option value="">-- Pilih Manual Saat Daftar --</option>
+                        <?php foreach ($polyclinics as $poly): ?>
+                            <?php if ($poly->name !== 'Tindakan Saja'): ?>
+                                <option value="<?= $poly->id ?>" <?= (string)clinic_setting('default_polyclinic_id', '') === (string)$poly->id ? 'selected' : '' ?>><?= esc($poly->name) ?></option>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group mb-2">
+                    <label class="text-xs font-weight-bold mb-1">Dokter Pemeriksa Default</label>
+                    <select name="settings[default_doctor_id]" class="form-control form-control-sm" data-native="true">
+                        <option value="">-- Otomatis / Dokter Jaga --</option>
+                        <?php if (!empty($doctors)): ?>
+                            <?php foreach ($doctors as $doc): ?>
+                                <option value="<?= $doc->id ?>" <?= (string)clinic_setting('default_doctor_id', '') === (string)$doc->id ? 'selected' : '' ?>><?= esc($doc->name) ?></option>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </select>
+                </div>
+                <div class="form-group mb-2">
+                    <label class="text-xs font-weight-bold mb-1">Ruangan Layanan / Praktek Default</label>
+                    <select name="settings[default_room_id]" class="form-control form-control-sm" data-native="true">
+                        <option value="">-- Otomatis Sesuai Jadwal / Poli --</option>
+                        <?php if (!empty($rooms)): ?>
+                            <?php foreach ($rooms as $rm): ?>
+                                <option value="<?= $rm->id ?>" <?= (string)clinic_setting('default_room_id', '') === (string)$rm->id ? 'selected' : '' ?>><?= esc($rm->code) ?> - <?= esc($rm->name) ?></option>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </select>
+                </div>
+                <div class="form-group mb-0">
+                    <label class="text-xs font-weight-bold mb-1">Metode Penjamin Bayar Default</label>
+                    <select name="settings[default_payment_method]" class="form-control form-control-sm" data-native="true">
+                        <option value="">-- Ikuti Urutan Pertama --</option>
+                        <?php if (!empty($paymentMethods)): ?>
+                            <?php foreach ($paymentMethods as $pm): ?>
+                                <option value="<?= esc($pm->code) ?>" <?= (string)clinic_setting('default_payment_method', '') === (string)$pm->code ? 'selected' : '' ?>><?= esc($pm->name) ?></option>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="module-left-drawer-footer">
+            <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold" id="btnCancelPendaftaranDrawer">Tutup</button>
+            <button type="submit" class="btn btn-sm btn-teal font-weight-bold flex-grow-1 shadow-sm" id="btnSavePendaftaranDrawer">
+                <i class="fas fa-save mr-1"></i> Simpan Pengaturan Modul
+            </button>
+        </div>
+            </form>
+        </div>
+
+        <!-- TAB 2: KELOLA MASTER DATA DINAMIS (KATEGORI, POLI, DOKTER, RUANGAN, METODE BAYAR) -->
+        <div class="tab-pane fade flex-column flex-grow-1" id="drawer-pane-master" role="tabpanel" style="min-height: 0;">
+            <div class="module-left-drawer-body">
+                <!-- 1. Kategori Kunjungan (FK: Tindakan Medis, Dokter, Ruangan) -->
+                <div class="drawer-section-box" data-section="visit_category">
+                    <div class="text-xs font-weight-bold text-teal text-uppercase mb-2">
+                        <i class="fas fa-tags mr-1"></i> 1. Kategori Kunjungan &amp; Relasi FK
+                    </div>
+                    <div class="drawer-mini-list mb-2" id="master-list-visit_category">
+                        <?php foreach (($visitCategories ?? []) as $vc):
+                            $vcSvcIds = $vc['service_ids'] ?? [];
+                            $vcDocId  = $vc['doctor_id'] ?? '';
+                            $vcRoomId = $vc['room_id'] ?? '';
+                            $vcDocName = '';
+                            foreach (($allDoctors ?? []) as $dc) { if ((string)$dc->id === (string)$vcDocId) { $vcDocName = $dc->name; break; } }
+                            $vcRoomCode = '';
+                            foreach (($allRooms ?? []) as $rm) { if ((string)$rm->id === (string)$vcRoomId) { $vcRoomCode = $rm->code; break; } }
+                        ?>
+                            <div class="drawer-mini-item">
+                                <span class="text-truncate <?= empty($vc['is_active']) ? 'text-muted' : 'font-weight-bold' ?>">
+                                    <code><?= esc($vc['value']) ?></code> &bull; <?= esc($vc['label']) ?>
+                                    <?php if (!empty($vcSvcIds)): ?><small class="badge badge-light border ml-1"><?= count($vcSvcIds) ?> Tindakan</small><?php endif; ?>
+                                    <?php if ($vcDocName): ?><small class="badge badge-light border ml-1"><?= esc($vcDocName) ?></small><?php endif; ?>
+                                    <?php if ($vcRoomCode): ?><small class="badge badge-light border ml-1"><?= esc($vcRoomCode) ?></small><?php endif; ?>
+                                </span>
+                                <div class="d-flex align-items-center" style="gap:3px; flex-shrink:0;">
+                                    <button type="button" class="btn btn-xs <?= !empty($vc['is_active']) ? 'btn-outline-success' : 'btn-outline-secondary' ?> btn-master-toggle" data-entity="visit_category" data-value="<?= esc($vc['value']) ?>"><?= !empty($vc['is_active']) ? 'Aktif' : 'Off' ?></button>
+                                    <button type="button" class="btn btn-xs btn-outline-info btn-master-edit" data-entity="visit_category" data-value="<?= esc($vc['value']) ?>" data-label="<?= esc($vc['label']) ?>" data-doctor="<?= esc($vcDocId) ?>" data-room="<?= esc($vcRoomId) ?>" data-services="<?= esc(json_encode($vcSvcIds)) ?>" title="Edit"><i class="fas fa-pen"></i></button>
+                                    <?php if (!in_array($vc['value'], ['poli', 'tindakan'], true)): ?>
+                                        <button type="button" class="btn btn-xs btn-outline-danger btn-master-delete" data-entity="visit_category" data-value="<?= esc($vc['value']) ?>" title="Hapus"><i class="fas fa-trash"></i></button>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <input type="hidden" id="edit-vc-orig" value="">
+                    <div class="form-row mb-1">
+                        <div class="col-4">
+                            <input type="text" id="add-vc-value" class="form-control form-control-sm" placeholder="Kode (mcu)">
+                        </div>
+                        <div class="col-8">
+                            <input type="text" id="add-vc-label" class="form-control form-control-sm" placeholder="Nama Kategori Kunjungan">
+                        </div>
+                    </div>
+                    <div class="form-row mb-1">
+                        <div class="col-6">
+                            <select id="add-vc-doctor" class="form-control form-control-sm" data-native="true" title="Dokter Default (FK)">
+                                <option value="">-- Dokter Default (FK) --</option>
+                                <?php foreach (($allDoctors ?? []) as $dc): ?>
+                                    <option value="<?= $dc->id ?>"><?= esc($dc->name) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <select id="add-vc-room" class="form-control form-control-sm" data-native="true" title="Ruangan Layanan (FK)">
+                                <option value="">-- Ruangan (FK) --</option>
+                                <?php foreach (($allRooms ?? []) as $rm): ?>
+                                    <option value="<?= $rm->id ?>"><?= esc($rm->code) ?> - <?= esc($rm->name) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-1">
+                        <select id="add-vc-services" class="form-control form-control-sm" multiple size="3" data-native="true" title="Pilih Tindakan Medis (Ctrl+Klik untuk pilih lebih dari 1, kosong = tampil semua)">
+                            <?php foreach (($tindakanServices ?? []) as $srv): ?>
+                                <?php if ($srv->price !== null): ?>
+                                    <option value="<?= $srv->id ?>"><?= esc($srv->name) ?> (Rp <?= number_format($srv->price, 0, ',', '.') ?>)</option>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        </select>
+                        <small class="text-muted" style="font-size: 10px;">Tindakan Medis (FK): Ctrl+Klik untuk pilih beberapa (kosong = semua tampil).</small>
+                    </div>
+                    <div class="d-flex justify-content-end" style="gap: 4px;">
+                        <button type="button" class="btn btn-xs btn-outline-secondary btn-master-cancel" data-entity="visit_category" style="display:none;"><i class="fas fa-times mr-1"></i>Batal</button>
+                        <button type="button" class="btn btn-xs btn-teal font-weight-bold btn-master-save" data-entity="visit_category"><i class="fas fa-plus mr-1"></i>Simpan Kategori</button>
+                    </div>
+                </div>
+
+                <!-- 2. Poliklinik -->
+                <div class="drawer-section-box" data-section="polyclinic">
+                    <div class="text-xs font-weight-bold text-teal text-uppercase mb-2">
+                        <i class="fas fa-hospital mr-1"></i> 2. Poliklinik Tujuan
+                    </div>
+                    <div class="drawer-mini-list mb-2" id="master-list-polyclinic">
+                        <?php foreach (($allPolyclinics ?? []) as $p): ?>
+                            <div class="drawer-mini-item">
+                                <span class="text-truncate <?= $p->status !== 'active' ? 'text-muted' : 'font-weight-bold' ?>"><?= esc($p->name) ?></span>
+                                <div class="d-flex align-items-center" style="gap:3px; flex-shrink:0;">
+                                    <button type="button" class="btn btn-xs <?= $p->status === 'active' ? 'btn-outline-success' : 'btn-outline-secondary' ?> btn-master-toggle" data-entity="polyclinic" data-id="<?= $p->id ?>"><?= $p->status === 'active' ? 'Aktif' : 'Off' ?></button>
+                                    <button type="button" class="btn btn-xs btn-outline-info btn-master-edit" data-entity="polyclinic" data-id="<?= $p->id ?>" data-name="<?= esc($p->name) ?>" title="Edit"><i class="fas fa-pen"></i></button>
+                                    <button type="button" class="btn btn-xs btn-outline-danger btn-master-delete" data-entity="polyclinic" data-id="<?= $p->id ?>" title="Hapus"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <input type="hidden" id="edit-poly-id" value="">
+                    <div class="input-group input-group-sm">
+                        <input type="text" id="add-poly-name" class="form-control" placeholder="Nama Poliklinik Baru (cth: POLI GIGI)">
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-teal font-weight-bold btn-master-save" data-entity="polyclinic"><i class="fas fa-plus"></i></button>
+                            <button type="button" class="btn btn-outline-secondary btn-master-cancel" data-entity="polyclinic" style="display:none;"><i class="fas fa-times"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Dokter Pemeriksa (Terhubung dengan Poli & Ruangan Praktek) -->
+                <div class="drawer-section-box" data-section="doctor">
+                    <div class="text-xs font-weight-bold text-teal text-uppercase mb-2">
+                        <i class="fas fa-user-md mr-1"></i> 3. Dokter Pemeriksa &amp; Ruangan Praktek
+                    </div>
+                    <div class="drawer-mini-list mb-2" id="master-list-doctor">
+                        <?php foreach (($allDoctors ?? []) as $d):
+                            $pairedRoomId = $doctorRoomMap[(string)$d->id] ?? '';
+                            $pairedRoomName = '';
+                            if ($pairedRoomId && !empty($allRooms)) {
+                                foreach ($allRooms as $rm) {
+                                    if ((string)$rm->id === (string)$pairedRoomId) { $pairedRoomName = $rm->code; break; }
+                                }
+                            }
+                        ?>
+                            <div class="drawer-mini-item">
+                                <span class="text-truncate <?= $d->status !== 'active' ? 'text-muted' : 'font-weight-bold' ?>">
+                                    <?= esc($d->name) ?>
+                                    <?php if ($pairedRoomName): ?><small class="badge badge-light border ml-1"><?= esc($pairedRoomName) ?></small><?php endif; ?>
+                                </span>
+                                <div class="d-flex align-items-center" style="gap:3px; flex-shrink:0;">
+                                    <button type="button" class="btn btn-xs <?= $d->status === 'active' ? 'btn-outline-success' : 'btn-outline-secondary' ?> btn-master-toggle" data-entity="doctor" data-id="<?= $d->id ?>"><?= $d->status === 'active' ? 'Aktif' : 'Off' ?></button>
+                                    <button type="button" class="btn btn-xs btn-outline-info btn-master-edit" data-entity="doctor" data-id="<?= $d->id ?>" data-name="<?= esc($d->name) ?>" data-poly="<?= esc($d->polyclinic_id ?? '') ?>" data-room="<?= esc($pairedRoomId) ?>" data-fee="<?= esc($d->fee_per_pasien ?? 0) ?>" title="Edit"><i class="fas fa-pen"></i></button>
+                                    <button type="button" class="btn btn-xs btn-outline-danger btn-master-delete" data-entity="doctor" data-id="<?= $d->id ?>" title="Hapus"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <input type="hidden" id="edit-doc-id" value="">
+                    <div class="form-row mb-1">
+                        <div class="col-6">
+                            <input type="text" id="add-doc-name" class="form-control form-control-sm" placeholder="Nama Dokter (cth: dr. Budi)">
+                        </div>
+                        <div class="col-6">
+                            <select id="add-doc-poly" class="form-control form-control-sm" data-native="true">
+                                <option value="">-- Poli --</option>
+                                <?php foreach (($allPolyclinics ?? []) as $p): ?>
+                                    <option value="<?= $p->id ?>"><?= esc($p->name) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row mb-1">
+                        <div class="col-6">
+                            <select id="add-doc-room" class="form-control form-control-sm" data-native="true" title="Ruangan Praktek Default Dokter">
+                                <option value="">-- Ruangan Praktek --</option>
+                                <?php foreach (($allRooms ?? []) as $rm): ?>
+                                    <option value="<?= $rm->id ?>"><?= esc($rm->code) ?> - <?= esc($rm->name) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <div class="input-group input-group-sm">
+                                <input type="number" id="add-doc-fee" class="form-control" placeholder="Tarif (Rp)" min="0">
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-teal font-weight-bold btn-master-save" data-entity="doctor"><i class="fas fa-plus"></i></button>
+                                    <button type="button" class="btn btn-outline-secondary btn-master-cancel" data-entity="doctor" style="display:none;"><i class="fas fa-times"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Ruangan Layanan & Praktek -->
+                <div class="drawer-section-box" data-section="room">
+                    <div class="text-xs font-weight-bold text-teal text-uppercase mb-2">
+                        <i class="fas fa-door-open mr-1"></i> 4. Ruangan Layanan &amp; Praktek
+                    </div>
+                    <div class="drawer-mini-list mb-2" id="master-list-room">
+                        <?php foreach (($allRooms ?? []) as $rm): ?>
+                            <div class="drawer-mini-item">
+                                <span class="text-truncate <?= $rm->status !== 'active' ? 'text-muted' : 'font-weight-bold' ?>"><?= esc($rm->code) ?> - <?= esc($rm->name) ?></span>
+                                <div class="d-flex align-items-center" style="gap:3px; flex-shrink:0;">
+                                    <button type="button" class="btn btn-xs <?= $rm->status === 'active' ? 'btn-outline-success' : 'btn-outline-secondary' ?> btn-master-toggle" data-entity="room" data-id="<?= $rm->id ?>"><?= $rm->status === 'active' ? 'Aktif' : 'Off' ?></button>
+                                    <button type="button" class="btn btn-xs btn-outline-info btn-master-edit" data-entity="room" data-id="<?= $rm->id ?>" data-code="<?= esc($rm->code) ?>" data-name="<?= esc($rm->name) ?>" data-type="<?= esc($rm->type ?? 'poli') ?>" data-floor="<?= esc($rm->floor ?? 'Lantai 1') ?>" title="Edit"><i class="fas fa-pen"></i></button>
+                                    <button type="button" class="btn btn-xs btn-outline-danger btn-master-delete" data-entity="room" data-id="<?= $rm->id ?>" title="Hapus"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <input type="hidden" id="edit-room-id" value="">
+                    <div class="form-row mb-1">
+                        <div class="col-4">
+                            <input type="text" id="add-room-code" class="form-control form-control-sm" placeholder="Kode (R-01)">
+                        </div>
+                        <div class="col-8">
+                            <input type="text" id="add-room-name" class="form-control form-control-sm" placeholder="Nama Ruangan">
+                        </div>
+                    </div>
+                    <div class="input-group input-group-sm">
+                        <select id="add-room-type" class="form-control" data-native="true">
+                            <option value="poli">Poliklinik</option>
+                            <option value="igd">IGD / Tindakan</option>
+                            <option value="lab">Laboratorium</option>
+                        </select>
+                        <input type="text" id="add-room-floor" class="form-control" placeholder="Lantai 1" value="Lantai 1">
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-teal font-weight-bold btn-master-save" data-entity="room"><i class="fas fa-plus"></i></button>
+                            <button type="button" class="btn btn-outline-secondary btn-master-cancel" data-entity="room" style="display:none;"><i class="fas fa-times"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Metode Penjamin Bayar -->
+                <div class="drawer-section-box mb-0" data-section="payment_method">
+                    <div class="text-xs font-weight-bold text-teal text-uppercase mb-2">
+                        <i class="fas fa-wallet mr-1"></i> 5. Metode Penjamin Bayar
+                    </div>
+                    <div class="drawer-mini-list mb-2" id="master-list-payment_method">
+                        <?php foreach (($allPaymentMethods ?? []) as $pm): ?>
+                            <div class="drawer-mini-item">
+                                <span class="text-truncate <?= empty($pm->is_active) ? 'text-muted' : 'font-weight-bold' ?>"><?= esc($pm->name) ?> (<code><?= esc($pm->code) ?></code>)</span>
+                                <div class="d-flex align-items-center" style="gap:3px; flex-shrink:0;">
+                                    <button type="button" class="btn btn-xs <?= !empty($pm->is_active) ? 'btn-outline-success' : 'btn-outline-secondary' ?> btn-master-toggle" data-entity="payment_method" data-id="<?= $pm->id ?>"><?= !empty($pm->is_active) ? 'Aktif' : 'Off' ?></button>
+                                    <button type="button" class="btn btn-xs btn-outline-info btn-master-edit" data-entity="payment_method" data-id="<?= $pm->id ?>" data-code="<?= esc($pm->code) ?>" data-name="<?= esc($pm->name) ?>" data-cat="<?= esc($pm->category ?? 'cash') ?>" title="Edit"><i class="fas fa-pen"></i></button>
+                                    <button type="button" class="btn btn-xs btn-outline-danger btn-master-delete" data-entity="payment_method" data-id="<?= $pm->id ?>" title="Hapus"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <input type="hidden" id="edit-pm-id" value="">
+                    <div class="form-row mb-1">
+                        <div class="col-4">
+                            <input type="text" id="add-pm-code" class="form-control form-control-sm" placeholder="Kode (qris)">
+                        </div>
+                        <div class="col-8">
+                            <input type="text" id="add-pm-name" class="form-control form-control-sm" placeholder="Nama Metode Bayar">
+                        </div>
+                    </div>
+                    <div class="input-group input-group-sm">
+                        <select id="add-pm-cat" class="form-control" data-native="true">
+                            <option value="cash">Umum / Cash / Digital</option>
+                            <option value="insurance">Asuransi / BPJS</option>
+                        </select>
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-teal font-weight-bold btn-master-save" data-entity="payment_method"><i class="fas fa-plus"></i></button>
+                            <button type="button" class="btn btn-outline-secondary btn-master-cancel" data-entity="payment_method" style="display:none;"><i class="fas fa-times"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Layanan / Tindakan Medis & Harga -->
+                <div class="drawer-section-box mb-0" data-section="tindakan">
+                    <div class="text-xs font-weight-bold text-teal text-uppercase mb-2">
+                        <i class="fas fa-hand-holding-medical mr-1"></i> 6. Layanan / Tindakan Medis &amp; Harga
+                    </div>
+                    <div class="drawer-mini-list mb-2" id="master-list-tindakan">
+                        <?php foreach (($allTindakan ?? []) as $tnd): ?>
+                            <div class="drawer-mini-item">
+                                <span class="text-truncate <?= ($tnd->status ?? 'active') !== 'active' ? 'text-muted' : 'font-weight-bold' ?>">
+                                    <?= esc($tnd->name) ?>
+                                    <small class="badge badge-light border ml-1">Rp <?= number_format((float)$tnd->price, 0, ',', '.') ?></small>
+                                </span>
+                                <div class="d-flex align-items-center" style="gap:3px; flex-shrink:0;">
+                                    <button type="button" class="btn btn-xs <?= ($tnd->status ?? 'active') === 'active' ? 'btn-outline-success' : 'btn-outline-secondary' ?> btn-master-toggle" data-entity="tindakan" data-id="<?= $tnd->id ?>"><?= ($tnd->status ?? 'active') === 'active' ? 'Aktif' : 'Off' ?></button>
+                                    <button type="button" class="btn btn-xs btn-outline-info btn-master-edit" data-entity="tindakan" data-id="<?= $tnd->id ?>" data-name="<?= esc($tnd->name) ?>" data-price="<?= esc((float)$tnd->price) ?>" data-parent="<?= esc($tnd->parent_id ?? '') ?>" title="Edit"><i class="fas fa-pen"></i></button>
+                                    <button type="button" class="btn btn-xs btn-outline-danger btn-master-delete" data-entity="tindakan" data-id="<?= $tnd->id ?>" title="Hapus"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <input type="hidden" id="edit-tindakan-id" value="">
+                    <div class="form-row mb-1">
+                        <div class="col-7">
+                            <input type="text" id="add-tindakan-name" class="form-control form-control-sm" placeholder="Nama Layanan / Tindakan">
+                        </div>
+                        <div class="col-5">
+                            <input type="number" id="add-tindakan-price" class="form-control form-control-sm" placeholder="Harga (Rp)" min="0">
+                        </div>
+                    </div>
+                    <div class="input-group input-group-sm">
+                        <select id="add-tindakan-parent" class="form-control" data-native="true">
+                            <option value="">-- Kelompok: Standalone / Umum --</option>
+                            <?php foreach (($tindakanGroups ?? []) as $tg): ?>
+                                <option value="<?= $tg->id ?>"><?= esc($tg->name) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-teal font-weight-bold btn-master-save" data-entity="tindakan"><i class="fas fa-plus"></i></button>
+                            <button type="button" class="btn btn-outline-secondary btn-master-cancel" data-entity="tindakan" style="display:none;"><i class="fas fa-times"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<script>
+    window.doctorRoomMap = <?= json_encode($doctorRoomMap ?? []) ?>;
+    window.visitCategoryMap = <?php
+        $vcMap = [];
+        foreach (($visitCategories ?? []) as $vc) {
+            $vcMap[$vc['value']] = $vc;
+        }
+        echo json_encode($vcMap);
+    ?>;
+    window.allTindakanServices = <?= json_encode(array_values(array_map(function($s) {
+        return ['id' => $s->id, 'name' => $s->name, 'price' => $s->price, 'parent_name' => $s->parent_name ?? ''];
+    }, $tindakanServices ?? []))) ?>;
+    window.pendaftaranDefaults = <?= json_encode([
+        'visit_type'     => clinic_setting('default_visit_type', 'poli'),
+        'polyclinic_id'  => clinic_setting('default_polyclinic_id', ''),
+        'doctor_id'      => clinic_setting('default_doctor_id', ''),
+        'room_id'        => clinic_setting('default_room_id', ''),
+        'payment_method' => clinic_setting('default_payment_method', ''),
+    ]) ?>;
+
+    $(document).ready(function() {
+        $('#modal-doctor-id').on('change', function() {
+            const docId = $(this).val();
+            const optRoom = $(this).find('option:selected').attr('data-room');
+            const mappedRoom = optRoom || (window.doctorRoomMap ? window.doctorRoomMap[String(docId)] : '');
+            if (mappedRoom && $('#modal-room-id option[value="' + mappedRoom + '"]').length) {
+                $('#modal-room-id').val(mappedRoom);
+            }
+        });
+        $('#visitModal').on('shown.bs.modal', function() {
+            const defs = window.pendaftaranDefaults || {};
+            if (defs.visit_type && $('#modal-visit-type option[value="' + defs.visit_type + '"]').length) {
+                $('#modal-visit-type').val(defs.visit_type).trigger('change');
+            }
+            if (defs.polyclinic_id && $('#modal-polyclinic-id option[value="' + defs.polyclinic_id + '"]').length) {
+                $('#modal-polyclinic-id').val(defs.polyclinic_id).trigger('change');
+            }
+            setTimeout(function() {
+                if (defs.doctor_id && $('#modal-doctor-id option[value="' + defs.doctor_id + '"]').length) {
+                    $('#modal-doctor-id').val(defs.doctor_id).trigger('change');
+                }
+                if (defs.room_id && $('#modal-room-id option[value="' + defs.room_id + '"]').length) {
+                    $('#modal-room-id').val(defs.room_id).trigger('change');
+                }
+                if (defs.payment_method && $('#modal-payment-method option[value="' + defs.payment_method + '"]').length) {
+                    $('#modal-payment-method').val(defs.payment_method).trigger('change');
+                }
+            }, 80);
+        });
+
+        function openPendaftaranDrawer() {
+            $('#pendaftaranDrawerBackdrop').fadeIn(200);
+            $('#pendaftaranSettingsDrawer').addClass('open').attr('aria-hidden', 'false');
+        }
+        function closePendaftaranDrawer() {
+            $('#pendaftaranSettingsDrawer').removeClass('open').attr('aria-hidden', 'true');
+            $('#pendaftaranDrawerBackdrop').fadeOut(200);
+        }
+
+        $('#btnOpenPendaftaranDrawer').on('click', openPendaftaranDrawer);
+        $('#btnClosePendaftaranDrawer, #btnCancelPendaftaranDrawer, #pendaftaranDrawerBackdrop').on('click', closePendaftaranDrawer);
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape' && $('#pendaftaranSettingsDrawer').hasClass('open')) {
+                closePendaftaranDrawer();
+            }
+        });
+
+        $('#drawerSettingsTab a[data-toggle="pill"]').on('shown.bs.tab', function(e) {
+            $('#pendaftaranSettingsDrawer .tab-pane').css('display', 'none');
+            $($(e.target).attr('href')).css('display', 'flex');
+        });
+
+        function renderMasterEntity(entity, items, docRoomMap) {
+            if (docRoomMap && typeof docRoomMap === 'object') {
+                window.doctorRoomMap = docRoomMap;
+            }
+            const $list = $('#master-list-' + entity);
+            if (!$list.length) return;
+            let listHtml = '';
+
+            if (entity === 'visit_category') {
+                let optHtml = '';
+                const newMap = {};
+                items.forEach(function(it) {
+                    newMap[it.value] = it;
+                    const active = !!it.is_active;
+                    const svcIds = Array.isArray(it.service_ids) ? it.service_ids : [];
+                    const docId  = it.doctor_id || '';
+                    const roomId = it.room_id || '';
+                    const docName = docId ? ($('#add-vc-doctor option[value="' + docId + '"]').text() || '') : '';
+                    const roomTxt = roomId ? ($('#add-vc-room option[value="' + roomId + '"]').text() || '').split(' - ')[0] : '';
+                    const svcBadge  = svcIds.length ? `<small class="badge badge-light border ml-1">${svcIds.length} Tindakan</small>` : '';
+                    const docBadge  = docName ? `<small class="badge badge-light border ml-1">${docName}</small>` : '';
+                    const roomBadge = roomTxt ? `<small class="badge badge-light border ml-1">${roomTxt}</small>` : '';
+                    const delBtn = (it.value !== 'poli' && it.value !== 'tindakan')
+                        ? `<button type="button" class="btn btn-xs btn-outline-danger btn-master-delete" data-entity="visit_category" data-value="${it.value}" title="Hapus"><i class="fas fa-trash"></i></button>`
+                        : '';
+                    listHtml += `<div class="drawer-mini-item">
+                        <span class="text-truncate ${active ? 'font-weight-bold' : 'text-muted'}"><code>${it.value}</code> &bull; ${it.label}${svcBadge}${docBadge}${roomBadge}</span>
+                        <div class="d-flex align-items-center" style="gap:3px; flex-shrink:0;">
+                            <button type="button" class="btn btn-xs ${active ? 'btn-outline-success' : 'btn-outline-secondary'} btn-master-toggle" data-entity="visit_category" data-value="${it.value}">${active ? 'Aktif' : 'Off'}</button>
+                            <button type="button" class="btn btn-xs btn-outline-info btn-master-edit" data-entity="visit_category" data-value="${it.value}" data-label="${String(it.label).replace(/"/g, '&quot;')}" data-doctor="${docId}" data-room="${roomId}" data-services='${JSON.stringify(svcIds)}' title="Edit"><i class="fas fa-pen"></i></button>
+                            ${delBtn}
+                        </div>
+                    </div>`;
+                    if (active) optHtml += `<option value="${it.value}">${it.label}</option>`;
+                });
+                window.visitCategoryMap = newMap;
+                $('#modal-visit-type, #drawer-default-visit-type').html(optHtml);
+                $('#modal-visit-type').trigger('change');
+            } else if (entity === 'polyclinic') {
+                let optHtml = '<option value="">-- Pilih Poliklinik --</option>';
+                let docPolyHtml = '<option value="">-- Poli --</option>';
+                items.forEach(function(it) {
+                    const active = it.status === 'active';
+                    listHtml += `<div class="drawer-mini-item">
+                        <span class="text-truncate ${active ? 'font-weight-bold' : 'text-muted'}">${it.name}</span>
+                        <div class="d-flex align-items-center" style="gap:3px; flex-shrink:0;">
+                            <button type="button" class="btn btn-xs ${active ? 'btn-outline-success' : 'btn-outline-secondary'} btn-master-toggle" data-entity="polyclinic" data-id="${it.id}">${active ? 'Aktif' : 'Off'}</button>
+                            <button type="button" class="btn btn-xs btn-outline-info btn-master-edit" data-entity="polyclinic" data-id="${it.id}" data-name="${String(it.name).replace(/"/g, '&quot;')}" title="Edit"><i class="fas fa-pen"></i></button>
+                            <button type="button" class="btn btn-xs btn-outline-danger btn-master-delete" data-entity="polyclinic" data-id="${it.id}" title="Hapus"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>`;
+                    if (active && it.name !== 'Tindakan Saja') {
+                        optHtml += `<option value="${it.id}">${it.name}</option>`;
+                    }
+                    docPolyHtml += `<option value="${it.id}">${it.name}</option>`;
+                });
+                $('#modal-polyclinic-id').html(optHtml);
+                $('select[name="settings[default_polyclinic_id]"]').html('<option value="">-- Pilih Manual Saat Daftar --</option>' + optHtml.replace('<option value="">-- Pilih Poliklinik --</option>', ''));
+                $('#add-doc-poly').html(docPolyHtml);
+            } else if (entity === 'doctor') {
+                let defHtml = '<option value="">-- Otomatis / Dokter Jaga --</option>';
+                items.forEach(function(it) {
+                    const active = it.status === 'active';
+                    const pairedRoomId = (window.doctorRoomMap && window.doctorRoomMap[String(it.id)]) ? window.doctorRoomMap[String(it.id)] : '';
+                    let roomCode = '';
+                    if (pairedRoomId) {
+                        const optText = $('#add-doc-room option[value="' + pairedRoomId + '"]').text();
+                        if (optText) roomCode = optText.split(' - ')[0];
+                    }
+                    const roomBadge = roomCode ? `<small class="badge badge-light border ml-1">${roomCode}</small>` : '';
+                    listHtml += `<div class="drawer-mini-item">
+                        <span class="text-truncate ${active ? 'font-weight-bold' : 'text-muted'}">${it.name}${roomBadge}</span>
+                        <div class="d-flex align-items-center" style="gap:3px; flex-shrink:0;">
+                            <button type="button" class="btn btn-xs ${active ? 'btn-outline-success' : 'btn-outline-secondary'} btn-master-toggle" data-entity="doctor" data-id="${it.id}">${active ? 'Aktif' : 'Off'}</button>
+                            <button type="button" class="btn btn-xs btn-outline-info btn-master-edit" data-entity="doctor" data-id="${it.id}" data-name="${String(it.name).replace(/"/g, '&quot;')}" data-poly="${it.polyclinic_id || ''}" data-room="${pairedRoomId}" data-fee="${it.fee_per_pasien || 0}" title="Edit"><i class="fas fa-pen"></i></button>
+                            <button type="button" class="btn btn-xs btn-outline-danger btn-master-delete" data-entity="doctor" data-id="${it.id}" title="Hapus"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>`;
+                    if (active) defHtml += `<option value="${it.id}">${it.name}</option>`;
+                });
+                $('select[name="settings[default_doctor_id]"]').html(defHtml);
+            } else if (entity === 'room') {
+                let optHtml = '<option value="">-- Otomatis Sesuai Jadwal / Poli --</option>';
+                let docRoomHtml = '<option value="">-- Ruangan Praktek --</option>';
+                items.forEach(function(it) {
+                    const active = it.status === 'active';
+                    listHtml += `<div class="drawer-mini-item">
+                        <span class="text-truncate ${active ? 'font-weight-bold' : 'text-muted'}">${it.code} - ${it.name}</span>
+                        <div class="d-flex align-items-center" style="gap:3px; flex-shrink:0;">
+                            <button type="button" class="btn btn-xs ${active ? 'btn-outline-success' : 'btn-outline-secondary'} btn-master-toggle" data-entity="room" data-id="${it.id}">${active ? 'Aktif' : 'Off'}</button>
+                            <button type="button" class="btn btn-xs btn-outline-info btn-master-edit" data-entity="room" data-id="${it.id}" data-code="${it.code}" data-name="${String(it.name).replace(/"/g, '&quot;')}" data-type="${it.type || 'poli'}" data-floor="${it.floor || 'Lantai 1'}" title="Edit"><i class="fas fa-pen"></i></button>
+                            <button type="button" class="btn btn-xs btn-outline-danger btn-master-delete" data-entity="room" data-id="${it.id}" title="Hapus"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>`;
+                    if (active) {
+                        optHtml += `<option value="${it.id}">${it.code} - ${it.name}</option>`;
+                        docRoomHtml += `<option value="${it.id}">${it.code} - ${it.name}</option>`;
+                    }
+                });
+                $('#modal-room-id, select[name="settings[default_room_id]"]').html(optHtml);
+                $('#add-doc-room').html(docRoomHtml);
+            } else if (entity === 'payment_method') {
+                let optHtml = '';
+                items.forEach(function(it) {
+                    const active = !!Number(it.is_active);
+                    listHtml += `<div class="drawer-mini-item">
+                        <span class="text-truncate ${active ? 'font-weight-bold' : 'text-muted'}">${it.name} (<code>${it.code}</code>)</span>
+                        <div class="d-flex align-items-center" style="gap:3px; flex-shrink:0;">
+                            <button type="button" class="btn btn-xs ${active ? 'btn-outline-success' : 'btn-outline-secondary'} btn-master-toggle" data-entity="payment_method" data-id="${it.id}">${active ? 'Aktif' : 'Off'}</button>
+                            <button type="button" class="btn btn-xs btn-outline-info btn-master-edit" data-entity="payment_method" data-id="${it.id}" data-code="${it.code}" data-name="${String(it.name).replace(/"/g, '&quot;')}" data-cat="${it.category || 'cash'}" title="Edit"><i class="fas fa-pen"></i></button>
+                            <button type="button" class="btn btn-xs btn-outline-danger btn-master-delete" data-entity="payment_method" data-id="${it.id}" title="Hapus"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>`;
+                    if (active) optHtml += `<option value="${it.code}">${it.category === 'insurance' ? '🔵' : '🟢'} ${it.name}</option>`;
+                });
+                $('#modal-payment-method').html(optHtml);
+                $('select[name="settings[default_payment_method]"]').html('<option value="">-- Ikuti Urutan Pertama --</option>' + optHtml);
+            } else if (entity === 'tindakan') {
+                const activeList = [];
+                let vcSvcHtml = '';
+                items.forEach(function(it) {
+                    const active = (it.status || 'active') === 'active';
+                    const priceNum = Number(it.price || 0);
+                    const priceFmt = priceNum.toLocaleString('id-ID');
+                    listHtml += `<div class="drawer-mini-item">
+                        <span class="text-truncate ${active ? 'font-weight-bold' : 'text-muted'}">${it.name} <small class="badge badge-light border ml-1">Rp ${priceFmt}</small></span>
+                        <div class="d-flex align-items-center" style="gap:3px; flex-shrink:0;">
+                            <button type="button" class="btn btn-xs ${active ? 'btn-outline-success' : 'btn-outline-secondary'} btn-master-toggle" data-entity="tindakan" data-id="${it.id}">${active ? 'Aktif' : 'Off'}</button>
+                            <button type="button" class="btn btn-xs btn-outline-info btn-master-edit" data-entity="tindakan" data-id="${it.id}" data-name="${String(it.name).replace(/"/g, '&quot;')}" data-price="${priceNum}" data-parent="${it.parent_id || ''}" title="Edit"><i class="fas fa-pen"></i></button>
+                            <button type="button" class="btn btn-xs btn-outline-danger btn-master-delete" data-entity="tindakan" data-id="${it.id}" title="Hapus"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>`;
+                    if (active) {
+                        activeList.push({ id: it.id, name: it.name, price: priceNum, parent_name: it.parent_name || '' });
+                        vcSvcHtml += `<option value="${it.id}">${it.name} (Rp ${priceFmt})</option>`;
+                    }
+                });
+                window.allTindakanServices = activeList;
+                const prevVcSvcs = $('#add-vc-services').val() || [];
+                $('#add-vc-services').html(vcSvcHtml).val(prevVcSvcs);
+                $('#modal-visit-type').trigger('change');
+            }
+            $list.html(listHtml);
+        }
+
+        function resetMasterForm(entity) {
+            const $box = $('.drawer-section-box[data-section="' + entity + '"]');
+            $box.find('.btn-master-save').html('<i class="fas fa-plus"></i>');
+            $box.find('.btn-master-cancel').hide();
+            if (entity === 'visit_category') {
+                $('#edit-vc-orig, #add-vc-value, #add-vc-label').val('');
+                $('#add-vc-value').prop('readonly', false);
+                $('#add-vc-doctor, #add-vc-room').val('');
+                $('#add-vc-services').val([]);
+                $box.find('.btn-master-save').html('<i class="fas fa-plus mr-1"></i>Simpan Kategori');
+            } else if (entity === 'polyclinic') {
+                $('#edit-poly-id, #add-poly-name').val('');
+            } else if (entity === 'doctor') {
+                $('#edit-doc-id, #add-doc-name, #add-doc-fee').val('');
+                $('#add-doc-poly, #add-doc-room').val('');
+            } else if (entity === 'room') {
+                $('#edit-room-id, #add-room-code, #add-room-name').val('');
+                $('#add-room-type').val('poli');
+                $('#add-room-floor').val('Lantai 1');
+            } else if (entity === 'payment_method') {
+                $('#edit-pm-id, #add-pm-code, #add-pm-name').val('');
+                $('#add-pm-cat').val('cash');
+            } else if (entity === 'tindakan') {
+                $('#edit-tindakan-id, #add-tindakan-name, #add-tindakan-price').val('');
+                $('#add-tindakan-parent').val('');
+            }
+        }
+
+        function postMasterAction(payload, onSuccess) {
+            payload['<?= csrf_token() ?>'] = $('input[name="<?= csrf_token() ?>"]').first().val();
+            $.ajax({
+                url: '<?= base_url('klinik/manage-master-item') ?>',
+                type: 'POST',
+                data: payload,
+                dataType: 'json',
+                success: function(res) {
+                    if (res && res.csrf_hash) {
+                        $('input[name="<?= csrf_token() ?>"]').val(res.csrf_hash);
+                    }
+                    if (res && res.status === 'success') {
+                        renderMasterEntity(res.entity, res.items || [], res.doctor_room_map);
+                        if (typeof toastr !== 'undefined') toastr.success(res.message);
+                        if (onSuccess) onSuccess(res);
+                    } else {
+                        alert((res && res.message) ? res.message : 'Gagal memperbarui master.');
+                    }
+                },
+                error: function(xhr) {
+                    if (xhr.responseJSON && xhr.responseJSON.csrf_hash) {
+                        $('input[name="<?= csrf_token() ?>"]').val(xhr.responseJSON.csrf_hash);
+                    }
+                    alert((xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Terjadi kesalahan server.');
+                }
+            });
+        }
+
+        $(document).on('click', '.btn-master-save', function() {
+            const entity = $(this).data('entity');
+            let action = 'create';
+            const payload = { entity: entity };
+
+            if (entity === 'visit_category') {
+                const orig = $('#edit-vc-orig').val();
+                if (orig) { action = 'update'; payload.orig_value = orig; }
+                payload.value = $('#add-vc-value').val();
+                payload.label = $('#add-vc-label').val();
+                payload.doctor_id = $('#add-vc-doctor').val();
+                payload.room_id = $('#add-vc-room').val();
+                payload.service_ids = $('#add-vc-services').val() || [];
+            } else if (entity === 'polyclinic') {
+                const id = $('#edit-poly-id').val();
+                if (id) { action = 'update'; payload.id = id; }
+                payload.name = $('#add-poly-name').val();
+            } else if (entity === 'doctor') {
+                const id = $('#edit-doc-id').val();
+                if (id) { action = 'update'; payload.id = id; }
+                payload.name = $('#add-doc-name').val();
+                payload.polyclinic_id = $('#add-doc-poly').val();
+                payload.room_id = $('#add-doc-room').val();
+                payload.fee_per_pasien = $('#add-doc-fee').val();
+            } else if (entity === 'room') {
+                const id = $('#edit-room-id').val();
+                if (id) { action = 'update'; payload.id = id; }
+                payload.code = $('#add-room-code').val();
+                payload.name = $('#add-room-name').val();
+                payload.type = $('#add-room-type').val();
+                payload.floor = $('#add-room-floor').val();
+            } else if (entity === 'payment_method') {
+                const id = $('#edit-pm-id').val();
+                if (id) { action = 'update'; payload.id = id; }
+                payload.code = $('#add-pm-code').val();
+                payload.name = $('#add-pm-name').val();
+                payload.category = $('#add-pm-cat').val();
+            } else if (entity === 'tindakan') {
+                const id = $('#edit-tindakan-id').val();
+                if (id) { action = 'update'; payload.id = id; }
+                payload.name = $('#add-tindakan-name').val();
+                payload.price = $('#add-tindakan-price').val();
+                payload.parent_id = $('#add-tindakan-parent').val();
+            }
+            payload.action = action;
+            postMasterAction(payload, function() { resetMasterForm(entity); });
+        });
+
+        $(document).on('click', '.btn-master-edit', function() {
+            const $btn = $(this);
+            const entity = $btn.data('entity');
+            const $box = $('.drawer-section-box[data-section="' + entity + '"]');
+            $box.find('.btn-master-save').html('<i class="fas fa-check"></i>');
+            $box.find('.btn-master-cancel').show();
+
+            if (entity === 'visit_category') {
+                $('#edit-vc-orig').val($btn.data('value'));
+                $('#add-vc-value').val($btn.data('value')).prop('readonly', true);
+                $('#add-vc-label').val($btn.data('label')).focus();
+                $('#add-vc-doctor').val($btn.attr('data-doctor') || '');
+                $('#add-vc-room').val($btn.attr('data-room') || '');
+                let svcs = [];
+                try { svcs = JSON.parse($btn.attr('data-services') || '[]'); } catch(e) { svcs = []; }
+                $('#add-vc-services').val(svcs.map(String));
+                $box.find('.btn-master-save').html('<i class="fas fa-check mr-1"></i>Update');
+            } else if (entity === 'polyclinic') {
+                $('#edit-poly-id').val($btn.data('id'));
+                $('#add-poly-name').val($btn.data('name')).focus();
+            } else if (entity === 'doctor') {
+                $('#edit-doc-id').val($btn.data('id'));
+                $('#add-doc-name').val($btn.data('name')).focus();
+                $('#add-doc-poly').val($btn.data('poly'));
+                $('#add-doc-room').val($btn.data('room'));
+                $('#add-doc-fee').val($btn.data('fee'));
+            } else if (entity === 'room') {
+                $('#edit-room-id').val($btn.data('id'));
+                $('#add-room-code').val($btn.data('code'));
+                $('#add-room-name').val($btn.data('name')).focus();
+                $('#add-room-type').val($btn.data('type'));
+                $('#add-room-floor').val($btn.data('floor'));
+            } else if (entity === 'payment_method') {
+                $('#edit-pm-id').val($btn.data('id'));
+                $('#add-pm-code').val($btn.data('code'));
+                $('#add-pm-name').val($btn.data('name')).focus();
+                $('#add-pm-cat').val($btn.data('cat'));
+            } else if (entity === 'tindakan') {
+                $('#edit-tindakan-id').val($btn.data('id'));
+                $('#add-tindakan-name').val($btn.data('name')).focus();
+                $('#add-tindakan-price').val($btn.data('price'));
+                $('#add-tindakan-parent').val($btn.data('parent') || '');
+            }
+        });
+
+        $(document).on('click', '.btn-master-cancel', function() {
+            resetMasterForm($(this).data('entity'));
+        });
+
+        // Cetak Ulang Tiket dari Riwayat Antrean
+        $(document).on('click', '.btn-reprint-ticket', function() {
+            const $b = $(this);
+            $('#slip-queue-no').text($b.attr('data-queue') || '-');
+            $('#slip-poly-name').text($b.attr('data-poly') || 'POLIKLINIK');
+            $('#slip-no-visit').text($b.attr('data-novisit') || '-');
+            $('#slip-patient-rm').text($b.attr('data-rm') || '-');
+            $('#slip-patient-name').text($b.attr('data-name') || '-');
+            $('#slip-doctor-name').text($b.attr('data-doctor') || '-');
+            $('#slip-room-name').text($b.attr('data-room') || '-');
+            $('#slip-payment-method').text(($b.attr('data-payment') || 'UMUM').toUpperCase());
+            $('#slip-time').text($b.attr('data-time') || '-');
+            $('#modalQueueTicket').modal('show');
+        });
+
+        // Filter Riwayat Tiket Antrean per Tanggal
+        $('#queue-history-date').on('change', function() {
+            const dateVal = $(this).val();
+            const $body = $('#closed-queue-history-body');
+            $body.html('<div class="text-center text-muted p-3 text-xs"><i class="fas fa-spinner fa-spin mr-1"></i> Memuat riwayat...</div>');
+            $.getJSON('<?= base_url('klinik/queue-history') ?>', { date: dateVal }, function(res) {
+                const items = (res && res.items) ? res.items : [];
+                $('#closed-queue-count').text(items.length);
+                if (!items.length) {
+                    $body.html('<div class="text-center text-muted p-3"><i class="fas fa-history fa-lg mb-1 text-secondary"></i><p class="mb-0 text-xs">Belum ada riwayat tiket ditutup pada tanggal ini.</p></div>');
+                    return;
+                }
+                const badgeMap = {
+                    completed: ['success', 'SELESAI'], done: ['success', 'SELESAI'],
+                    finished: ['success', 'SELESAI'], closed: ['success', 'TUTUP'],
+                    cashier: ['info', 'KASIR'], prescription: ['primary', 'RESEP'],
+                    pharmacy: ['primary', 'FARMASI'], cancelled: ['danger', 'BATAL']
+                };
+                let html = '';
+                items.forEach(function(cq) {
+                    const target = (cq.visit_type === 'tindakan') ? (cq.tindakan_name || 'Tindakan') : (cq.polyclinic_name || 'Poli');
+                    const st = String(cq.status || 'completed').toLowerCase();
+                    const b = badgeMap[st] || ['secondary', st.toUpperCase()];
+                    const searchKey = (String(cq.patient_name || '') + ' ' + String(cq.no_rm || '') + ' ' + String(cq.queue_no || '')).toLowerCase();
+                    const escAttr = (v) => String(v || '-').replace(/"/g, '&quot;');
+                    html += `<div class="list-group-item p-2 px-2.5 border-bottom sidebar-queue-item" style="font-size: 11.5px;" data-search="${escAttr(searchKey)}">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <div class="d-flex align-items-center text-truncate pr-1">
+                                <span class="badge badge-secondary font-weight-bold mr-1" style="font-size: 10.5px; padding: 2px 5px;">${cq.queue_no || '-'}</span>
+                                <strong class="text-dark text-truncate" style="max-width: 110px; font-size: 12px;">${cq.patient_name || '-'}</strong>
+                            </div>
+                            <span class="badge badge-${b[0]} font-weight-bold" style="font-size: 8.5px; padding: 2px 4px;">${b[1]}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center text-xs text-secondary" style="font-size: 10.5px;">
+                            <div class="text-truncate mr-1">
+                                <span class="font-weight-bold text-dark">${target}</span> &bull; <span class="text-muted">${cq.no_rm || '-'}</span>
+                            </div>
+                            <button type="button" class="btn btn-xs btn-outline-teal p-0 px-1.5 font-weight-bold btn-reprint-ticket"
+                                data-queue="${escAttr(cq.queue_no)}" data-poly="${escAttr(target)}"
+                                data-novisit="${escAttr(cq.no_visit)}" data-rm="${escAttr(cq.no_rm)}"
+                                data-name="${escAttr(cq.patient_name)}" data-doctor="${escAttr(cq.doctor_name)}"
+                                data-room="${escAttr(cq.room_name)}" data-payment="${escAttr(cq.payment_method || 'UMUM')}"
+                                data-time="${escAttr(String(cq.created_at || '').substring(0, 16))}"
+                                title="Lihat & Cetak Ulang Tiket" style="font-size: 10px; flex-shrink: 0;">
+                                <i class="fas fa-print"></i> Tiket
+                            </button>
+                        </div>
+                    </div>`;
+                });
+                $body.html(html);
+            });
+        });
+
+        $(document).on('click', '.btn-master-toggle', function() {
+            const entity = $(this).data('entity');
+            const payload = { entity: entity, action: 'toggle', id: $(this).data('id'), value: $(this).data('value') };
+            postMasterAction(payload);
+        });
+
+        $(document).on('click', '.btn-master-delete', function() {
+            if (!confirm('Hapus item master ini?')) return;
+            const entity = $(this).data('entity');
+            const payload = { entity: entity, action: 'delete', id: $(this).data('id'), value: $(this).data('value') };
+            postMasterAction(payload);
+        });
+
+        $('#formPendaftaranModuleSettings').on('submit', function(e) {
+            e.preventDefault();
+            const $btn = $('#btnSavePendaftaranDrawer');
+            const origHtml = $btn.html();
+            $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...');
+
+            $.ajax({
+                url: '<?= base_url('klinik/save-module-settings') ?>',
+                type: 'POST',
+                data: $(this).serialize(),
+                dataType: 'json',
+                success: function(res) {
+                    if (res && res.csrf_hash) {
+                        $('input[name="<?= csrf_token() ?>"]').val(res.csrf_hash);
+                    }
+                    if (res && res.status === 'success') {
+                        if (res.defaults) {
+                            window.pendaftaranDefaults = res.defaults;
+                        }
+                        const $badge = $('#badge-online-reg-status');
+                        if ($badge.length) {
+                            if (res.is_open) {
+                                $badge.removeClass('badge-danger').addClass('badge-success')
+                                      .html('<i class="fas fa-check-circle mr-0.5"></i> BUKA (' + res.open_time + '-' + res.close_time + ')');
+                            } else {
+                                $badge.removeClass('badge-success').addClass('badge-danger')
+                                      .html('<i class="fas fa-ban mr-0.5"></i> TUTUP');
+                            }
+                        }
+                        if (typeof toastr !== 'undefined') {
+                            toastr.success(res.message);
+                        } else {
+                            alert(res.message);
+                        }
+                        closePendaftaranDrawer();
+                    } else {
+                        alert((res && res.message) ? res.message : 'Gagal menyimpan pengaturan.');
+                    }
+                },
+                error: function(xhr) {
+                    const err = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Gagal menghubungi server.';
+                    alert(err);
+                },
+                complete: function() {
+                    $btn.prop('disabled', false).html(origHtml);
                 }
             });
         });

@@ -35,10 +35,14 @@ $routes->group('', ['filter' => 'auth'], function($routes) {
     $routes->match(['GET', 'POST'], 'klinik/pendaftaran', 'Klinik::pendaftaran');
     $routes->get('klinik/search-patients-ajax', 'Klinik::searchPatientsAjax');
     $routes->post('klinik/toggle-online-registration', 'Klinik::toggleOnlineRegistration');
+    $routes->post('klinik/save-module-settings', 'Klinik::saveModuleSettings');
+    $routes->post('klinik/manage-master-item', 'Klinik::manageMasterItem');
+    $routes->get('klinik/queue-history', 'Klinik::queueHistoryJson');
     $routes->match(['GET', 'POST'], 'klinik/antrean', 'Klinik::antrean');
     $routes->get('klinik/antrean/delete/(:num)', 'Klinik::deleteQueueDirect/$1');
     $routes->match(['GET', 'POST'], 'klinik/soap', 'Klinik::soap');
     $routes->match(['GET', 'POST'], 'klinik/rekam-medis', 'Klinik::soap');
+    $routes->get('klinik/visit-soap-json/(:num)', 'Klinik::getVisitSoapJson/$1');
     $routes->post('klinik/satusehat-sync/(:num)', 'Klinik::syncSatuSehat/$1');
     $routes->get('klinik/satusehat-logs/(:num)', 'Klinik::getSatuSehatLogs/$1');
     $routes->match(['GET', 'POST'], 'klinik/surat', 'Klinik::surat');
@@ -68,6 +72,12 @@ $routes->group('', ['filter' => 'auth'], function($routes) {
     $routes->get('apotek/cetak-nota/(:num)', 'Apotek::cetakNota/$1');
     $routes->get('apotek/sale-detail/(:num)', 'Apotek::ajaxSaleDetail/$1');
     $routes->match(['GET', 'POST'], 'apotek/resep', 'Apotek::resep');
+    $routes->post('apotek/add-racik-item', 'Apotek::addRacikItem');
+    $routes->post('apotek/update-prescription-item', 'Apotek::updatePrescriptionItem');
+    $routes->post('apotek/delete-prescription-item', 'Apotek::deletePrescriptionItem');
+    $routes->post('apotek/hold-prescription', 'Apotek::holdPrescription');
+    $routes->post('apotek/delete-prescription', 'Apotek::deletePrescription');
+    $routes->post('apotek/return-to-doctor', 'Apotek::returnToDoctor');
     $routes->match(['GET', 'POST'], 'apotek/stok', 'Apotek::stok');
     $routes->get('apotek/kartu-stok', 'Apotek::kartuStok');
     $routes->match(['GET', 'POST'], 'apotek/opname', 'Apotek::opname');
@@ -269,6 +279,8 @@ $routes->group('', ['filter' => 'auth'], function($routes) {
     $routes->post('system/dev-center/resolve-error/(:num)', 'DevCenter::resolveError/$1');
     $routes->post('system/dev-center/clear-cache', 'DevCenter::clearCacheQuick');
     $routes->get('system/notif-api', 'System::notifApi');
+    $routes->get('system/preview-role', 'System::previewRole');
+    $routes->post('system/save-module-settings', 'System::saveModuleSettings');
     $routes->get('system/csrf-token', 'System::csrfToken');
     $routes->get('system/notifications', 'System::notifications');
     $routes->post('system/notifications/mark-read/(:num)', 'System::markNotificationRead/$1');

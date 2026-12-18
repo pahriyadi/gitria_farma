@@ -134,16 +134,21 @@
                             <i class="fas fa-filter mr-1"></i> Terapkan Filter
                         </button>
                     </div>
-                    <div class="btn-group">
-                        <a href="<?= base_url('klinik/cetak-laporan?type=morbiditas&start_date=' . $startDate . '&end_date=' . $endDate) ?>" target="_blank" class="btn btn-outline-success btn-sm font-weight-bold mr-1">
-                            <i class="fas fa-print mr-1"></i> 10 Morbiditas
-                        </a>
-                        <a href="<?= base_url('klinik/cetak-laporan?type=kunjungan&start_date=' . $startDate . '&end_date=' . $endDate) ?>" target="_blank" class="btn btn-outline-dark btn-sm font-weight-bold mr-1">
-                            <i class="fas fa-file-alt mr-1"></i> Rekap Kunjungan
-                        </a>
-                        <a href="<?= base_url('klinik/cetak-laporan?type=waktu_pelayanan&start_date=' . $startDate . '&end_date=' . $endDate) ?>" target="_blank" class="btn btn-teal btn-sm font-weight-bold shadow-sm">
-                            <i class="fas fa-stopwatch mr-1"></i> Cetak Laporan Waktu Layanan (SLA)
-                        </a>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-teal btn-sm font-weight-bold dropdown-toggle shadow-sm" data-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-print mr-1"></i> Cetak Laporan
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-right shadow-sm">
+                            <a href="<?= base_url('klinik/cetak-laporan?type=waktu_pelayanan&start_date=' . $startDate . '&end_date=' . $endDate) ?>" target="_blank" class="dropdown-item font-weight-bold">
+                                <i class="fas fa-stopwatch text-teal mr-2"></i> Laporan Waktu Layanan (SLA)
+                            </a>
+                            <a href="<?= base_url('klinik/cetak-laporan?type=kunjungan&start_date=' . $startDate . '&end_date=' . $endDate) ?>" target="_blank" class="dropdown-item">
+                                <i class="fas fa-file-alt text-dark mr-2"></i> Rekap Kunjungan Pasien
+                            </a>
+                            <a href="<?= base_url('klinik/cetak-laporan?type=morbiditas&start_date=' . $startDate . '&end_date=' . $endDate) ?>" target="_blank" class="dropdown-item">
+                                <i class="fas fa-notes-medical text-success mr-2"></i> 10 Besar Morbiditas
+                            </a>
+                        </div>
                     </div>
                 </form>
             </div>

@@ -290,16 +290,26 @@
                 </h4>
                 <small class="text-muted">Proses pelunasan tagihan rawat jalan, resep obat farmasi, resto gizi, dan cetak kwitansi resmi</small>
             </div>
-            <div>
-                <a href="<?= base_url('klinik/pendaftaran') ?>" class="btn btn-teal font-weight-bold shadow-sm mr-2">
-                    <i class="fas fa-user-plus mr-1"></i> Pendaftaran Pasien & Kunjungan
+            <div class="d-flex flex-wrap align-items-center" style="gap: 6px;">
+                <a href="<?= base_url('keuangan/rekap-harian') ?>" class="btn btn-teal btn-sm font-weight-bold shadow-sm">
+                    <i class="fas fa-calendar-check mr-1"></i> Rekap Kasir &amp; Tutup Shift
                 </a>
-                <a href="<?= base_url('keuangan/rekap-harian') ?>" class="btn btn-outline-teal font-weight-bold shadow-sm mr-2">
-                    <i class="fas fa-calendar-check mr-1"></i> Rekap Kasir & Tutup Shift
-                </a>
-                <a href="<?= base_url('keuangan/transaksi') ?>" class="btn btn-outline-dark font-weight-bold shadow-sm">
-                    <i class="fas fa-wallet mr-1 text-teal"></i> Kas & Bank Operasional
-                </a>
+                <div class="dropdown">
+                    <button type="button" class="btn btn-outline-teal btn-sm font-weight-bold dropdown-toggle shadow-sm" data-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-ellipsis-h mr-1"></i> Lainnya
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right shadow-sm">
+                        <a href="<?= base_url('klinik/pendaftaran') ?>" class="dropdown-item">
+                            <i class="fas fa-user-plus text-teal mr-2"></i> Pendaftaran Pasien &amp; Kunjungan
+                        </a>
+                        <a href="<?= base_url('keuangan/transaksi') ?>" class="dropdown-item">
+                            <i class="fas fa-wallet text-primary mr-2"></i> Kas &amp; Bank Operasional
+                        </a>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-outline-teal btn-sm font-weight-bold shadow-sm" id="btnOpenKasirDrawer" title="Pengaturan Modul Kasir & Pembayaran">
+                    <i class="fas fa-sliders mr-1"></i> Pengaturan Modul
+                </button>
             </div>
         </div>
 
@@ -1426,4 +1436,55 @@
         <?php endif; ?>
     });
 </script>
+<?= view('partials/module_left_drawer', [
+    'drawerId'        => 'kasirSettingsDrawer',
+    'drawerTitle'     => 'Pengaturan Kasir & Pembayaran',
+    'drawerSubtitle'  => 'Perilaku cetak struk, cicilan piutang & catatan kwitansi',
+    'triggerSelector' => '#btnOpenKasirDrawer',
+    'quickLinks'      => [
+        ['label' => 'Rekap Kasir & Shift', 'url' => 'keuangan/rekap-harian', 'icon' => 'fa-calendar-check'],
+        ['label' => 'Kas & Bank', 'url' => 'keuangan/transaksi', 'icon' => 'fa-wallet'],
+        ['label' => 'Master Metode Bayar', 'url' => 'system/master-pembayaran', 'icon' => 'fa-credit-card'],
+    ],
+    'fields' => [
+        [
+            'key'     => 'kasir_default_payment_method',
+            'label'   => 'Metode Pembayaran Default',
+            'type'    => 'select',
+            'default' => 'Tunai',
+            'options' => [
+                'Tunai'         => 'Tunai / Cash',
+                'QRIS'          => 'QRIS',
+                'Transfer Bank' => 'Transfer Bank',
+                'EDC'           => 'EDC / Kartu Debit',
+            ],
+        ],
+        [
+            'key'     => 'kasir_auto_print_receipt',
+            'label'   => 'Otomatis Buka Cetak Kwitansi Setelah Lunas',
+            'type'    => 'select',
+            'default' => 'true',
+            'options' => [
+                'true'  => 'Aktif (Tawarkan cetak langsung)',
+                'false' => 'Non-Aktif (Cetak manual)',
+            ],
+        ],
+        [
+            'key'     => 'kasir_allow_partial_payment',
+            'label'   => 'Izinkan Pembayaran Sebagian / Piutang Pasien',
+            'type'    => 'select',
+            'default' => 'true',
+            'options' => [
+                'true'  => 'Diizinkan',
+                'false' => 'Wajib Lunas Penuh',
+            ],
+        ],
+        [
+            'key'     => 'kasir_receipt_footer',
+            'label'   => 'Catatan Kaki Struk / Kwitansi',
+            'type'    => 'textarea',
+            'default' => 'Terima kasih atas kunjungan Anda. Semoga lekas sembuh.',
+        ],
+    ],
+]) ?>
 <?= $this->endSection() ?>

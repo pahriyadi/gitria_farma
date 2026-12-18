@@ -136,7 +136,8 @@
                         var hash = JSON.stringify(res.stats) + '_' + (res.data ? res.data.map(function (d) {
                             return (d.visit_id || d.id) + ':' + (d.status || '') + ':' + (d.has_triage ? '1' : '0') + ':' +
                                 (d.arrival_seq || '') + ':' + (d.doctor_id || '') + ':' + (d.wait_minutes || '') + ':' +
-                                (d.blood_pressure || '') + ':' + (d.temperature || '') + ':' + (d.weight || '');
+                                (d.blood_pressure || '') + ':' + (d.temperature || '') + ':' + (d.weight || '') + ':' +
+                                (d.presc_status || '') + ':' + (d.presc_revision_note || '');
                         }).join('|') : '');
                         
                         if (self.lastPayloads['klinik'] !== hash) {
@@ -370,6 +371,8 @@
                 }
 
                 var vStatus = (v.status || v.visit_status || 'waiting').toLowerCase();
+                var prescStatus = String(v.presc_status || '').toLowerCase();
+                var isRevision = (prescStatus === 'revision');
                 var statusBadges = {
                     waiting: ['secondary', 'MENUNGGU'],
                     called: ['primary', 'DIPANGGIL'],
@@ -377,7 +380,7 @@
                     examining: ['info', 'DIPERIKSA'],
                     triage: ['warning', 'TRIAGE']
                 };
-                var vBadge = statusBadges[vStatus] || ['secondary', vStatus.toUpperCase()];
+                var vBadge = isRevision ? ['danger', 'REVISI RESEP'] : (statusBadges[vStatus] || ['secondary', vStatus.toUpperCase()]);
 
                 var arrSeqBadge = '<span class="badge badge-warning text-dark font-weight-bold mr-1" style="font-size:9px; padding: 2px 4px;" title="Urutan Pendaftar #' + (v.arrival_seq || (i+1)) + '">#' + (v.arrival_seq || (i+1)) + '</span>';
                 var badgeLayanan = isTindakan
@@ -392,17 +395,22 @@
                 var doctorName = v.doctor_name || 'Dokter Jaga';
 
                 html +=
-                    '<div class="visit-item' + isActive + '" ' +
+                    '<div class="visit-item' + (isRevision ? ' visit-item-revision' : '') + isActive + '" ' +
                     'data-id="' + esc(vId) + '" ' +
                     'data-name="' + esc(v.patient_name) + '" ' +
                     'data-rm="' + esc(v.no_rm) + '" ' +
+                    'data-allergies="' + esc(v.patient_allergies || '') + '" ' +
                     'data-poly="' + esc(v.poly_name || '-') + '" ' +
                     'data-tindakan="' + esc(v.service_name || '-') + '" ' +
                     'data-parent="' + esc(v.parent_service_name || '') + '" ' +
                     'data-doctor="' + esc(doctorName) + '" ' +
                     'data-patientid="' + esc(v.patient_id || '') + '" ' +
                     'data-queue="' + esc(v.queue_number || '') + '" ' +
-                    'data-hastriage="' + (hasTr ? '1' : '0') + '">' +
+                    'data-hastriage="' + (hasTr ? '1' : '0') + '" ' +
+                    'data-satusehat="' + (v.satusehat_encounter_id ? '1' : '0') + '" ' +
+                    'data-encounterid="' + esc(v.satusehat_encounter_id || '') + '" ' +
+                    'data-presc-status="' + esc(v.presc_status || '') + '" ' +
+                    'data-revision-note="' + esc(v.presc_revision_note || '') + '">' +
                     '<div class="d-flex w-100 justify-content-between align-items-center mb-1">' +
                     '<div class="d-flex align-items-center text-truncate mr-1">' +
                     arrSeqBadge +
@@ -417,8 +425,11 @@
                     '</div>' +
                     '<div class="d-flex justify-content-between align-items-center mt-2 pt-1 border-top" style="border-top-color: #f1f5f9 !important;">' +
                     '<small class="text-muted" style="font-size: 10px;"><i class="fas fa-user-doctor text-secondary mr-1"></i>' + esc(doctorName) + '</small>' +
-                    '<button type="button" class="btn btn-outline-danger btn-xs py-0 px-2 font-weight-bold btn-sidebar-cancel-queue" data-id="' + esc(vId) + '" data-name="' + esc(v.patient_name) + '" data-queue="' + esc(v.queue_number || '') + '" title="Batalkan antrean konsultasi" style="font-size: 10.5px; height: 22px; line-height: 20px; border-radius: 4px;">' +
-                    '<i class="fas fa-times mr-1"></i> Batal</button>' +
+                    '<div class="d-flex align-items-center" style="gap: 3px;">' +
+                    '<button type="button" class="btn btn-teal btn-xs py-0 px-2 font-weight-bold btn-sidebar-call-voice" title="Panggil Pasien ke Ruang Periksa Dokter" style="font-size: 10px; height: 22px; line-height: 20px; border-radius: 4px;"><i class="fas fa-volume-high mr-1"></i> Panggil</button>' +
+                    '<button type="button" class="btn btn-outline-warning text-dark btn-xs py-0 px-2 font-weight-bold btn-sidebar-start-ttv" title="Panggil ke Ruang TTV Perawat" style="font-size: 10px; height: 22px; line-height: 20px; border-radius: 4px;"><i class="fas fa-heartbeat mr-1"></i> TTV</button>' +
+                    '<button type="button" class="btn btn-outline-danger btn-xs py-0 px-1 font-weight-bold btn-sidebar-cancel-queue" data-id="' + esc(vId) + '" data-name="' + esc(v.patient_name) + '" data-queue="' + esc(v.queue_number || '') + '" title="Batalkan antrean konsultasi" style="font-size: 10px; height: 22px; line-height: 20px; border-radius: 4px;"><i class="fas fa-times"></i></button>' +
+                    '</div>' +
                     '</div>' +
                     '</div>';
             });
@@ -522,7 +533,7 @@
                 success: function (res) {
                     if (res && res.status === 'success') {
                         var hash = (res.data ? res.data.map(function(p) {
-                            return p.id + ':' + (p.status || '') + ':' + (p.is_paid || 0) + ':' + (p.billing_status || '') + ':' + (p.items ? p.items.length : 0);
+                            return p.id + ':' + (p.status || '') + ':' + (p.is_revised || 0) + ':' + (p.is_paid || 0) + ':' + (p.billing_status || '') + ':' + (p.items ? p.items.length : 0);
                         }).join('|') : '');
 
                         if (self.lastPayloads['pharmacy'] !== hash) {
@@ -573,6 +584,11 @@
                     var printEtiketUrl = (self.baseUrl || '/') + 'apotek/cetak-etiket/' + p.id;
                     var btnEtiket = '<a href="' + printEtiketUrl + '" target="_blank" class="btn btn-outline-info btn-xs font-weight-bold mr-1" onclick="event.stopPropagation();" title="Cetak Semua E-Tiket Obat"><i class="fas fa-prescription mr-1"></i> E-Tiket</a>';
 
+                    var racikImgUrl = p.racik_image_url || '';
+                    var isRevised = (p.is_revised == 1 || p.is_revised === '1' || p.is_revised === true);
+                    var badgeRevised = isRevised ? ' <span class="badge badge-teal ml-1" style="font-size: 9.5px;"><i class="fas fa-check-double mr-0.5"></i> Direvisi</span>' : '';
+                    var badgeRacik = racikImgUrl ? ' <span class="badge badge-info ml-1" style="font-size: 9.5px;"><i class="fas fa-pen-nib mr-0.5"></i> Racik</span>' : '';
+
                     html +=
                         '<div class="list-group-item list-group-item-action presc-item ' + borderCls + isActive + '" ' +
                         'role="button" tabindex="0" style="cursor: pointer;" ' +
@@ -583,9 +599,12 @@
                         'data-visit="' + esc(p.queue_number || p.no_visit) + '" ' +
                         'data-is-paid="' + (isPaid ? '1' : '0') + '" ' +
                         'data-billing-status="' + esc(bStatus) + '" ' +
-                        'data-payment-method="' + esc(pMethod) + '">' +
+                        'data-payment-method="' + esc(pMethod) + '" ' +
+                        'data-racik-image="' + esc(racikImgUrl) + '" ' +
+                        'data-is-revised="' + (isRevised ? '1' : '0') + '" ' +
+                        'data-revision-note="' + esc(p.revision_note || '') + '">' +
                         '<div class="d-flex w-100 justify-content-between align-items-center mb-1">' +
-                        '<h6 class="mb-0 font-weight-bold text-teal">' + esc(p.patient_name || 'Pasien') + '</h6>' +
+                        '<h6 class="mb-0 font-weight-bold text-teal">' + esc(p.patient_name || 'Pasien') + badgeRevised + badgeRacik + '</h6>' +
                         '<small class="badge badge-secondary">' + esc(p.no_rm || '-') + '</small>' +
                         '</div>' +
                         '<p class="mb-1 text-sm text-secondary">Dokter: <strong>' + esc(p.doctor_name || 'Dokter Jaga') + '</strong></p>' +
