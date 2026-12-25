@@ -86,6 +86,16 @@
         transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
         text-decoration: none !important;
         color: inherit;
+        min-width: 0;
+        overflow: hidden;
+    }
+    .wf-step-tile .badge {
+        white-space: normal;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        text-align: left;
+        line-height: 1.3;
+        max-width: 100%;
     }
     .wf-step-tile:hover {
         transform: translateY(-2px);
@@ -333,7 +343,7 @@
                         </a>
                     </div>
                 </div>
-                <div class="mt-1 mb-1"><span class="badge badge-light border text-teal" style="font-size:9px;">FHIR: ServiceRequest &bull; DiagnosticReport &bull; MedicationDispense &bull; NutritionOrder</span></div>
+                <div class="mt-1 mb-1"><span class="badge badge-light border text-teal d-block" style="font-size:9px;">FHIR: ServiceRequest &bull; DiagnosticReport &bull; MedicationDispense &bull; NutritionOrder</span></div>
                 <div class="wf-step-auto"><i class="fas fa-layer-group mr-1"></i> Auto: Potong Stok &amp; Tagih</div>
             </div>
 
