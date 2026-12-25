@@ -277,6 +277,7 @@
                     </div>
                     <div class="font-weight-bold text-dark" style="font-size: 12.5px;">Pasien Datang &amp; Daftar</div>
                     <div class="text-muted mt-1" style="font-size: 11px; line-height: 1.35;">Input pasien baru/lama, pilih poli, dokter &amp; penjamin bayar.</div>
+                    <div class="mt-1"><span class="badge badge-light border text-teal" style="font-size:9.5px;">FHIR: Patient &bull; Encounter</span></div>
                 </div>
                 <div class="wf-step-auto"><i class="fas fa-magic mr-1"></i> Auto: No. RM &amp; Antrean</div>
             </a>
@@ -289,7 +290,8 @@
                         <span class="badge badge-warning" style="font-size: 10px;"><?= (int) ($today_visits_waiting ?? 0) ?> Antre</span>
                     </div>
                     <div class="font-weight-bold text-dark" style="font-size: 12.5px;">Triase &amp; Antrean TV</div>
-                    <div class="text-muted mt-1" style="font-size: 11px; line-height: 1.35;">Panggil pasien &amp; catat tanda vital (tensi, suhu, nadi).</div>
+                    <div class="text-muted mt-1" style="font-size: 11px; line-height: 1.35;">Panggil pasien &amp; catat TTV, SpO2, AVPU, nyeri, alergi, risiko jatuh.</div>
+                    <div class="mt-1"><span class="badge badge-light border text-teal" style="font-size:9.5px;">FHIR: Observation &bull; Allergy</span></div>
                 </div>
                 <div class="wf-step-auto"><i class="fas fa-volume-up mr-1"></i> Auto: Voice TTS &amp; Display TV</div>
             </a>
@@ -302,7 +304,8 @@
                         <span class="badge badge-info" style="font-size: 10px;"><?= (int) ($today_visits_examining ?? 0) ?> Periksa</span>
                     </div>
                     <div class="font-weight-bold text-dark" style="font-size: 12.5px;">Pemeriksaan RME SOAP</div>
-                    <div class="text-muted mt-1" style="font-size: 11px; line-height: 1.35;">Dokter isi S-O-A-P, diagnosa ICD-10, tindakan &amp; e-Resep.</div>
+                    <div class="text-muted mt-1" style="font-size: 11px; line-height: 1.35;">Dokter isi S-O-A-P, ICD-10, Order Lab, Informed Consent &amp; e-Resep.</div>
+                    <div class="mt-1"><span class="badge badge-light border text-teal" style="font-size:9.5px;">FHIR: Condition &bull; Consent &bull; Rx</span></div>
                 </div>
                 <div class="wf-step-auto"><i class="fas fa-paper-plane mr-1"></i> Auto: Kirim Resep &amp; Billing</div>
             </a>
@@ -330,6 +333,7 @@
                         </a>
                     </div>
                 </div>
+                <div class="mt-1 mb-1"><span class="badge badge-light border text-teal" style="font-size:9px;">FHIR: ServiceRequest &bull; DiagnosticReport &bull; MedicationDispense &bull; NutritionOrder</span></div>
                 <div class="wf-step-auto"><i class="fas fa-layer-group mr-1"></i> Auto: Potong Stok &amp; Tagih</div>
             </div>
 
@@ -343,6 +347,7 @@
                     <div class="font-weight-bold text-dark" style="font-size: 12.5px;">Kasir Terpadu</div>
                     <div class="text-muted mt-1" style="font-size: 11px; line-height: 1.35;">Gabungkan tagihan Poli + Obat + Lab + Resto dalam 1 bayar.</div>
                 </div>
+                <div class="mt-1"><span class="badge badge-light border text-teal" style="font-size:9.5px;">FHIR: ChargeItem</span></div>
                 <div class="wf-step-auto"><i class="fas fa-receipt mr-1"></i> Auto: Kuitansi &amp; Lunas</div>
             </a>
 
@@ -356,6 +361,7 @@
                     <div class="font-weight-bold text-dark" style="font-size: 12.5px;">Jurnal Double-Entry</div>
                     <div class="text-muted mt-1" style="font-size: 11px; line-height: 1.35;">Setiap pembayaran otomatis tercatat ke Debit/Kredit Buku Besar.</div>
                 </div>
+                <div class="mt-1"><span class="badge badge-light border text-teal" style="font-size:9.5px;">Basis Akrual &bull; Double-Entry</span></div>
                 <div class="wf-step-auto"><i class="fas fa-balance-scale mr-1"></i> Auto: JournalEngine COA</div>
             </a>
 
@@ -382,12 +388,13 @@
                         </a>
                     </div>
                 </div>
+                <div class="mt-1 mb-1"><span class="badge badge-light border text-teal" style="font-size:9.5px;">FHIR: Composition (Resume)</span></div>
                 <div class="wf-step-auto"><i class="fas fa-check-double mr-1"></i> Real-Time Siap Cetak</div>
             </div>
         </div>
 
         <!-- Jalur Mandiri / Non-Klinik -->
-        <div class="wf-alt-strip d-flex flex-wrap align-items-center justify-content-between" style="gap: 8px; font-size: 12px;">
+        <div class="wf-alt-strip d-flex flex-wrap align-items-center justify-content-between mb-2" style="gap: 8px; font-size: 12px;">
             <span class="font-weight-bold text-dark"><i class="fas fa-code-branch text-teal mr-1"></i> Jalur Usaha Mandiri (Tanpa Daftar Poli):</span>
             <div class="d-flex flex-wrap" style="gap: 6px;">
                 <a href="<?= base_url('apotek/penjualan') ?>" class="btn btn-outline-teal btn-xs font-weight-bold">
@@ -399,6 +406,18 @@
                 <a href="<?= base_url('procurement/po') ?>" class="btn btn-outline-teal btn-xs font-weight-bold">
                     <i class="fas fa-boxes mr-1"></i> Pengadaan Supplier (PO &rarr; GRN)
                 </a>
+            </div>
+        </div>
+
+        <!-- Dasar Regulasi Kemenkes & Standar RME -->
+        <div class="wf-alt-strip d-flex flex-wrap align-items-center justify-content-between" style="gap: 6px; font-size: 11px;">
+            <span class="font-weight-bold text-teal"><i class="fas fa-scale-balanced mr-1"></i> Kepatuhan Regulasi RME:</span>
+            <div class="d-flex flex-wrap align-items-center text-muted" style="gap: 10px;">
+                <span><strong class="text-dark">PMK 24/2022:</strong> RME Wajib &amp; Interoperabilitas SATUSEHAT</span>
+                <span>&bull;</span>
+                <span><strong class="text-dark">KMK 1423/2022:</strong> Variabel TTV, AVPU, Nyeri &amp; Risiko Jatuh</span>
+                <span>&bull;</span>
+                <span><strong class="text-dark">SEB 30 Jul 2026:</strong> No EMR, No Claim</span>
             </div>
         </div>
     </div>

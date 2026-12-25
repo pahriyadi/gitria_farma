@@ -2094,7 +2094,7 @@ class System extends BaseController
         $db = \Config\Database::connect('default');
         $isSuper = (session('role_name') === 'Super Admin' || session('role_name') === 'IT');
 
-        // Auto-seed log rilis v2.12.0, v2.13.0 & v2.14.0 secara otomatis setelah git pull / deploy
+        // Auto-seed log rilis v2.12.0, v2.13.0, v2.14.0 & v2.15.0 secara otomatis setelah git pull / deploy
         try {
             $hasV2120 = $db->table('system_updates')->where('version', 'v2.12.0')->countAllResults();
             if ($hasV2120 === 0 && class_exists(\App\Database\Seeds\UpdateV2120Seeder::class)) {
@@ -2112,6 +2112,12 @@ class System extends BaseController
             if ($hasV2140 === 0 && class_exists(\App\Database\Seeds\UpdateV2140Seeder::class)) {
                 ob_start();
                 \Config\Database::seeder()->call(\App\Database\Seeds\UpdateV2140Seeder::class);
+                ob_end_clean();
+            }
+            $hasV2150 = $db->table('system_updates')->where('version', 'v2.15.0')->countAllResults();
+            if ($hasV2150 === 0 && class_exists(\App\Database\Seeds\UpdateV2150Seeder::class)) {
+                ob_start();
+                \Config\Database::seeder()->call(\App\Database\Seeds\UpdateV2150Seeder::class);
                 ob_end_clean();
             }
         } catch (\Throwable $e) {

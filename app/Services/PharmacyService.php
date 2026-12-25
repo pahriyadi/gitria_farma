@@ -15,7 +15,7 @@ class PharmacyService
         $this->journalEngine = new JournalEngine();
     }
 
-    public function processPrescription($prescriptionId, $dispenseDetails)
+    public function processPrescription($prescriptionId, $dispenseDetails, array $telaahChecklist = [])
     {
         // $dispenseDetails is an array: [medicine_id => ['action' => 'internal'|'beli_luar'|'cancel', 'batch_id' => X, 'qty' => Y, 'discount' => Z]]
         if (empty($dispenseDetails) || !is_array($dispenseDetails)) {
@@ -248,6 +248,9 @@ class PharmacyService
             $prescFinalUpdate = ['status' => 'completed'];
             if ($this->db->fieldExists('dispensed_at', 'prescriptions')) {
                 $prescFinalUpdate['dispensed_at'] = date('Y-m-d H:i:s');
+            }
+            if (!empty($telaahChecklist) && $this->db->fieldExists('telaah_checklist', 'prescriptions')) {
+                $prescFinalUpdate['telaah_checklist'] = json_encode($telaahChecklist);
             }
             $this->db->table('prescriptions')->where('id', $prescriptionId)->update($prescFinalUpdate);
 

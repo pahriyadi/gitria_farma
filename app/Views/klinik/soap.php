@@ -478,11 +478,11 @@
         z-index: 1085 !important;
     }
     #prescription-table thead th {
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.4px;
-        padding: 6px 8px;
+        letter-spacing: 0.2px;
+        padding: 6px 6px;
         vertical-align: middle;
         white-space: nowrap;
     }
@@ -529,7 +529,7 @@
     }
 
     #prescription-table .macos-select-wrapper {
-        min-width: 180px;
+        min-width: 0;
         width: 100%;
     }
     #prescription-table .macos-select-trigger {
@@ -940,7 +940,19 @@
                                              <?php endif; ?>
                                              <span class="text-muted ml-1" style="font-size: 9.5px;"><?= esc($v->no_rm) ?></span>
                                          </div>
-                                         <div>
+                                         <div class="d-flex align-items-center" style="gap: 3px;">
+                                             <?php
+                                                 $visitStartStr = (!empty($v->visit_date) ? $v->visit_date : date('Y-m-d')) . ' ' . (!empty($v->visit_time) ? $v->visit_time : '08:00:00');
+                                                 if (!empty($v->created_at)) {
+                                                     $visitStartStr = $v->created_at;
+                                                 }
+                                                 $elapsedHours = max(0, (int)floor((time() - strtotime($visitStartStr)) / 3600));
+                                             ?>
+                                             <?php if ($elapsedHours >= 24): ?>
+                                                 <span class="badge badge-danger py-0 px-1" style="font-size: 8.5px;" title="Batas waktu input RME 1x24 jam terlampaui (SE RS 8399/2026)"><i class="fas fa-clock mr-0.5"></i>&gt;24j</span>
+                                             <?php elseif ($elapsedHours >= 18): ?>
+                                                 <span class="badge badge-warning text-dark py-0 px-1" style="font-size: 8.5px;" title="Mendekati batas input RME 1x24 jam"><i class="fas fa-clock mr-0.5"></i><?= $elapsedHours ?>j</span>
+                                             <?php endif; ?>
                                              <?php if ($hasTriage): ?>
                                                  <span class="badge badge-success py-0 px-1" style="font-size: 8.5px;"><i class="fas fa-check mr-1"></i>TTV Ok</span>
                                              <?php else: ?>
@@ -1032,6 +1044,15 @@
                         <button type="button" class="btn btn-xs btn-outline-warning text-dark font-weight-bold" id="btn-header-call-ttv" title="Panggil ke ruang TTV perawat">
                             <i class="fas fa-heartbeat mr-1"></i> TTV
                         </button>
+                        <button type="button" class="btn btn-xs btn-outline-primary font-weight-bold" id="btn-open-soap-order-lab" title="Order Pemeriksaan Laboratorium untuk Pasien Ini">
+                            <i class="fas fa-vials mr-1"></i> Order Lab
+                        </button>
+                        <button type="button" class="btn btn-xs btn-outline-success font-weight-bold" id="btn-open-soap-consent" title="Edukasi &amp; Persetujuan Tindakan Medis (Informed Consent)">
+                            <i class="fas fa-file-signature mr-1"></i> Consent
+                        </button>
+                        <a href="<?= base_url('resto/pos') ?>" target="_blank" class="btn btn-xs btn-outline-info font-weight-bold" title="Order Diet / Gizi Pasien ke Dapur (NutritionOrder)">
+                            <i class="fas fa-utensils mr-1"></i> Gizi
+                        </a>
                         <button type="button" class="btn btn-xs btn-outline-secondary font-weight-bold" id="btn-toggle-expand-soap" title="Perluas / Normal Area Kerja SOAP">
                             <i class="fas fa-expand-alt mr-1"></i> <span>Perluas</span>
                         </button>
@@ -1053,6 +1074,14 @@
                         <span>BB/TB: <strong class="text-dark" id="live-o-bbtb">-</strong></span>
                         <span class="text-muted">&bull;</span>
                         <span>IMT: <strong class="text-dark" id="live-o-imt">-</strong></span>
+                        <span class="text-muted">&bull;</span>
+                        <span>SpO2: <strong class="text-dark" id="live-o-spo2">-</strong> <small class="text-muted">%</small></span>
+                        <span class="text-muted">&bull;</span>
+                        <span>AVPU: <strong class="text-dark" id="live-o-avpu">-</strong></span>
+                        <span class="text-muted">&bull;</span>
+                        <span>Nyeri: <strong class="text-dark" id="live-o-pain">-</strong></span>
+                        <span class="text-muted">&bull;</span>
+                        <span>Jatuh: <strong class="text-dark" id="live-o-fall">-</strong></span>
                     </div>
                     <div class="d-flex align-items-center no-compact ml-auto" style="gap: 4px;">
                         <button type="button" class="btn btn-xs btn-outline-secondary font-weight-bold" id="btn-copy-nurse-o" title="Salin TTV ke Catatan Fisik (O)">
@@ -1119,6 +1148,9 @@
                                 </button>
                             </div>
                         </div>
+
+                        <!-- Strip Ringkas Order/Hasil Lab & Nilai Kritis + Status Informed Consent -->
+                        <div id="soap-lab-consent-strip" class="px-2.5 py-1.5 mb-2 rounded" style="display: none; background: rgba(255, 254, 251, 0.28); border: 1px solid rgba(13, 148, 136, 0.30); font-size: 11.5px;"></div>
 
                         <!-- Inline Quick Clinical Presets Strip -->
                         <?php if (!empty($clinicalTemplates)): ?>
@@ -1303,10 +1335,10 @@
                                     <table class="table mb-0" id="prescription-table">
                                         <thead>
                                             <tr>
-                                                <th style="width: 46%;">Nama Obat &amp; Satuan (Stok Apotek)</th>
-                                                <th style="width: 10%;" class="text-center">Qty</th>
+                                                <th style="width: 44%;">Nama Obat &amp; Satuan (Stok Apotek)</th>
+                                                <th style="width: 9%;" class="text-center">Qty</th>
                                                 <th style="width: 36%;">Aturan Pakai (Signa)</th>
-                                                <th style="width: 8%;" class="text-center">Kontrol</th>
+                                                <th style="width: 11%;" class="text-center">Kontrol</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -1437,12 +1469,18 @@
                             </div>
                         </div>
 
-                        <!-- ZONE E: Single-Row Balanced Submit Bar -->
-                        <div class="sticky-submit-bar mt-1 no-compact">
-                            <div>
-                                <span class="text-xs text-muted">
-                                    <i class="fas fa-check-double text-teal mr-1"></i> Pastikan data klinis S, O, A, P &amp; resep terisi dengan benar.
-                                </span>
+                        <!-- ZONE E: Single-Row Balanced Submit Bar with Disposition -->
+                        <div class="sticky-submit-bar mt-1 no-compact flex-wrap" style="gap: 8px;">
+                            <div class="d-flex flex-wrap align-items-center" style="gap: 6px;">
+                                <label class="mb-0 text-xs font-weight-bold text-teal" for="doc-disposition"><i class="fas fa-route mr-1"></i>Tindak Lanjut:</label>
+                                <select name="disposition" id="doc-disposition" data-native="true" class="form-control form-control-sm no-select2 font-weight-bold" style="width: auto; min-width: 145px; height: 30px; font-size: 11.5px;">
+                                    <option value="Pulang">Pulang</option>
+                                    <option value="Kontrol Ulang">Kontrol Ulang</option>
+                                    <option value="Rujuk">Rujuk Fasilitas Lain</option>
+                                    <option value="Observasi / Rawat Inap">Observasi / Rawat Inap</option>
+                                </select>
+                                <input type="date" name="follow_up_date" id="doc-follow-up-date" class="form-control form-control-sm" style="width: 138px; height: 30px; font-size: 11.5px; display: none;" title="Tanggal Kontrol Ulang">
+                                <input type="text" name="referral_note" id="doc-referral-note" class="form-control form-control-sm" style="width: 170px; height: 30px; font-size: 11.5px; display: none;" placeholder="Tujuan rujukan / catatan...">
                             </div>
                             <button type="submit" class="btn btn-teal btn-sm font-weight-bold px-4 shadow-sm" id="btn-submit-soap">
                                 <i class="fas fa-check-circle mr-1"></i> Simpan SOAP &amp; Arahkan ke Kasir / Farmasi
@@ -1513,6 +1551,39 @@
                                 <label class="text-xs font-weight-bold text-dark">Laju Pernapasan (x/mnt)</label>
                                 <input type="number" name="respiration" id="tr-resp" class="form-control form-control-sm" placeholder="18">
                             </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-3 form-group">
+                                <label class="text-xs font-weight-bold text-dark">Saturasi O2 / SpO2 (%)</label>
+                                <input type="number" min="50" max="100" name="spo2" id="tr-spo2" class="form-control form-control-sm" placeholder="98">
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label class="text-xs font-weight-bold text-dark">Kesadaran (AVPU - KMK 1423)</label>
+                                <select name="consciousness" id="tr-consciousness" data-native="true" class="form-control form-control-sm no-select2">
+                                    <option value="Alert">A - Alert (Sadar Penuh)</option>
+                                    <option value="Verbal">V - Verbal (Respon Suara)</option>
+                                    <option value="Pain">P - Pain (Respon Nyeri)</option>
+                                    <option value="Unresponsive">U - Unresponsive</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label class="text-xs font-weight-bold text-dark">Skala Nyeri (0 - 10)</label>
+                                <input type="number" min="0" max="10" name="pain_scale" id="tr-pain" class="form-control form-control-sm" placeholder="0" value="0">
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label class="text-xs font-weight-bold text-dark">Risiko Jatuh (KMK 1423)</label>
+                                <select name="fall_risk" id="tr-fall-risk" data-native="true" class="form-control form-control-sm no-select2">
+                                    <option value="Tidak Berisiko">Tidak Berisiko</option>
+                                    <option value="Risiko Rendah">Risiko Rendah</option>
+                                    <option value="Risiko Tinggi">Risiko Tinggi</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-2">
+                            <label class="text-xs font-weight-bold text-dark">Riwayat Alergi Obat / Makanan (KMK 1423/2022)</label>
+                            <input type="text" name="patient_allergies" id="tr-allergies" class="form-control form-control-sm" placeholder="Contoh: Amoxicillin, Udang (kosongkan atau isi Tidak Ada jika nihil)">
                         </div>
 
                         <div class="form-group mb-3">
@@ -1863,8 +1934,12 @@
                 if (!mr.icd10_code) $('#input-icd10-desc').val('');
                 $('#input-icd9-code').val(mr.icd9_code || '').trigger('change');
                 if (!mr.icd9_code) $('#input-icd9-desc').val('');
+                $('#doc-disposition').val(mr.disposition || 'Pulang').trigger('change');
+                $('#doc-follow-up-date').val(mr.follow_up_date || '');
+                $('#doc-referral-note').val(mr.referral_note || '');
             } else {
-                $('#doc-subjective, #doc-objective, #doc-assessment, #doc-plan, #input-icd10-code, #input-icd10-desc, #input-icd9-code, #input-icd9-desc').val('');
+                $('#doc-subjective, #doc-objective, #doc-assessment, #doc-plan, #input-icd10-code, #input-icd10-desc, #input-icd9-code, #input-icd9-desc, #doc-follow-up-date, #doc-referral-note').val('');
+                $('#doc-disposition').val('Pulang').trigger('change');
                 if (triageFallback && typeof window.updateLiveSoapPanelsFromTriage === 'function') {
                     window.updateLiveSoapPanelsFromTriage(triageFallback);
                 }
@@ -1922,7 +1997,37 @@
                 $('#soap-revision-alert').hide();
                 $('#btn-submit-soap').html('<i class="fas fa-check-circle mr-1"></i> Simpan SOAP &amp; Arahkan ke Kasir / Farmasi');
             }
+
+            // Render Order/Hasil Lab (termasuk Nilai Kritis) & Status Informed Consent
+            renderSoapLabAndConsentStrip(draft ? draft.lab_results : [], draft ? draft.consents : []);
         };
+
+        function renderSoapLabAndConsentStrip(labs, consents) {
+            const $strip = $('#soap-lab-consent-strip');
+            const parts = [];
+            if (Array.isArray(labs) && labs.length > 0) {
+                const labHtml = labs.slice(0, 4).map(function(l) {
+                    const isReq = (l.order_status === 'requested');
+                    const isCrit = (l.status === 'critical');
+                    const cls = isCrit ? 'badge-danger' : (isReq ? 'badge-info' : (l.status === 'normal' ? 'badge-success' : 'badge-warning text-dark'));
+                    const valText = isReq ? 'Menunggu Hasil' : ((l.result_value || '-') + ' ' + (l.unit || ''));
+                    const critTag = isCrit ? ' [KRITIS!]' : '';
+                    return `<span class="badge ${cls} mr-1">${l.test_type}: ${valText}${critTag}</span>`;
+                }).join('');
+                parts.push(`<span><i class="fas fa-vials text-teal mr-1"></i><strong>Lab:</strong> ${labHtml}</span>`);
+            }
+            if (Array.isArray(consents) && consents.length > 0) {
+                const c = consents[0];
+                const cLabel = (c.consent_type === 'refuse') ? 'Menolak' : 'Setuju';
+                const cCls = (c.consent_type === 'refuse') ? 'badge-danger' : 'badge-success';
+                parts.push(`<span><i class="fas fa-file-signature text-teal mr-1"></i><strong>Consent:</strong> <span class="badge ${cCls}">${cLabel} (${c.procedure_name || 'Tindakan'})</span> <a href="<?= base_url('klinik/cetak-informed-consent') ?>/${c.id}" target="_blank" class="ml-1 text-teal font-weight-bold"><i class="fas fa-print"></i> Cetak</a></span>`);
+            }
+            if (parts.length > 0) {
+                $strip.html('<div class="d-flex flex-wrap align-items-center justify-content-between" style="gap: 6px;">' + parts.join('') + '</div>').show();
+            } else {
+                $strip.hide().empty();
+            }
+        }
 
         // Nav Tab Switchers
         $('#tab-btn-soap').click(function() {
@@ -2119,8 +2224,16 @@
             const resp = $('#tr-resp').val() || $('#live-o-resp').text();
             const w = $('#tr-weight').val();
             const h = $('#tr-height').val();
+            const spo2 = $('#tr-spo2').val() || $('#live-o-spo2').text();
+            const avpu = $('#tr-consciousness').val() || $('#live-o-avpu').text();
+            const pain = $('#tr-pain').val();
+            const fall = $('#tr-fall-risk').val();
 
             let text = `TTV: TD ${bp || '-'} mmHg, Suhu ${temp || '-'} °C, Nadi ${pulse || '-'} bpm, Nafas ${resp || '-'} x/mnt`;
+            if (spo2 && spo2 !== '-') text += `, SpO2 ${spo2}%`;
+            if (avpu && avpu !== '-') text += `, Kesadaran ${avpu}`;
+            if (pain !== undefined && pain !== '') text += `, Skala Nyeri ${pain}/10`;
+            if (fall) text += `, Risiko Jatuh: ${fall}`;
             if (w || h) text += `, BB ${w || '-'} kg / TB ${h || '-'} cm`;
             
             const existing = $('#doc-objective').val();
@@ -2318,12 +2431,21 @@
                 $('#tr-temp').val(tr.temperature || '');
                 $('#tr-pulse').val(tr.pulse || '');
                 $('#tr-resp').val(tr.respiration || '');
+                $('#tr-spo2').val(tr.spo2 || '');
+                $('#tr-consciousness').val(tr.consciousness || 'Alert');
+                $('#tr-pain').val(tr.pain_scale !== undefined && tr.pain_scale !== null ? tr.pain_scale : 0);
+                $('#tr-fall-risk').val(tr.fall_risk || 'Tidak Berisiko');
+                $('#tr-allergies').val($item.data('allergies') || tr.patient_allergies || '');
                 $('#tr-complaints').val(tr.complaints || '');
                 $('#tr-anamnesis').val(tr.anamnesis || '');
 
                 updateLiveSoapPanelsFromTriage(tr);
             } else {
-                $('#tr-bp, #tr-weight, #tr-height, #tr-temp, #tr-pulse, #tr-resp, #tr-complaints, #tr-anamnesis').val('');
+                $('#tr-bp, #tr-weight, #tr-height, #tr-temp, #tr-pulse, #tr-resp, #tr-spo2, #tr-complaints, #tr-anamnesis').val('');
+                $('#tr-consciousness').val('Alert');
+                $('#tr-pain').val(0);
+                $('#tr-fall-risk').val('Tidak Berisiko');
+                $('#tr-allergies').val($item.data('allergies') || '');
                 resetLiveSoapPanels();
             }
 
@@ -2589,6 +2711,10 @@
             $('#live-o-temp').text(tr.temperature || '-');
             $('#live-o-pulse').text(tr.pulse || '-');
             $('#live-o-resp').text(tr.respiration || '-');
+            $('#live-o-spo2').text(tr.spo2 || '-');
+            $('#live-o-avpu').text(tr.consciousness || 'Alert');
+            $('#live-o-pain').text((tr.pain_scale !== undefined && tr.pain_scale !== null && tr.pain_scale !== '') ? (tr.pain_scale + '/10') : '-');
+            $('#live-o-fall').text(tr.fall_risk || 'Tidak Berisiko');
 
             let bbtbStr = '-';
             let imtStr = '-';
@@ -2623,7 +2749,7 @@
 
         function resetLiveSoapPanels() {
             $('#live-s-complaints, #live-s-anamnesis').text('-');
-            $('#live-o-bp, #live-o-temp, #live-o-pulse, #live-o-resp, #live-o-bbtb, #live-o-imt').text('-');
+            $('#live-o-bp, #live-o-temp, #live-o-pulse, #live-o-resp, #live-o-bbtb, #live-o-imt, #live-o-spo2, #live-o-avpu, #live-o-pain, #live-o-fall').text('-');
         }
 
         // Form Triage AJAX Submit
@@ -2646,6 +2772,11 @@
                 temperature: $('#tr-temp').val(),
                 pulse: $('#tr-pulse').val(),
                 respiration: $('#tr-resp').val(),
+                spo2: $('#tr-spo2').val(),
+                consciousness: $('#tr-consciousness').val(),
+                pain_scale: $('#tr-pain').val(),
+                fall_risk: $('#tr-fall-risk').val(),
+                patient_allergies: $('#tr-allergies').val(),
                 complaints: $('#tr-complaints').val(),
                 anamnesis: $('#tr-anamnesis').val(),
                 nurse_notes: ''
@@ -2686,7 +2817,7 @@
             });
         }
 
-        $('#tr-bp, #tr-weight, #tr-height, #tr-temp, #tr-pulse, #tr-resp, #tr-complaints, #tr-anamnesis').on('input change keyup', function() {
+        $('#tr-bp, #tr-weight, #tr-height, #tr-temp, #tr-pulse, #tr-resp, #tr-spo2, #tr-consciousness, #tr-pain, #tr-fall-risk, #tr-allergies, #tr-complaints, #tr-anamnesis').on('input change keyup', function() {
             const immediateData = {
                 blood_pressure: $('#tr-bp').val(),
                 weight: $('#tr-weight').val(),
@@ -2694,6 +2825,10 @@
                 temperature: $('#tr-temp').val(),
                 pulse: $('#tr-pulse').val(),
                 respiration: $('#tr-resp').val(),
+                spo2: $('#tr-spo2').val(),
+                consciousness: $('#tr-consciousness').val(),
+                pain_scale: $('#tr-pain').val(),
+                fall_risk: $('#tr-fall-risk').val(),
                 complaints: $('#tr-complaints').val(),
                 anamnesis: $('#tr-anamnesis').val()
             };
@@ -3502,6 +3637,308 @@
             setTimeout(resizeCanvas, 200);
             $(window).on('resize', resizeCanvas);
         })();
+
+        // =========================================================================
+        // ORDER LAB & INFORMED CONSENT LANGSUNG DARI SOAP DOKTER (SIMRS KHANZA)
+        // =========================================================================
+        $('#btn-open-soap-order-lab').on('click', function() {
+            const visitId = $('.input-visit-id').val();
+            if (!visitId) { alert('Pilih pasien terlebih dahulu.'); return; }
+            $('#soap-lab-visit-id').val(visitId);
+            $('#soap-lab-patient-label').text($('#lbl-patient').text() + ' (' + $('#lbl-rm').text() + ')');
+            $('#soap-lab-notes').val('');
+            $('#modalSoapOrderLab').modal('show');
+        });
+
+        $('#btn-confirm-soap-order-lab').on('click', function() {
+            const visitId = $('#soap-lab-visit-id').val();
+            const testId = $('#soap-lab-test-id').val();
+            const notes = $('#soap-lab-notes').val();
+            if (!testId) { alert('Pilih jenis pemeriksaan laboratorium terlebih dahulu.'); return; }
+            const $btn = $(this);
+            const orig = $btn.html();
+            $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Mengirim...');
+            $.ajax({
+                url: '<?= base_url('klinik/order-lab-ajax') ?>',
+                type: 'POST',
+                data: {
+                    '<?= csrf_token() ?>': $('input[name="<?= csrf_token() ?>"]').first().val(),
+                    visit_id: visitId,
+                    lab_test_id: testId,
+                    notes: notes
+                },
+                dataType: 'json',
+                success: function(res) {
+                    if (res && res.csrf_hash) $('input[name="<?= csrf_token() ?>"]').val(res.csrf_hash);
+                    if (res && res.status === 'success') {
+                        $('#modalSoapOrderLab').modal('hide');
+                        if (!window.soapDraftsData[visitId]) window.soapDraftsData[visitId] = {};
+                        window.soapDraftsData[visitId].lab_results = res.lab_results || [];
+                        renderSoapLabAndConsentStrip(res.lab_results || [], window.soapDraftsData[visitId].consents || []);
+                        if (typeof toastr !== 'undefined') toastr.success(res.message);
+                    } else {
+                        alert((res && res.message) ? res.message : 'Gagal mengirim order lab.');
+                    }
+                },
+                error: function(xhr) {
+                    alert((xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Gagal menghubungi server.');
+                },
+                complete: function() { $btn.prop('disabled', false).html(orig); }
+            });
+        });
+
+        // Toggle follow-up date & referral note based on Tindak Lanjut (disposition)
+        $('#doc-disposition').on('change', function() {
+            const val = $(this).val();
+            $('#doc-follow-up-date').toggle(val === 'Kontrol Ulang');
+            $('#doc-referral-note').toggle(val === 'Rujuk' || val === 'Observasi / Rawat Inap');
+        });
+
+        // Reusable mini signature pad helper for Informed Consent modal
+        function initConsentSigPad(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return null;
+            const ctx = canvas.getContext('2d');
+            let drawing = false;
+            let hasInk = false;
+
+            function getPos(e) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const src = e.touches && e.touches.length ? e.touches[0] : e;
+                return { x: (src.clientX - rect.left) * scaleX, y: (src.clientY - rect.top) * scaleY };
+            }
+
+            function start(e) {
+                drawing = true;
+                hasInk = true;
+                const p = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                e.preventDefault();
+            }
+            function move(e) {
+                if (!drawing) return;
+                const p = getPos(e);
+                ctx.lineWidth = 2.2;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+                e.preventDefault();
+            }
+            function end() { drawing = false; }
+
+            canvas.addEventListener('pointerdown', start);
+            canvas.addEventListener('pointermove', move);
+            window.addEventListener('pointerup', end);
+            canvas.addEventListener('touchstart', start, { passive: false });
+            canvas.addEventListener('touchmove', move, { passive: false });
+            canvas.addEventListener('touchend', end);
+
+            return {
+                clear: function() { ctx.clearRect(0, 0, canvas.width, canvas.height); hasInk = false; },
+                toDataURL: function() { return hasInk ? canvas.toDataURL('image/png') : ''; }
+            };
+        }
+
+        const patientSigPad = initConsentSigPad('consent-patient-sig-canvas');
+        const doctorSigPad  = initConsentSigPad('consent-doctor-sig-canvas');
+        $('#btn-clear-consent-patient-sig').on('click', function() { if (patientSigPad) patientSigPad.clear(); });
+        $('#btn-clear-consent-doctor-sig').on('click', function() { if (doctorSigPad) doctorSigPad.clear(); });
+
+        $('#btn-open-soap-consent').on('click', function() {
+            const $active = $('.visit-item.active');
+            const visitId = $('.input-visit-id').val();
+            const patientId = $active.data('patientid') || '';
+            if (!visitId || !patientId) { alert('Pilih pasien terlebih dahulu.'); return; }
+            $('#consent-visit-id').val(visitId);
+            $('#consent-patient-id').val(patientId);
+            $('#consent-patient-label').text($('#lbl-patient').text() + ' (' + $('#lbl-rm').text() + ')');
+            $('#consent-diagnosis').val($('#doc-assessment').val() || '');
+            $('#consent-authorized-name').val($('#lbl-patient').text().trim());
+            if (patientSigPad) patientSigPad.clear();
+            if (doctorSigPad) doctorSigPad.clear();
+            $('#modalSoapConsent').modal('show');
+        });
+
+        $('#btn-confirm-soap-consent').on('click', function() {
+            const visitId = $('#consent-visit-id').val();
+            const procName = $('#consent-procedure-name').val().trim();
+            const authName = $('#consent-authorized-name').val().trim();
+            if (!procName || !authName) {
+                alert('Mohon isi Nama Tindakan Medis dan Nama Penerima Informasi / Pasien.');
+                return;
+            }
+            const $btn = $(this);
+            const orig = $btn.html();
+            $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...');
+            $.ajax({
+                url: '<?= base_url('klinik/save-informed-consent') ?>',
+                type: 'POST',
+                data: {
+                    '<?= csrf_token() ?>': $('input[name="<?= csrf_token() ?>"]').first().val(),
+                    patient_id: $('#consent-patient-id').val(),
+                    visit_id: visitId,
+                    procedure_name: procName,
+                    diagnosis: $('#consent-diagnosis').val(),
+                    indication: $('#consent-indication').val(),
+                    prognosis: $('#consent-prognosis').val() || 'Baik (Dubia ad Bonam)',
+                    risks_complications: $('#consent-risks').val(),
+                    consent_type: $('#consent-type').val(),
+                    authorized_person_name: authName,
+                    authorized_person_relation: $('#consent-relation').val(),
+                    authorized_person_signature: patientSigPad ? patientSigPad.toDataURL() : '',
+                    doctor_signature: doctorSigPad ? doctorSigPad.toDataURL() : '',
+                    witness_name: $('#consent-witness').val(),
+                    notes: $('#consent-notes').val()
+                },
+                dataType: 'json',
+                success: function(res) {
+                    if (res && res.status === 'success') {
+                        $('#modalSoapConsent').modal('hide');
+                        if (!window.soapDraftsData[visitId]) window.soapDraftsData[visitId] = {};
+                        const cArr = window.soapDraftsData[visitId].consents || [];
+                        cArr.unshift({ id: res.id, procedure_name: procName, consent_type: $('#consent-type').val() });
+                        window.soapDraftsData[visitId].consents = cArr;
+                        renderSoapLabAndConsentStrip(window.soapDraftsData[visitId].lab_results || [], cArr);
+                        if (typeof toastr !== 'undefined') toastr.success(res.message);
+                    } else {
+                        alert((res && res.message) ? res.message : 'Gagal menyimpan Informed Consent.');
+                    }
+                },
+                error: function() { alert('Terjadi kesalahan saat menyimpan Informed Consent.'); },
+                complete: function() { $btn.prop('disabled', false).html(orig); }
+            });
+        });
     });
 </script>
+
+<!-- Modal Order Lab dari SOAP Dokter -->
+<div class="modal fade" id="modalSoapOrderLab" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius: 14px;">
+            <div class="modal-header py-2 border-bottom">
+                <h6 class="modal-title font-weight-bold mb-0"><i class="fas fa-vials text-teal mr-1"></i> Order Pemeriksaan Laboratorium</h6>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body p-3">
+                <input type="hidden" id="soap-lab-visit-id">
+                <div class="mb-2 text-xs">Pasien: <strong id="soap-lab-patient-label" class="text-teal">-</strong></div>
+                <div class="form-group mb-2">
+                    <label class="text-xs font-weight-bold">Jenis Pemeriksaan Lab <span class="text-danger">*</span></label>
+                    <select id="soap-lab-test-id" data-native="true" class="form-control form-control-sm no-select2">
+                        <option value="">-- Pilih Tes Lab --</option>
+                        <?php foreach (($labTests ?? []) as $lt): ?>
+                            <option value="<?= $lt->id ?>"><?= esc($lt->name) ?> (<?= esc($lt->category ?? 'Lab') ?> - Rp <?= number_format((float)$lt->price, 0, ',', '.') ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group mb-0">
+                    <label class="text-xs font-weight-bold">Catatan Klinis / Indikasi</label>
+                    <input type="text" id="soap-lab-notes" class="form-control form-control-sm" placeholder="Contoh: Cek darah rutin / curiga infeksi...">
+                </div>
+            </div>
+            <div class="modal-footer py-2 border-top d-flex justify-content-between">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-dismiss="modal">Batal</button>
+                <button type="button" id="btn-confirm-soap-order-lab" class="btn btn-sm btn-teal font-weight-bold"><i class="fas fa-paper-plane mr-1"></i> Kirim Order ke Lab</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edukasi & Persetujuan Tindakan (Informed Consent) -->
+<div class="modal fade" id="modalSoapConsent" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius: 14px;">
+            <div class="modal-header py-2 border-bottom">
+                <h6 class="modal-title font-weight-bold mb-0"><i class="fas fa-file-signature text-teal mr-1"></i> Edukasi &amp; Persetujuan Tindakan Medis (Informed Consent)</h6>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body p-3">
+                <input type="hidden" id="consent-visit-id">
+                <input type="hidden" id="consent-patient-id">
+                <div class="mb-2 text-xs">Pasien: <strong id="consent-patient-label" class="text-teal">-</strong></div>
+                <div class="form-row">
+                    <div class="col-md-6 form-group mb-2">
+                        <label class="text-xs font-weight-bold">Nama Tindakan Medis <span class="text-danger">*</span></label>
+                        <input type="text" id="consent-procedure-name" class="form-control form-control-sm" placeholder="Contoh: Pemasangan Infus / Hecting / Ekstraksi Gigi">
+                    </div>
+                    <div class="col-md-6 form-group mb-2">
+                        <label class="text-xs font-weight-bold">Diagnosa / Indikasi</label>
+                        <input type="text" id="consent-diagnosis" class="form-control form-control-sm" placeholder="Diagnosa kerja...">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="col-md-4 form-group mb-2">
+                        <label class="text-xs font-weight-bold">Keputusan Pasien / Keluarga</label>
+                        <select id="consent-type" data-native="true" class="form-control form-control-sm no-select2">
+                            <option value="agree">SETUJU Dilakukan Tindakan</option>
+                            <option value="refuse">MENOLAK Tindakan</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 form-group mb-2">
+                        <label class="text-xs font-weight-bold">Penerima Informasi / Penyetuju <span class="text-danger">*</span></label>
+                        <input type="text" id="consent-authorized-name" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-4 form-group mb-2">
+                        <label class="text-xs font-weight-bold">Hubungan dengan Pasien</label>
+                        <select id="consent-relation" data-native="true" class="form-control form-control-sm no-select2">
+                            <option value="Diri Sendiri">Diri Sendiri</option>
+                            <option value="Suami / Istri">Suami / Istri</option>
+                            <option value="Orang Tua / Anak">Orang Tua / Anak</option>
+                            <option value="Wali / Keluarga">Wali / Keluarga</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row mb-2">
+                    <div class="col-md-6 form-group mb-2">
+                        <label class="text-xs font-weight-bold">Indikasi Tindakan</label>
+                        <input type="text" id="consent-indication" class="form-control form-control-sm" placeholder="Dasar medis dilakukannya tindakan...">
+                    </div>
+                    <div class="col-md-6 form-group mb-2">
+                        <label class="text-xs font-weight-bold">Prognosis</label>
+                        <input type="text" id="consent-prognosis" class="form-control form-control-sm" value="Baik (Dubia ad Bonam)">
+                    </div>
+                </div>
+                <div class="form-row mb-2">
+                    <div class="col-md-6 form-group mb-0">
+                        <label class="text-xs font-weight-bold">Risiko / Komplikasi yang Dijelaskan</label>
+                        <input type="text" id="consent-risks" class="form-control form-control-sm" placeholder="Perdarahan ringan, nyeri lokal, reaksi alergi...">
+                    </div>
+                    <div class="col-md-3 form-group mb-0">
+                        <label class="text-xs font-weight-bold">Saksi (Perawat / Keluarga)</label>
+                        <input type="text" id="consent-witness" class="form-control form-control-sm" placeholder="Nama saksi">
+                    </div>
+                    <div class="col-md-3 form-group mb-0">
+                        <label class="text-xs font-weight-bold">Catatan Tambahan</label>
+                        <input type="text" id="consent-notes" class="form-control form-control-sm" placeholder="Opsional">
+                    </div>
+                </div>
+                <div class="form-row pt-2 border-top">
+                    <div class="col-md-6 mb-2 mb-md-0">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="text-xs font-weight-bold mb-0"><i class="fas fa-signature text-teal mr-1"></i> Tanda Tangan Pasien / Keluarga</label>
+                            <button type="button" id="btn-clear-consent-patient-sig" class="btn btn-xs btn-outline-secondary py-0 px-2">Hapus</button>
+                        </div>
+                        <canvas id="consent-patient-sig-canvas" width="380" height="110" style="width:100%; height:110px; background:#fffefb; border:1px dashed rgba(13,148,136,0.55); border-radius:8px; touch-action:none; cursor:crosshair;"></canvas>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="text-xs font-weight-bold mb-0"><i class="fas fa-user-doctor text-teal mr-1"></i> Tanda Tangan Dokter / PPA</label>
+                            <button type="button" id="btn-clear-consent-doctor-sig" class="btn btn-xs btn-outline-secondary py-0 px-2">Hapus</button>
+                        </div>
+                        <canvas id="consent-doctor-sig-canvas" width="380" height="110" style="width:100%; height:110px; background:#fffefb; border:1px dashed rgba(13,148,136,0.55); border-radius:8px; touch-action:none; cursor:crosshair;"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2 border-top d-flex justify-content-between">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-dismiss="modal">Batal</button>
+                <button type="button" id="btn-confirm-soap-consent" class="btn btn-sm btn-teal font-weight-bold"><i class="fas fa-save mr-1"></i> Simpan &amp; Catat Persetujuan</button>
+            </div>
+        </div>
+    </div>
+</div>
 <?= $this->endSection() ?>

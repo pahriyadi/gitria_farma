@@ -733,12 +733,15 @@ class Klinik extends BaseController
     {
         $db = \Config\Database::connect('default');
         $this->ensurePrescriptionSchema($db);
+        $this->ensureClinicalEnhancementSchema($db);
 
         if (strtolower($this->request->getMethod()) === 'post') {
             $action = $this->request->getPost('action');
             $visitId = $this->request->getPost('visit_id');
 
             if ($action === 'save_triage') {
+                $spo2Post = $this->request->getPost('spo2');
+                $painPost = $this->request->getPost('pain_scale');
                 $triageData = [
                     'weight'         => $this->request->getPost('weight'),
                     'height'         => $this->request->getPost('height'),
@@ -746,6 +749,10 @@ class Klinik extends BaseController
                     'temperature'    => $this->request->getPost('temperature'),
                     'pulse'          => $this->request->getPost('pulse'),
                     'respiration'    => $this->request->getPost('respiration'),
+                    'spo2'           => ($spo2Post !== null && $spo2Post !== '') ? (int)$spo2Post : null,
+                    'consciousness'  => trim((string)$this->request->getPost('consciousness')) ?: 'Alert',
+                    'pain_scale'     => ($painPost !== null && $painPost !== '') ? max(0, min(10, (int)$painPost)) : 0,
+                    'fall_risk'      => trim((string)$this->request->getPost('fall_risk')) ?: 'Tidak Berisiko',
                     'complaints'     => $this->request->getPost('complaints'),
                     'anamnesis'      => $this->request->getPost('anamnesis'),
                     'nurse_notes'    => $this->request->getPost('nurse_notes')
@@ -758,6 +765,18 @@ class Klinik extends BaseController
                 } else {
                     $triageData['visit_id'] = $visitId;
                     $db->table('triage_records')->insert($triageData);
+                }
+
+                // Sync patient allergies if submitted from Triage KMK 1423/2022 form
+                $allergiesInput = $this->request->getPost('patient_allergies');
+                if ($allergiesInput !== null) {
+                    $vRow = $db->table('patient_visits')->select('patient_id')->where('id', $visitId)->get()->getRow();
+                    if ($vRow && !empty($vRow->patient_id)) {
+                        $db->table('patients')->where('id', $vRow->patient_id)->update([
+                            'allergies' => trim((string)$allergiesInput)
+                        ]);
+                    }
+                    $triageData['patient_allergies'] = trim((string)$allergiesInput);
                 }
 
                 $db->table('patient_visits')->where('id', $visitId)->update(['status' => 'examining']);
@@ -780,13 +799,16 @@ class Klinik extends BaseController
                 $icd9  = $this->request->getPost('icd9_code');
 
                 $soapData = [
-                    'subjective'   => $this->request->getPost('subjective'),
-                    'objective'    => $this->request->getPost('objective'),
-                    'assessment'   => $this->request->getPost('assessment'),
-                    'plan'         => $this->request->getPost('plan'),
-                    'icd10_code'   => $icd10,
-                    'icd9_code'    => $icd9,
-                    'doctor_notes' => $this->request->getPost('doctor_notes')
+                    'subjective'     => $this->request->getPost('subjective'),
+                    'objective'      => $this->request->getPost('objective'),
+                    'assessment'     => $this->request->getPost('assessment'),
+                    'plan'           => $this->request->getPost('plan'),
+                    'icd10_code'     => $icd10,
+                    'icd9_code'      => $icd9,
+                    'doctor_notes'   => $this->request->getPost('doctor_notes'),
+                    'disposition'    => $this->request->getPost('disposition') ?: 'Pulang',
+                    'follow_up_date' => $this->request->getPost('follow_up_date') ?: null,
+                    'referral_note'  => trim((string)$this->request->getPost('referral_note')) ?: null,
                 ];
 
                 $res = $this->clinicService->saveSoap($visitId, $soapData);
@@ -1313,13 +1335,29 @@ class Klinik extends BaseController
                 }
             }
 
+            $labRows = $db->table('lab_results')->whereIn('visit_id', $visitIds)->orderBy('id', 'DESC')->get()->getResult();
+            $labMap  = [];
+            foreach ($labRows as $lr) {
+                $labMap[(int)$lr->visit_id][] = $lr;
+            }
+
+            $consentRows = $db->table('medical_informed_consents')->whereIn('visit_id', $visitIds)->orderBy('id', 'DESC')->get()->getResult();
+            $consentMap  = [];
+            foreach ($consentRows as $cr) {
+                $consentMap[(int)$cr->visit_id][] = $cr;
+            }
+
             foreach ($visitIds as $vId) {
                 $soapDrafts[$vId] = [
                     'medical_record' => $mrMap[$vId] ?? null,
                     'prescription'   => $prMap[$vId] ?? null,
+                    'lab_results'    => $labMap[$vId] ?? [],
+                    'consents'       => $consentMap[$vId] ?? [],
                 ];
             }
         }
+
+        $labTestsList = $db->table('lab_tests')->where('status', 'active')->orderBy('category', 'ASC')->orderBy('name', 'ASC')->get()->getResult();
 
         // Fetch longitudinal medical records & prescription history for all active patients
         $patientIds = array_unique(array_map(function($v) { return $v->patient_id; }, $visits));
@@ -1476,6 +1514,7 @@ class Klinik extends BaseController
             'patientHistory'     => $patientHistory,
             'medicines'          => $medicinesList,
             'services'           => $servicesList,
+            'labTests'           => $labTestsList ?? [],
             'masterIcd10'        => $masterIcd10,
             'masterIcd9'         => $masterIcd9,
             'selected_doctor_id' => $filterDocId,
@@ -1511,6 +1550,136 @@ class Klinik extends BaseController
     }
 
     /**
+     * Pastikan kolom KMK 1423/2022 pada triage_records dan status kritis/order pada lab_results tersedia
+     */
+    private function ensureClinicalEnhancementSchema($db): void
+    {
+        try {
+            if ($db->tableExists('triage_records')) {
+                if (!$db->fieldExists('spo2', 'triage_records')) {
+                    $db->query("ALTER TABLE triage_records ADD COLUMN spo2 INT NULL AFTER respiration");
+                }
+                if (!$db->fieldExists('consciousness', 'triage_records')) {
+                    $db->query("ALTER TABLE triage_records ADD COLUMN consciousness VARCHAR(30) NULL DEFAULT 'Alert' AFTER spo2");
+                }
+                if (!$db->fieldExists('pain_scale', 'triage_records')) {
+                    $db->query("ALTER TABLE triage_records ADD COLUMN pain_scale TINYINT NULL DEFAULT 0 AFTER consciousness");
+                }
+                if (!$db->fieldExists('fall_risk', 'triage_records')) {
+                    $db->query("ALTER TABLE triage_records ADD COLUMN fall_risk VARCHAR(30) NULL DEFAULT 'Tidak Berisiko' AFTER pain_scale");
+                }
+            }
+            if ($db->tableExists('lab_results')) {
+                $colStatus = $db->query("SHOW COLUMNS FROM lab_results LIKE 'status'")->getRow();
+                if ($colStatus && isset($colStatus->Type) && strpos($colStatus->Type, "'critical'") === false) {
+                    $db->query("ALTER TABLE lab_results MODIFY COLUMN status ENUM('normal','high','low','abnormal','critical') DEFAULT 'normal'");
+                }
+                if (!$db->fieldExists('order_status', 'lab_results')) {
+                    $db->query("ALTER TABLE lab_results ADD COLUMN order_status ENUM('requested','completed') NOT NULL DEFAULT 'completed' AFTER status");
+                }
+            }
+            if ($db->tableExists('medical_records')) {
+                if (!$db->fieldExists('disposition', 'medical_records')) {
+                    $db->query("ALTER TABLE medical_records ADD COLUMN disposition VARCHAR(40) NULL DEFAULT 'Pulang' AFTER doctor_notes");
+                }
+                if (!$db->fieldExists('follow_up_date', 'medical_records')) {
+                    $db->query("ALTER TABLE medical_records ADD COLUMN follow_up_date DATE NULL AFTER disposition");
+                }
+                if (!$db->fieldExists('referral_note', 'medical_records')) {
+                    $db->query("ALTER TABLE medical_records ADD COLUMN referral_note VARCHAR(255) NULL AFTER follow_up_date");
+                }
+            }
+        } catch (\Throwable $e) {}
+    }
+
+    /**
+     * AJAX Endpoint: Order Pemeriksaan Lab langsung dari RME SOAP Dokter
+     * POST klinik/order-lab-ajax
+     */
+    public function orderLabAjax()
+    {
+        $db = \Config\Database::connect('default');
+        $this->ensureClinicalEnhancementSchema($db);
+
+        $visitId   = (int)$this->request->getPost('visit_id');
+        $labTestId = (int)$this->request->getPost('lab_test_id');
+        $notes     = trim((string)$this->request->getPost('notes'));
+
+        if ($visitId <= 0 || $labTestId <= 0) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status'    => 'error',
+                'message'   => 'Pilih kunjungan pasien dan jenis pemeriksaan lab.',
+                'csrf_hash' => csrf_hash(),
+            ]);
+        }
+
+        $visit = $db->table('patient_visits')
+                    ->select('patient_visits.*, patients.name as patient_name, patients.no_rm')
+                    ->join('patients', 'patients.id = patient_visits.patient_id', 'left')
+                    ->where('patient_visits.id', $visitId)
+                    ->get()->getRow();
+        $labTest = $db->table('lab_tests')->where('id', $labTestId)->get()->getRow();
+
+        if (!$visit || !$labTest) {
+            return $this->response->setStatusCode(404)->setJSON([
+                'status'    => 'error',
+                'message'   => 'Data kunjungan atau master tes lab tidak ditemukan.',
+                'csrf_hash' => csrf_hash(),
+            ]);
+        }
+
+        $prefix = 'LAB-' . date('Ym') . '-';
+        $lastLab = $db->table('lab_results')->where("lab_no LIKE '{$prefix}%'")->orderBy('id', 'DESC')->limit(1)->get()->getRow();
+        $nextSeq = 1;
+        if ($lastLab && preg_match('/-(\d+)$/', $lastLab->lab_no, $m)) {
+            $nextSeq = intval($m[1]) + 1;
+        }
+        $labNo = $prefix . str_pad($nextSeq, 4, '0', STR_PAD_LEFT);
+
+        $db->table('lab_results')->insert([
+            'lab_no'       => $labNo,
+            'visit_id'     => $visitId,
+            'patient_id'   => $visit->patient_id,
+            'doctor_id'    => $visit->doctor_id ?: 1,
+            'officer_name' => 'Order Dokter (Menunggu Sampel)',
+            'test_date'    => date('Y-m-d'),
+            'test_type'    => $labTest->name,
+            'result_value' => 'Menunggu Hasil',
+            'normal_range' => $labTest->reference_range ?? '-',
+            'unit'         => $labTest->unit ?? '-',
+            'status'       => 'normal',
+            'order_status' => 'requested',
+            'notes'        => $notes,
+            'created_at'   => date('Y-m-d H:i:s'),
+        ]);
+
+        try {
+            $notif = new \App\Services\NotificationService();
+            $notif->send([
+                'notification_key' => 'lab_order_' . $visitId . '_' . time(),
+                'category'         => 'klinik',
+                'type'             => 'info',
+                'badge'            => 'Order Lab',
+                'icon'             => 'fas fa-flask',
+                'title'            => 'Permintaan Lab: ' . ($visit->patient_name ?: 'Pasien'),
+                'message'          => "Dokter meminta pemeriksaan {$labTest->name} ({$labNo}) untuk pasien {$visit->patient_name} ({$visit->no_rm}).",
+                'link'             => base_url('klinik/lab'),
+                'target_roles'     => 'analis,perawat,super admin,administrator',
+                'sender_name'      => session('username') ?: 'Poli Dokter',
+            ]);
+        } catch (\Throwable $e) {}
+
+        $visitLabs = $db->table('lab_results')->where('visit_id', $visitId)->orderBy('id', 'DESC')->get()->getResult();
+
+        return $this->response->setJSON([
+            'status'      => 'success',
+            'message'     => "Permintaan Lab {$labTest->name} ({$labNo}) berhasil dikirim ke Laboratorium.",
+            'lab_results' => $visitLabs,
+            'csrf_hash'   => csrf_hash(),
+        ]);
+    }
+
+    /**
      * AJAX Endpoint: Ambil data SOAP & e-Resep sebelumnya untuk pre-fill saat pasien dipilih atau direvisi
      * GET klinik/visit-soap-json/(:num)
      */
@@ -1518,6 +1687,7 @@ class Klinik extends BaseController
     {
         $db = \Config\Database::connect('default');
         $this->ensurePrescriptionSchema($db);
+        $this->ensureClinicalEnhancementSchema($db);
         $visitId = (int)$visitId;
 
         $mr = $db->table('medical_records')->where('visit_id', $visitId)->get()->getRow();
@@ -1531,12 +1701,16 @@ class Klinik extends BaseController
                                ->get()
                                ->getResult();
         }
+        $labs     = $db->table('lab_results')->where('visit_id', $visitId)->orderBy('id', 'DESC')->get()->getResult();
+        $consents = $db->table('medical_informed_consents')->where('visit_id', $visitId)->orderBy('id', 'DESC')->get()->getResult();
 
         return $this->response->setJSON([
             'status' => 'success',
             'data'   => [
                 'medical_record' => $mr ?: null,
                 'prescription'   => $presc ?: null,
+                'lab_results'    => $labs,
+                'consents'       => $consents,
             ],
         ]);
     }
@@ -2453,11 +2627,13 @@ class Klinik extends BaseController
     public function lab()
     {
         $db = \Config\Database::connect('default');
+        $this->ensureClinicalEnhancementSchema($db);
 
         if (strtolower($this->request->getMethod()) === 'post') {
             $action = $this->request->getPost('action');
 
             if ($action === 'save_lab') {
+                $editLabId   = (int)$this->request->getPost('lab_id');
                 $visitId     = (int)$this->request->getPost('visit_id');
                 $patientId   = (int)$this->request->getPost('patient_id');
                 $doctorId    = (int)$this->request->getPost('doctor_id') ?: 1;
@@ -2470,35 +2646,76 @@ class Klinik extends BaseController
                 $status      = $this->request->getPost('status') ?: 'normal';
                 $notes       = $this->request->getPost('notes');
 
-                // Generate Lab No: LAB-YYYYMM-XXXX
-                $prefix = 'LAB-' . date('Ym') . '-';
-                $lastLab = $db->table('lab_results')
-                              ->where("lab_no LIKE '{$prefix}%'")
-                              ->orderBy('id', 'DESC')
-                              ->limit(1)
-                              ->get()
-                              ->getRow();
-                $nextSeq = 1;
-                if ($lastLab && preg_match('/-(\d+)$/', $lastLab->lab_no, $m)) {
-                    $nextSeq = intval($m[1]) + 1;
-                }
-                $labNo = $prefix . str_pad($nextSeq, 4, '0', STR_PAD_LEFT);
+                if ($editLabId > 0) {
+                    $existingLab = $db->table('lab_results')->where('id', $editLabId)->get()->getRow();
+                    $labNo = $existingLab ? $existingLab->lab_no : ('LAB-' . date('Ym') . '-0001');
+                    $db->table('lab_results')->where('id', $editLabId)->update([
+                        'officer_name' => $officerName,
+                        'test_date'    => $testDate,
+                        'result_value' => $resultVal,
+                        'normal_range' => $normalRange,
+                        'unit'         => $unit,
+                        'status'       => $status,
+                        'order_status' => 'completed',
+                        'notes'        => $notes,
+                        'updated_at'   => date('Y-m-d H:i:s')
+                    ]);
+                    $visitId   = $existingLab ? (int)$existingLab->visit_id : $visitId;
+                    $patientId = $existingLab ? (int)$existingLab->patient_id : $patientId;
+                    $testType  = $existingLab ? $existingLab->test_type : $testType;
+                } else {
+                    // Generate Lab No: LAB-YYYYMM-XXXX
+                    $prefix = 'LAB-' . date('Ym') . '-';
+                    $lastLab = $db->table('lab_results')
+                                  ->where("lab_no LIKE '{$prefix}%'")
+                                  ->orderBy('id', 'DESC')
+                                  ->limit(1)
+                                  ->get()
+                                  ->getRow();
+                    $nextSeq = 1;
+                    if ($lastLab && preg_match('/-(\d+)$/', $lastLab->lab_no, $m)) {
+                        $nextSeq = intval($m[1]) + 1;
+                    }
+                    $labNo = $prefix . str_pad($nextSeq, 4, '0', STR_PAD_LEFT);
 
-                $db->table('lab_results')->insert([
-                    'lab_no'       => $labNo,
-                    'visit_id'     => $visitId,
-                    'patient_id'   => $patientId,
-                    'doctor_id'    => $doctorId,
-                    'officer_name' => $officerName,
-                    'test_date'    => $testDate,
-                    'test_type'    => $testType,
-                    'result_value' => $resultVal,
-                    'normal_range' => $normalRange,
-                    'unit'         => $unit,
-                    'status'       => $status,
-                    'notes'        => $notes,
-                    'created_at'   => date('Y-m-d H:i:s')
-                ]);
+                    $db->table('lab_results')->insert([
+                        'lab_no'       => $labNo,
+                        'visit_id'     => $visitId,
+                        'patient_id'   => $patientId,
+                        'doctor_id'    => $doctorId,
+                        'officer_name' => $officerName,
+                        'test_date'    => $testDate,
+                        'test_type'    => $testType,
+                        'result_value' => $resultVal,
+                        'normal_range' => $normalRange,
+                        'unit'         => $unit,
+                        'status'       => $status,
+                        'order_status' => 'completed',
+                        'notes'        => $notes,
+                        'created_at'   => date('Y-m-d H:i:s')
+                    ]);
+                }
+
+                // Kirim Peringatan Nilai Kritis ke DPJP / Dokter jika status === 'critical'
+                if ($status === 'critical') {
+                    try {
+                        $pRow = $db->table('patients')->where('id', $patientId)->get()->getRow();
+                        $pName = $pRow ? $pRow->name : 'Pasien';
+                        $notif = new \App\Services\NotificationService();
+                        $notif->send([
+                            'notification_key' => 'lab_critical_' . $labNo . '_' . time(),
+                            'category'         => 'klinik',
+                            'type'             => 'danger',
+                            'badge'            => 'NILAI KRITIS LAB',
+                            'icon'             => 'fas fa-triangle-exclamation',
+                            'title'            => 'Nilai Kritis Lab: ' . $pName,
+                            'message'          => "SEGERA TINJAU: Hasil {$testType} ({$labNo}) = {$resultVal} {$unit} berstatus KRITIS!",
+                            'link'             => base_url('klinik/soap'),
+                            'target_roles'     => 'dokter,perawat,super admin,administrator',
+                            'sender_name'      => $officerName,
+                        ]);
+                    } catch (\Throwable $e) {}
+                }
 
                 session()->setFlashdata('success', "Hasil Pemeriksaan Laboratorium berhasil disimpan dengan No: {$labNo}");
                 return redirect()->to(base_url('klinik/lab'));

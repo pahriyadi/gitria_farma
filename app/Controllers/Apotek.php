@@ -21,6 +21,10 @@ class Apotek extends BaseController
         if (strtolower($this->request->getMethod()) === 'post') {
             $prescriptionId = $this->request->getPost('prescription_id');
             $dispenses = $this->request->getPost('dispense'); // Array: [med_id => ['batch_id' => X, 'qty' => Y]]
+            $telaahRaw = $this->request->getPost('telaah');
+            $telaahData = is_array($telaahRaw) ? $telaahRaw : [];
+
+            $this->ensurePrescriptionRevisionSchema($db);
 
             $prescription = $db->table('prescriptions')
                                ->select('prescriptions.*, patient_visits.no_visit, patients.name as patient_name, queue_numbers.queue_no')
@@ -31,7 +35,7 @@ class Apotek extends BaseController
                                ->get()
                                ->getRow();
 
-            $res = $this->pharmacyService->processPrescription($prescriptionId, $dispenses);
+            $res = $this->pharmacyService->processPrescription($prescriptionId, $dispenses, $telaahData);
             if ($res['status'] === 'success') {
                 $qNumber = $prescription ? ($prescription->queue_no ?: ($prescription->no_visit ?? 'A-001')) : 'A-001';
                 $patientName = $prescription ? ($prescription->patient_name ?: 'Pasien') : 'Pasien';
@@ -468,11 +472,12 @@ class Apotek extends BaseController
                         ->get()
                         ->getResult();
 
-        // Calculate total in and total out per medicine from stock_movements
+        // Calculate total in, total out, and last outbound date per medicine for Dead Stock analytics
         $movementsSummary = $db->table('stock_movements')
                                ->select('medicine_id, 
                                          COALESCE(SUM(qty_in), 0) as total_in, 
-                                         COALESCE(SUM(qty_out), 0) as total_out')
+                                         COALESCE(SUM(qty_out), 0) as total_out,
+                                         MAX(CASE WHEN qty_out > 0 THEN created_at ELSE NULL END) as last_out_at')
                                ->groupBy('medicine_id')
                                ->get()
                                ->getResult();
@@ -481,9 +486,36 @@ class Apotek extends BaseController
             $movementMap[$mv->medicine_id] = $mv;
         }
 
+        $nowTs = time();
+        $deadStockItems = [];
+        $defektaCount = 0;
+        $yearlySince = date('Y-m-d H:i:s', strtotime('-12 months'));
+        $yearlyOutRows = $db->table('stock_movements')
+                            ->select('medicine_id, SUM(qty_out) as out_12m')
+                            ->where('created_at >=', $yearlySince)
+                            ->where('qty_out >', 0)
+                            ->groupBy('medicine_id')
+                            ->get()
+                            ->getResult();
+        $yearlyOutMap = [];
+        foreach ($yearlyOutRows as $yo) {
+            $yearlyOutMap[$yo->medicine_id] = (int)$yo->out_12m;
+        }
+
         foreach ($medicines as &$m) {
-            $m->total_in  = isset($movementMap[$m->id]) ? (int)$movementMap[$m->id]->total_in : (int)$m->total_stock;
-            $m->total_out = isset($movementMap[$m->id]) ? (int)$movementMap[$m->id]->total_out : 0;
+            $m->total_in        = isset($movementMap[$m->id]) ? (int)$movementMap[$m->id]->total_in : (int)$m->total_stock;
+            $m->total_out       = isset($movementMap[$m->id]) ? (int)$movementMap[$m->id]->total_out : 0;
+            $m->last_out_at     = isset($movementMap[$m->id]) ? $movementMap[$m->id]->last_out_at : null;
+            $m->idle_days       = !empty($m->last_out_at) ? max(0, (int)floor(($nowTs - strtotime($m->last_out_at)) / 86400)) : 9999;
+            $out12m             = $yearlyOutMap[$m->id] ?? 0;
+            $m->avg_monthly_out = round($out12m / 12, 1);
+            $m->recommended_min = max((int)ceil($m->avg_monthly_out * 1.5), (int)($m->min_stock ?? 0));
+            if ((int)$m->total_stock <= (int)($m->min_stock ?? 0)) {
+                $defektaCount++;
+            }
+            if ((int)$m->total_stock > 0 && $m->idle_days >= 90) {
+                $deadStockItems[] = $m;
+            }
         }
 
         // Fetch detailed batches
@@ -501,6 +533,8 @@ class Apotek extends BaseController
             'title'              => 'Manajemen Persediaan & Master Obat',
             'active_menu'        => 'apotek-stok',
             'medicines'          => $medicines,
+            'deadStockItems'     => $deadStockItems,
+            'defektaCount'       => $defektaCount,
             'batches'            => $batches,
             'medicineCategories' => $medicineCategories,
             'units'              => $units
@@ -901,6 +935,9 @@ class Apotek extends BaseController
             }
             if (!$db->fieldExists('is_revised', 'prescriptions')) {
                 $db->query("ALTER TABLE prescriptions ADD COLUMN is_revised TINYINT(1) NOT NULL DEFAULT 0 AFTER revision_note");
+            }
+            if (!$db->fieldExists('telaah_checklist', 'prescriptions')) {
+                $db->query("ALTER TABLE prescriptions ADD COLUMN telaah_checklist TEXT NULL AFTER is_revised");
             }
         } catch (\Throwable $e) {}
     }

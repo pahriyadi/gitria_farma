@@ -223,6 +223,18 @@
                             <span class="badge badge-teal ml-1"><?= count($batches) ?></span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link font-weight-bold py-3 px-4" id="tab-deadstock-tab" data-toggle="pill" href="#tab-deadstock" role="tab" aria-controls="tab-deadstock" aria-selected="false">
+                            <i class="fas fa-hourglass-half text-warning mr-1"></i> 3. DEAD STOCK (TIDAK BERGERAK)
+                            <span class="badge badge-warning text-dark ml-1"><?= count($deadStockItems ?? []) ?></span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link font-weight-bold py-3 px-4" id="tab-defekta-tab" data-toggle="pill" href="#tab-defekta" role="tab" aria-controls="tab-defekta" aria-selected="false">
+                            <i class="fas fa-clipboard-list text-danger mr-1"></i> 4. DEFEKTA &amp; BUFFER STOK
+                            <span class="badge <?= ($defektaCount ?? 0) > 0 ? 'badge-danger' : 'badge-success' ?> ml-1"><?= (int)($defektaCount ?? 0) ?></span>
+                        </a>
+                    </li>
                 </ul>
             </div>
             <div class="card-body">
@@ -250,6 +262,16 @@
                             </div>
                         </div>
 
+                        <div class="d-flex flex-wrap align-items-center justify-content-between mb-2 px-2 py-1 rounded border text-xs" style="background: rgba(255, 254, 251, 0.28); border-color: rgba(13, 148, 136, 0.28) !important; gap: 6px;">
+                            <div>
+                                <i class="fas fa-chart-line text-teal mr-1"></i>
+                                <strong>Pengendalian Stok:</strong>
+                                Defekta (Stok &le; Min): <span class="badge <?= ($defektaCount ?? 0) > 0 ? 'badge-danger' : 'badge-success' ?>"><?= (int)($defektaCount ?? 0) ?> Item</span>
+                                &bull; Dead Stock (&ge; 3 Bln): <span class="badge badge-warning text-dark"><?= count($deadStockItems ?? []) ?> Item</span>
+                                &bull; Rumus Saran Min: <em>Rata-rata pemakaian 12 bln &divide; 12 &times; 1,5</em>
+                            </div>
+                            <a href="<?= base_url('procurement/po') ?>" class="btn btn-xs btn-outline-teal font-weight-bold"><i class="fas fa-shopping-cart mr-1"></i>Buat PO Pengadaan</a>
+                        </div>
                         <div class="table-responsive">
                             <table id="table-medicines" class="table table-bordered table-hover datatable-serverside" style="width: 100%;">
                                 <thead class="bg-light">
@@ -361,6 +383,159 @@
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ========================================================================= -->
+                    <!-- TAB 3: DEAD STOCK / OBAT TIDAK BERGERAK (3 / 6 / 9 / 12 BULAN)            -->
+                    <!-- ========================================================================= -->
+                    <div class="tab-pane fade" id="tab-deadstock" role="tabpanel" aria-labelledby="tab-deadstock-tab">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 8px;">
+                            <div>
+                                <h5 class="font-weight-bold text-dark mb-0"><i class="fas fa-hourglass-half text-warning mr-1"></i> Pemantauan Dead Stock (Obat Tidak Bergerak)</h5>
+                                <small class="text-muted">Daftar obat dengan stok tersedia namun belum ada pergerakan keluar dalam periode 3, 6, 9, atau 12 bulan (Standar Pengendalian Stok Farmasi).</small>
+                            </div>
+                            <div class="btn-group btn-group-sm" role="group" id="deadstock-period-filter">
+                                <button type="button" class="btn btn-teal font-weight-bold btn-ds-period active" data-days="90">&ge; 3 Bulan</button>
+                                <button type="button" class="btn btn-outline-teal font-weight-bold btn-ds-period" data-days="180">&ge; 6 Bulan</button>
+                                <button type="button" class="btn btn-outline-teal font-weight-bold btn-ds-period" data-days="270">&ge; 9 Bulan</button>
+                                <button type="button" class="btn btn-outline-teal font-weight-bold btn-ds-period" data-days="365">&ge; 12 Bulan</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered mb-0" id="table-dead-stock">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 45px;" class="text-center">No</th>
+                                        <th>Kode &amp; Nama Obat</th>
+                                        <th class="text-center">Stok Tersedia</th>
+                                        <th class="text-right">Estimasi Nilai Aset</th>
+                                        <th class="text-center">Keluar Terakhir</th>
+                                        <th class="text-center">Lama Mengendap</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php if (empty($deadStockItems)): ?>
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted py-4">
+                                                <i class="fas fa-check-circle text-success mr-1"></i> Tidak ada obat dead stock (&ge; 3 bulan tidak bergerak).
+                                            </td>
+                                        </tr>
+                                    <?php else: ?>
+                                        <?php $dsNo = 1; foreach ($deadStockItems as $ds): ?>
+                                            <tr class="deadstock-row" data-idle-days="<?= (int)$ds->idle_days ?>">
+                                                <td class="text-center font-weight-bold"><?= $dsNo++ ?></td>
+                                                <td>
+                                                    <span class="badge badge-secondary mr-1"><?= esc($ds->code) ?></span>
+                                                    <strong class="text-dark"><?= esc($ds->name) ?></strong>
+                                                </td>
+                                                <td class="text-center font-weight-bold text-teal"><?= number_format((int)$ds->total_stock, 0, ',', '.') ?> <?= esc($ds->unit) ?></td>
+                                                <td class="text-right font-weight-bold">Rp <?= number_format((float)$ds->total_stock * (float)$ds->price, 0, ',', '.') ?></td>
+                                                <td class="text-center text-xs">
+                                                    <?= !empty($ds->last_out_at) ? date('d/m/Y', strtotime($ds->last_out_at)) : '<span class="badge badge-light border">Belum Pernah Keluar</span>' ?>
+                                                </td>
+                                                <td class="text-center">
+                                                    <?php if ((int)$ds->idle_days >= 9999): ?>
+                                                        <span class="badge badge-danger px-2 py-1">Belum Pernah Terjual</span>
+                                                    <?php else: ?>
+                                                        <span class="badge badge-warning text-dark px-2 py-1"><?= (int)$ds->idle_days ?> Hari</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                        <script>
+                            $(document).on('click', '.btn-ds-period', function() {
+                                $('.btn-ds-period').removeClass('btn-teal active').addClass('btn-outline-teal');
+                                $(this).removeClass('btn-outline-teal').addClass('btn-teal active');
+                                const minDays = parseInt($(this).data('days'), 10) || 90;
+                                $('#table-dead-stock tbody .deadstock-row').each(function() {
+                                    const d = parseInt($(this).data('idle-days'), 10) || 0;
+                                    $(this).toggle(d >= minDays);
+                                });
+                            });
+                        </script>
+                    </div>
+
+                    <!-- ========================================================================= -->
+                    <!-- TAB 4: DEFEKTA & USULAN BUFFER STOK (RATA-RATA 12 BLN ÷ 12 × 1,5)         -->
+                    <!-- ========================================================================= -->
+                    <div class="tab-pane fade" id="tab-defekta" role="tabpanel" aria-labelledby="tab-defekta-tab">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 8px;">
+                            <div>
+                                <h5 class="font-weight-bold text-dark mb-0"><i class="fas fa-clipboard-list text-danger mr-1"></i> Daftar Defekta &amp; Perencanaan Buffer Stok</h5>
+                                <small class="text-muted">Obat dengan stok kritis atau di bawah rekomendasi buffer (rata-rata pemakaian 12 bulan &divide; 12 &times; 1,5).</small>
+                            </div>
+                            <a href="<?= base_url('procurement/po') ?>" class="btn btn-teal btn-sm font-weight-bold shadow-sm">
+                                <i class="fas fa-shopping-cart mr-1"></i> Buat PO Pengadaan Baru
+                            </a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered mb-0" id="table-defekta">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 45px;" class="text-center">No</th>
+                                        <th>Kode &amp; Nama Obat</th>
+                                        <th class="text-center">Stok Saat Ini</th>
+                                        <th class="text-center">Min Saat Ini</th>
+                                        <th class="text-center">Rata-Rata / Bln</th>
+                                        <th class="text-center">Saran Min (&times;1,5)</th>
+                                        <th class="text-center">Status Defekta</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php
+                                        $defektaList = array_filter($medicines ?? [], function($item) {
+                                            $stk = (int)($item->total_stock ?? 0);
+                                            $min = (int)($item->min_stock ?? 0);
+                                            $rec = (int)($item->recommended_min ?? $min);
+                                            return $stk <= $min || ($rec > 0 && $stk < $rec);
+                                        });
+                                        usort($defektaList, function($a, $b) {
+                                            return ((int)$a->total_stock - (int)$a->min_stock) <=> ((int)$b->total_stock - (int)$b->min_stock);
+                                        });
+                                    ?>
+                                    <?php if (empty($defektaList)): ?>
+                                        <tr>
+                                            <td colspan="7" class="text-center text-muted py-4">
+                                                <i class="fas fa-check-circle text-success mr-1"></i> Semua stok obat berada di atas batas minimal &amp; buffer aman.
+                                            </td>
+                                        </tr>
+                                    <?php else: ?>
+                                        <?php $dfNo = 1; foreach ($defektaList as $df):
+                                            $stk = (int)($df->total_stock ?? 0);
+                                            $min = (int)($df->min_stock ?? 0);
+                                            $avg = (float)($df->avg_monthly_out ?? 0);
+                                            $rec = (int)($df->recommended_min ?? $min);
+                                            $isCritical = $stk <= $min;
+                                        ?>
+                                            <tr>
+                                                <td class="text-center font-weight-bold"><?= $dfNo++ ?></td>
+                                                <td>
+                                                    <span class="badge badge-secondary mr-1"><?= esc($df->code) ?></span>
+                                                    <strong class="text-dark"><?= esc($df->name) ?></strong>
+                                                </td>
+                                                <td class="text-center font-weight-bold <?= $isCritical ? 'text-danger' : 'text-warning' ?>"><?= number_format($stk, 0, ',', '.') ?> <?= esc($df->unit) ?></td>
+                                                <td class="text-center"><?= number_format($min, 0, ',', '.') ?></td>
+                                                <td class="text-center text-info font-weight-bold"><?= number_format($avg, 1, ',', '.') ?></td>
+                                                <td class="text-center font-weight-bold text-teal"><?= number_format($rec, 0, ',', '.') ?></td>
+                                                <td class="text-center">
+                                                    <?php if ($stk <= 0): ?>
+                                                        <span class="badge badge-danger px-2 py-1">HABIS / URGENT</span>
+                                                    <?php elseif ($isCritical): ?>
+                                                        <span class="badge badge-danger px-2 py-1">KRITIS (&le; MIN)</span>
+                                                    <?php else: ?>
+                                                        <span class="badge badge-warning text-dark px-2 py-1">DI BAWAH BUFFER</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
                                 </tbody>
                             </table>
                         </div>

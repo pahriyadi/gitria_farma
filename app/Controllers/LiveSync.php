@@ -49,7 +49,8 @@ class LiveSync extends BaseController
                                       d.name as doctor_name,
                                       pr.status as presc_status' . $revSelect . ',
                                       (CASE WHEN tr.id IS NOT NULL THEN 1 ELSE 0 END) as has_triage,
-                                      tr.blood_pressure, tr.pulse, tr.temperature, tr.respiration, tr.weight, tr.height, tr.complaints, tr.anamnesis, tr.nurse_notes')
+                                      tr.blood_pressure, tr.pulse, tr.temperature, tr.respiration, tr.weight, tr.height, tr.complaints, tr.anamnesis, tr.nurse_notes,
+                                      tr.spo2, tr.consciousness, tr.pain_scale, tr.fall_risk')
                             ->join('patients p', 'p.id = pv.patient_id', 'left')
                             ->join('queue_numbers qn', 'qn.visit_id = pv.id', 'left')
                             ->join('polyclinics poly', 'poly.id = pv.polyclinic_id', 'left')

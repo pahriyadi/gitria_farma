@@ -629,6 +629,21 @@
                                 <small class="text-muted" style="font-size: 11px;"><i class="fas fa-tags mr-1"></i> Klik ikon tag untuk tambah Diskon / Tuslah / Embalase</small>
                             </div>
                             <div id="medicines-container"></div>
+
+                            <!-- Telaah Resep & Edukasi Penyerahan Obat (Standar Farmasi) -->
+                            <div class="mt-2.5 px-3 py-2 rounded d-flex flex-wrap align-items-center justify-content-between" style="background: rgba(13, 148, 136, 0.06); border: 1px solid rgba(13, 148, 136, 0.25); gap: 8px;">
+                                <div class="d-flex flex-wrap align-items-center text-xs" style="gap: 10px;">
+                                    <strong class="text-teal"><i class="fas fa-clipboard-check mr-1"></i> Telaah Resep:</strong>
+                                    <label class="mb-0 font-weight-normal" style="cursor:pointer;"><input type="checkbox" name="telaah[admin]" value="1" checked class="mr-1"> Administratif</label>
+                                    <label class="mb-0 font-weight-normal" style="cursor:pointer;"><input type="checkbox" name="telaah[farmasetik]" value="1" checked class="mr-1"> Farmasetik</label>
+                                    <label class="mb-0 font-weight-normal" style="cursor:pointer;"><input type="checkbox" name="telaah[klinis]" value="1" checked class="mr-1"> Klinis (Dosis/Alergi)</label>
+                                </div>
+                                <div class="d-flex flex-wrap align-items-center text-xs" style="gap: 10px;">
+                                    <strong class="text-teal"><i class="fas fa-comment-medical mr-1"></i> Edukasi:</strong>
+                                    <label class="mb-0 font-weight-normal" style="cursor:pointer;"><input type="checkbox" name="telaah[edukasi_aturan]" value="1" checked class="mr-1"> Aturan Pakai &amp; Efek Samping</label>
+                                    <label class="mb-0 font-weight-bold text-success" style="cursor:pointer;"><input type="checkbox" name="telaah[pasien_mengerti]" value="1" checked class="mr-1"> Ya, Pasien Mengerti</label>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- ZONE D: Single-Row Balanced Footer -->
@@ -730,6 +745,18 @@
                                                     <i class="fas fa-pen-nib mr-0.5"></i> Arsip Racik
                                                 </button>
                                             <?php endif; ?>
+                                            <?php
+                                                $telaah = !empty($cp->telaah_checklist) ? json_decode($cp->telaah_checklist, true) : null;
+                                                if (is_array($telaah) && !empty($telaah)):
+                                            ?>
+                                                <div class="d-flex flex-wrap mb-1" style="gap: 3px;">
+                                                    <?php if (!empty($telaah['admin'])): ?><span class="badge badge-light border text-teal" style="font-size:9px;"><i class="fas fa-check mr-0.5"></i>Admin</span><?php endif; ?>
+                                                    <?php if (!empty($telaah['farmasetik'])): ?><span class="badge badge-light border text-teal" style="font-size:9px;"><i class="fas fa-check mr-0.5"></i>Farm</span><?php endif; ?>
+                                                    <?php if (!empty($telaah['klinis'])): ?><span class="badge badge-light border text-teal" style="font-size:9px;"><i class="fas fa-check mr-0.5"></i>Klinis</span><?php endif; ?>
+                                                    <?php if (!empty($telaah['edukasi_aturan'])): ?><span class="badge badge-light border text-info" style="font-size:9px;"><i class="fas fa-comment-medical mr-0.5"></i>Edu</span><?php endif; ?>
+                                                    <?php if (!empty($telaah['pasien_mengerti'])): ?><span class="badge badge-success" style="font-size:9px;"><i class="fas fa-check-double mr-0.5"></i>Paham</span><?php endif; ?>
+                                                </div>
+                                            <?php endif; ?>
                                             <div class="text-xs text-muted" style="max-width: 250px; line-height: 1.3;">
                                                 <?= esc($cp->items_summary ?? '-') ?>
                                             </div>
@@ -811,6 +838,9 @@
                             <span class="text-muted">Status Bayar:</span> <span id="mdl-payment-badge"></span>
                         </div>
                     </div>
+
+                    <!-- Telaah Resep & Edukasi Strip -->
+                    <div id="mdl-telaah-strip" class="mb-2 px-2 py-1 rounded border text-xs" style="display: none; background: rgba(255, 254, 251, 0.30); border-color: rgba(13, 148, 136, 0.30) !important;"></div>
 
                     <!-- Items Table -->
                     <div class="table-responsive mb-3 border rounded">
@@ -1325,6 +1355,25 @@
                             $('#mdl-payment-badge').html('<span class="badge badge-success px-2 py-1"><i class="fas fa-check-circle mr-1"></i> LUNAS (' + (p.payment_method || 'TUNAI').toUpperCase() + ')</span>');
                         } else {
                             $('#mdl-payment-badge').html('<span class="badge badge-warning text-dark px-2 py-1"><i class="fas fa-clock mr-1"></i> BELUM LUNAS</span>');
+                        }
+
+                        // Telaah Resep & Edukasi badge strip
+                        const $tStrip = $('#mdl-telaah-strip');
+                        try {
+                            const tc = p.telaah_checklist ? (typeof p.telaah_checklist === 'string' ? JSON.parse(p.telaah_checklist) : p.telaah_checklist) : null;
+                            if (tc && typeof tc === 'object' && Object.keys(tc).length > 0) {
+                                const chips = [];
+                                if (tc.admin) chips.push('<span class="badge badge-light border text-teal mr-1"><i class="fas fa-check mr-0.5"></i>Administratif</span>');
+                                if (tc.farmasetik) chips.push('<span class="badge badge-light border text-teal mr-1"><i class="fas fa-check mr-0.5"></i>Farmasetik</span>');
+                                if (tc.klinis) chips.push('<span class="badge badge-light border text-teal mr-1"><i class="fas fa-check mr-0.5"></i>Klinis</span>');
+                                if (tc.edukasi_aturan) chips.push('<span class="badge badge-light border text-info mr-1"><i class="fas fa-comment-medical mr-0.5"></i>Edukasi Aturan Pakai</span>');
+                                if (tc.pasien_mengerti) chips.push('<span class="badge badge-success mr-1"><i class="fas fa-check-double mr-0.5"></i>Pasien Mengerti</span>');
+                                $tStrip.html('<strong class="text-teal mr-2"><i class="fas fa-clipboard-check mr-1"></i>Telaah &amp; Edukasi:</strong> ' + (chips.join('') || '<span class="text-muted">-</span>')).show();
+                            } else {
+                                $tStrip.hide();
+                            }
+                        } catch (err) {
+                            $tStrip.hide();
                         }
 
                         // Build rows

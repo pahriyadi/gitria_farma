@@ -137,7 +137,11 @@
                                         <small class="text-muted font-weight-bold"><?= esc($lr->normal_range ?: '-') ?> <?= esc($lr->unit) ?></small>
                                     </td>
                                     <td>
-                                        <?php if ($lr->status === 'normal'): ?>
+                                        <?php if (($lr->order_status ?? 'completed') === 'requested'): ?>
+                                            <span class="badge badge-info px-2 py-1"><i class="fas fa-clock"></i> ORDER MASUK</span>
+                                        <?php elseif ($lr->status === 'critical'): ?>
+                                            <span class="badge badge-danger px-2 py-1 font-weight-bold"><i class="fas fa-skull-crossbones"></i> NILAI KRITIS (K)</span>
+                                        <?php elseif ($lr->status === 'normal'): ?>
                                             <span class="badge badge-success px-2 py-1"><i class="fas fa-check"></i> NORMAL</span>
                                         <?php elseif ($lr->status === 'high'): ?>
                                             <span class="badge badge-danger px-2 py-1"><i class="fas fa-arrow-up"></i> HIGH (TINGGI)</span>
@@ -152,6 +156,25 @@
                                         <small class="text-muted"><?= esc($lr->officer_name) ?></small>
                                     </td>
                                     <td class="text-center">
+                                        <?php if (($lr->order_status ?? 'completed') === 'requested'): ?>
+                                            <button type="button" class="btn btn-outline-warning text-dark btn-xs font-weight-bold mr-1 btn-call-lab-sample"
+                                                    data-name="<?= esc($lr->patient_name) ?>"
+                                                    data-labno="<?= esc($lr->lab_no) ?>"
+                                                    title="Panggil Pasien untuk Ambil Sampel Laboratorium">
+                                                <i class="fas fa-volume-high"></i> Panggil
+                                            </button>
+                                            <button type="button" class="btn btn-teal btn-xs font-weight-bold mr-1 btn-fill-lab-order"
+                                                    data-id="<?= $lr->id ?>"
+                                                    data-visit="<?= $lr->visit_id ?>"
+                                                    data-patient="<?= $lr->patient_id ?>"
+                                                    data-doctor="<?= $lr->doctor_id ?>"
+                                                    data-test="<?= esc($lr->test_type) ?>"
+                                                    data-range="<?= esc($lr->normal_range ?? '') ?>"
+                                                    data-unit="<?= esc($lr->unit ?? '') ?>"
+                                                    title="Input Hasil Order Lab Ini">
+                                                <i class="fas fa-vial"></i> Input Hasil
+                                            </button>
+                                        <?php endif; ?>
                                         <a href="<?= base_url('klinik/cetak-lab/' . $lr->id) ?>" target="_blank" class="btn btn-outline-success btn-xs font-weight-bold mr-1" title="Cetak Lembar Lab">
                                             <i class="fas fa-print"></i> Cetak
                                         </a>
@@ -191,6 +214,7 @@
             </div>
             <form action="<?= base_url('klinik/lab') ?>" method="post">
                 <input type="hidden" name="action" value="save_lab">
+                <input type="hidden" name="lab_id" id="lab_edit_id" value="">
                 <?= csrf_field() ?>
                 <div class="modal-body">
 
@@ -282,6 +306,7 @@
                                 <option value="high" class="text-danger">HIGH (Tinggi di Atas Normal)</option>
                                 <option value="low" class="text-warning">LOW (Rendah di Bawah Normal)</option>
                                 <option value="abnormal" class="text-danger">ABNORMAL / POSITIF REAKTIF</option>
+                                <option value="critical" class="text-danger font-weight-bold">KRITIS (Nilai Kritis - Lapor DPJP)</option>
                             </select>
                             <small class="text-muted" id="lab_eval_hint">Evaluasi otomatis saat hasil diketik.</small>
                         </div>
@@ -308,6 +333,25 @@
 
 <script>
     $(document).ready(function() {
+        $(document).on('click', '.btn-fill-lab-order', function() {
+            const btn = $(this);
+            $('#lab_edit_id').val(btn.data('id'));
+            $('#lab_visit_select').val(btn.data('visit')).prop('required', false);
+            $('#lab_hidden_visit_id').val(btn.data('visit'));
+            $('#lab_hidden_patient_id').val(btn.data('patient'));
+            $('#lab_doctor_select').val(btn.data('doctor'));
+            $('#lab_test_type').val(btn.data('test')).prop('required', false);
+            $('#input_normal_range').val(btn.data('range'));
+            $('#input_unit').val(btn.data('unit'));
+            $('#lab_result_value').val('').focus();
+            $('#labAddModal').modal('show');
+        });
+
+        $('#labAddModal').on('hidden.bs.modal', function() {
+            $('#lab_edit_id').val('');
+            $('#lab_visit_select, #lab_test_type').prop('required', true);
+        });
+
         $('#lab_visit_select').change(function() {
             const opt = $(this).find(':selected');
             $('#lab_hidden_visit_id').val(opt.val());
@@ -415,6 +459,29 @@
                 }
             }
         }
+
+        // Panggil Pasien ke Ruang Laboratorium untuk Ambil Sampel (Voice Calling)
+        $(document).on('click', '.btn-call-lab-sample', function(e) {
+            e.preventDefault();
+            const pName = $(this).data('name') || 'Pasien';
+            const labNo = $(this).data('labno') || 'LAB';
+            if (window.VCM && typeof window.VCM.triggerServerCall === 'function') {
+                window.VCM.triggerServerCall({
+                    service_type: 'lab',
+                    counter_name: 'Ruang Laboratorium',
+                    queue_number: labNo,
+                    patient_name: pName,
+                    call_action: 'call',
+                    call_priority: 1
+                }, function() {
+                    if (typeof toastr !== 'undefined') {
+                        toastr.success('Pasien <strong>' + pName + '</strong> dipanggil ke Ruang Laboratorium.', 'Panggilan Lab');
+                    }
+                });
+            } else if (typeof toastr !== 'undefined') {
+                toastr.info('Memanggil ' + pName + ' ke Ruang Laboratorium.');
+            }
+        });
     });
 </script>
 <?= $this->endSection() ?>

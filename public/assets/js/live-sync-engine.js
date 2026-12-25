@@ -814,7 +814,12 @@
             var html = '';
             res.data.forEach(function (lr, idx) {
                 var badgeStatus = '';
-                if (lr.status === 'normal') {
+                var orderStatus = lr.order_status || 'completed';
+                if (orderStatus === 'requested') {
+                    badgeStatus = '<span class="badge badge-info px-2 py-1"><i class="fas fa-clock"></i> ORDER MASUK</span>';
+                } else if (lr.status === 'critical') {
+                    badgeStatus = '<span class="badge badge-danger px-2 py-1 font-weight-bold"><i class="fas fa-skull-crossbones"></i> NILAI KRITIS (K)</span>';
+                } else if (lr.status === 'normal') {
                     badgeStatus = '<span class="badge badge-success px-2 py-1"><i class="fas fa-check"></i> NORMAL</span>';
                 } else if (lr.status === 'high') {
                     badgeStatus = '<span class="badge badge-danger px-2 py-1"><i class="fas fa-arrow-up"></i> HIGH</span>';
@@ -822,6 +827,12 @@
                     badgeStatus = '<span class="badge badge-warning text-dark px-2 py-1"><i class="fas fa-arrow-down"></i> LOW</span>';
                 } else {
                     badgeStatus = '<span class="badge badge-danger px-2 py-1"><i class="fas fa-exclamation-triangle"></i> ABNORMAL</span>';
+                }
+
+                var fillBtn = '';
+                if (orderStatus === 'requested') {
+                    fillBtn = `<button type="button" class="btn btn-outline-warning text-dark btn-xs font-weight-bold mr-1 btn-call-lab-sample" data-name="${esc(lr.patient_name)}" data-labno="${esc(lr.lab_no)}" title="Panggil Pasien untuk Ambil Sampel Laboratorium"><i class="fas fa-volume-high"></i> Panggil</button>` +
+                              `<button type="button" class="btn btn-teal btn-xs font-weight-bold mr-1 btn-fill-lab-order" data-id="${lr.id}" data-visit="${lr.visit_id || ''}" data-patient="${lr.patient_id || ''}" data-doctor="${lr.doctor_id || ''}" data-test="${esc(lr.test_type)}" data-range="${esc(lr.normal_range || '')}" data-unit="${esc(lr.unit || '')}" title="Input Hasil Order Lab Ini"><i class="fas fa-vial"></i> Input Hasil</button>`;
                 }
 
                 var dateFormatted = lr.test_date ? lr.test_date.split('-').reverse().join('/') : '-';
@@ -837,6 +848,7 @@
                         <td>${badgeStatus}</td>
                         <td><div class="text-xs text-dark font-weight-bold">${dateFormatted}</div><small class="text-muted">${esc(lr.officer_name || '-')}</small></td>
                         <td class="text-center">
+                            ${fillBtn}
                             <a href="${self.baseUrl}klinik/cetak-lab/${lr.id}" target="_blank" class="btn btn-outline-success btn-xs font-weight-bold mr-1" title="Cetak Lembar Lab">
                                 <i class="fas fa-print"></i> Cetak
                             </a>

@@ -43,6 +43,7 @@ $routes->group('', ['filter' => 'auth'], function($routes) {
     $routes->match(['GET', 'POST'], 'klinik/soap', 'Klinik::soap');
     $routes->match(['GET', 'POST'], 'klinik/rekam-medis', 'Klinik::soap');
     $routes->get('klinik/visit-soap-json/(:num)', 'Klinik::getVisitSoapJson/$1');
+    $routes->post('klinik/order-lab-ajax', 'Klinik::orderLabAjax');
     $routes->post('klinik/satusehat-sync/(:num)', 'Klinik::syncSatuSehat/$1');
     $routes->get('klinik/satusehat-logs/(:num)', 'Klinik::getSatuSehatLogs/$1');
     $routes->match(['GET', 'POST'], 'klinik/surat', 'Klinik::surat');
