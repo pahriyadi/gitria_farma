@@ -308,6 +308,9 @@ $routes->group('', ['filter' => 'auth'], function($routes) {
     $routes->post('system/master-klinik/save-doctor-signature', 'MasterKlinik::saveDoctorSignature');
     $routes->post('system/master-klinik/service', 'MasterKlinik::manageService');
     $routes->get('system/master-klinik/tindakan-json', 'MasterKlinik::getTindakanJson');
+    $routes->post('system/master-klinik/tarif-component', 'MasterKlinik::manageTarifComponent');
+    $routes->get('system/master-klinik/tarif-split-json/(:num)', 'MasterKlinik::getTarifSplitJson/$1');
+    $routes->post('system/master-klinik/save-tarif-split', 'MasterKlinik::saveTarifSplit');
     $routes->post('system/master-klinik/room', 'MasterKlinik::manageRoom');
     $routes->post('system/master-klinik/bed', 'MasterKlinik::manageBed');
     $routes->post('system/master-klinik/medicine-category', 'MasterKlinik::manageMedicineCategory');

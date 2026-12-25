@@ -107,26 +107,47 @@ class MasterKlinik extends BaseController
         // 13. DISTRIBUTOR / PEDAGANG BESAR FARMASI (PBF)
         $suppliers = $db->table('suppliers')->orderBy('id', 'ASC')->get()->getResult();
 
+        // 14. KOMPONEN TARIF FLEKSIBEL (Sarana, BHP, Dokter, Paramedis, KSO, Manajemen)
+        $tarifService = new \App\Services\TarifSplitService($db);
+        $tarifService->ensureSchema();
+        $tarifComponents = $tarifService->getComponents(false);
+        $accountsList = $db->tableExists('accounts')
+            ? $db->table('accounts')->select('id, code, name, type')->orderBy('code', 'ASC')->get()->getResult()
+            : [];
+        $tindakanSplitCounts = [];
+        if ($db->tableExists('tindakan_tarif_components')) {
+            $cntRows = $db->table('tindakan_tarif_components')
+                ->select('tindakan_id, COUNT(id) as cnt')
+                ->groupBy('tindakan_id')
+                ->get()->getResult();
+            foreach ($cntRows as $cr) {
+                $tindakanSplitCounts[(int)$cr->tindakan_id] = (int)$cr->cnt;
+            }
+        }
+
         $data = [
-            'title'              => 'Master Data Referensi Klinik Terpadu',
-            'active_menu'        => 'system-master-klinik',
-            'categories'         => $categories,
-            'polikliniks'        => $polikliniks,
-            'tindakanList'       => $tindakanList,
-            'parentTindakan'     => $parentTindakan,
-            'doctors'            => $doctors,
-            'feeRules'           => $feeRules,
-            'rooms'              => $rooms,
-            'beds'               => $beds,
-            'medicineCategories' => $medicineCategories,
-            'units'              => $units,
-            'consentTemplates'   => $consentTemplates,
-            'departments'        => $departments,
-            'jobPositions'       => $jobPositions,
-            'labTests'           => $labTests,
-            'insuranceProviders' => $insuranceProviders,
-            'doctorSchedules'    => $doctorSchedules,
-            'suppliers'          => $suppliers
+            'title'               => 'Master Data Referensi Klinik Terpadu',
+            'active_menu'         => 'system-master-klinik',
+            'categories'          => $categories,
+            'polikliniks'         => $polikliniks,
+            'tindakanList'        => $tindakanList,
+            'parentTindakan'      => $parentTindakan,
+            'doctors'             => $doctors,
+            'feeRules'            => $feeRules,
+            'rooms'               => $rooms,
+            'beds'                => $beds,
+            'medicineCategories'  => $medicineCategories,
+            'units'               => $units,
+            'consentTemplates'    => $consentTemplates,
+            'departments'         => $departments,
+            'jobPositions'        => $jobPositions,
+            'labTests'            => $labTests,
+            'insuranceProviders'  => $insuranceProviders,
+            'doctorSchedules'     => $doctorSchedules,
+            'suppliers'           => $suppliers,
+            'tarifComponents'     => $tarifComponents,
+            'accountsList'        => $accountsList,
+            'tindakanSplitCounts' => $tindakanSplitCounts
         ];
 
         return view('system/master_klinik', $data);
@@ -884,5 +905,166 @@ class MasterKlinik extends BaseController
             session()->setFlashdata('success', 'Data Distributor / PBF berhasil dihapus.');
         }
         return redirect()->to(base_url('system/master-klinik'));
+    }
+
+    /**
+     * CRUD KOMPONEN TARIF FLEKSIBEL (Jasa Sarana, BHP, Dokter, Paramedis, KSO, Manajemen, dll)
+     */
+    public function manageTarifComponent()
+    {
+        $db = \Config\Database::connect('default');
+        $service = new \App\Services\TarifSplitService($db);
+        $service->ensureSchema();
+
+        $action = $this->request->getPost('action');
+        if ($action === 'create' || $action === 'update') {
+            $id = (int)$this->request->getPost('id');
+            $code = strtoupper(preg_replace('/[^A-Z0-9_]/', '_', strtoupper(trim((string)$this->request->getPost('code')))));
+            $name = trim((string)$this->request->getPost('name'));
+            $isRemainder = $this->request->getPost('is_remainder') ? 1 : 0;
+
+            if ($code === '' || $name === '') {
+                session()->setFlashdata('error', 'Kode dan Nama Komponen Tarif wajib diisi.');
+                return redirect()->to(base_url('system/master-klinik#tarif-comp'));
+            }
+
+            if ($isRemainder) {
+                $db->table('tarif_components')->update(['is_remainder' => 0]);
+            }
+
+            $payload = [
+                'code'               => $code,
+                'name'               => $name,
+                'component_group'    => $this->request->getPost('component_group') ?: 'lainnya',
+                'revenue_account_id' => $this->request->getPost('revenue_account_id') ? (int)$this->request->getPost('revenue_account_id') : null,
+                'expense_account_id' => $this->request->getPost('expense_account_id') ? (int)$this->request->getPost('expense_account_id') : null,
+                'payable_account_id' => $this->request->getPost('payable_account_id') ? (int)$this->request->getPost('payable_account_id') : null,
+                'default_calc_type'  => $this->request->getPost('default_calc_type') === 'fixed' ? 'fixed' : 'percentage',
+                'default_value'      => max(0, (float)$this->request->getPost('default_value')),
+                'is_remainder'       => $isRemainder,
+                'is_active'          => $this->request->getPost('is_active') ? 1 : 0,
+                'sort_order'         => (int)($this->request->getPost('sort_order') ?: 0),
+            ];
+
+            if ($action === 'create') {
+                $exists = $db->table('tarif_components')->where('code', $code)->countAllResults();
+                if ($exists > 0) {
+                    session()->setFlashdata('error', 'Kode komponen "' . $code . '" sudah digunakan.');
+                    return redirect()->to(base_url('system/master-klinik#tarif-comp'));
+                }
+                $db->table('tarif_components')->insert($payload);
+                session()->setFlashdata('success', 'Komponen tarif "' . $name . '" berhasil ditambahkan.');
+            } else {
+                $db->table('tarif_components')->where('id', $id)->update($payload);
+                session()->setFlashdata('success', 'Komponen tarif "' . $name . '" berhasil diperbarui.');
+            }
+        } elseif ($action === 'delete') {
+            $id = (int)$this->request->getPost('id');
+            $db->table('tindakan_tarif_components')->where('component_id', $id)->delete();
+            $db->table('tarif_components')->where('id', $id)->delete();
+            session()->setFlashdata('success', 'Komponen tarif berhasil dihapus.');
+        }
+
+        return redirect()->to(base_url('system/master-klinik#tarif-comp'));
+    }
+
+    /**
+     * AJAX GET: Ambil konfigurasi pecahan komponen tarif untuk satu layanan/tindakan
+     */
+    public function getTarifSplitJson($tindakanId)
+    {
+        $db = \Config\Database::connect('default');
+        $service = new \App\Services\TarifSplitService($db);
+        $service->ensureSchema();
+
+        $tindakan = $db->table('tindakan')->where('id', (int)$tindakanId)->get()->getRow();
+        if (!$tindakan) {
+            return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'Tindakan tidak ditemukan.']);
+        }
+
+        $components = $service->getComponents(true);
+        $overridesRows = $db->table('tindakan_tarif_components')
+            ->where('tindakan_id', (int)$tindakanId)
+            ->get()->getResult();
+        $overrides = [];
+        foreach ($overridesRows as $ov) {
+            $overrides[(int)$ov->component_id] = [
+                'calc_type' => $ov->calc_type,
+                'value'     => (float)$ov->value,
+            ];
+        }
+
+        return $this->response->setJSON([
+            'status'      => 'success',
+            'tindakan'    => [
+                'id'    => (int)$tindakan->id,
+                'code'  => $tindakan->code,
+                'name'  => $tindakan->name,
+                'price' => (float)$tindakan->price,
+            ],
+            'has_custom'  => !empty($overrides),
+            'components'  => $components,
+            'overrides'   => $overrides,
+            'preview'     => $service->calculateSplit((float)$tindakan->price, (int)$tindakan->id),
+        ]);
+    }
+
+    /**
+     * AJAX POST: Simpan / Reset pecahan komponen tarif khusus untuk satu layanan/tindakan
+     */
+    public function saveTarifSplit()
+    {
+        $db = \Config\Database::connect('default');
+        $service = new \App\Services\TarifSplitService($db);
+        $service->ensureSchema();
+
+        $tindakanId = (int)$this->request->getPost('tindakan_id');
+        $mode = $this->request->getPost('mode') ?: 'save';
+
+        if ($tindakanId <= 0) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status'    => 'error',
+                'message'   => 'ID tindakan tidak valid.',
+                'csrf_hash' => csrf_hash(),
+            ]);
+        }
+
+        $db->transStart();
+        $db->table('tindakan_tarif_components')->where('tindakan_id', $tindakanId)->delete();
+
+        if ($mode === 'save') {
+            $items = $this->request->getPost('items');
+            if (is_array($items)) {
+                foreach ($items as $compId => $row) {
+                    $enabled = !empty($row['enabled']);
+                    if (!$enabled) continue;
+                    $calcType = ($row['calc_type'] ?? 'percentage') === 'fixed' ? 'fixed' : 'percentage';
+                    $val = max(0, (float)($row['value'] ?? 0));
+                    $db->table('tindakan_tarif_components')->insert([
+                        'tindakan_id'  => $tindakanId,
+                        'component_id' => (int)$compId,
+                        'calc_type'    => $calcType,
+                        'value'        => $val,
+                    ]);
+                }
+            }
+        }
+        $db->transComplete();
+
+        if (!$db->transStatus()) {
+            return $this->response->setStatusCode(500)->setJSON([
+                'status'    => 'error',
+                'message'   => 'Gagal menyimpan pecahan komponen tarif.',
+                'csrf_hash' => csrf_hash(),
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'status'    => 'success',
+            'message'   => $mode === 'reset'
+                ? 'Pecahan tarif dikembalikan ke template default.'
+                : 'Pecahan komponen tarif berhasil disimpan.',
+            'csrf_hash' => csrf_hash(),
+        ]);
     }
 }

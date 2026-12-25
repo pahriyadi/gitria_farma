@@ -2120,6 +2120,12 @@ class System extends BaseController
                 \Config\Database::seeder()->call(\App\Database\Seeds\UpdateV2150Seeder::class);
                 ob_end_clean();
             }
+            $hasV2160 = $db->table('system_updates')->where('version', 'v2.16.0')->countAllResults();
+            if ($hasV2160 === 0 && class_exists(\App\Database\Seeds\UpdateV2160Seeder::class)) {
+                ob_start();
+                \Config\Database::seeder()->call(\App\Database\Seeds\UpdateV2160Seeder::class);
+                ob_end_clean();
+            }
         } catch (\Throwable $e) {
             if (ob_get_level() > 0) {
                 ob_end_clean();

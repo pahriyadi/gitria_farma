@@ -1231,6 +1231,185 @@ class Accounting extends BaseController
         return redirect()->to(base_url('accounting/saldo-awal'));
     }
 
+    /**
+     * Mesin penyusun Laporan Keuangan SAK EMKM terpadu dari journal_entry_details
+     * (Laba Rugi per periode, Neraca kumulatif s/d endDate, Neraca Saldo & Pecahan Tarif).
+     */
+    private function buildFinancialStatementsData($db, string $startDate, string $endDate): array
+    {
+        $accounts = $db->table('accounts')->orderBy('code', 'ASC')->get()->getResult();
+
+        // Mutasi periode (untuk Laba Rugi & Rincian Pecahan Tarif)
+        $periodRows = $db->table('journal_entry_details jed')
+            ->select('jed.account_id, SUM(jed.debit) as sum_debit, SUM(jed.credit) as sum_credit')
+            ->join('journal_entries je', 'je.id = jed.journal_id')
+            ->where('je.entry_date >=', $startDate)
+            ->where('je.entry_date <=', $endDate)
+            ->groupBy('jed.account_id')
+            ->get()->getResult();
+        $periodMap = [];
+        foreach ($periodRows as $r) {
+            $periodMap[(int)$r->account_id] = [
+                'd' => (float)$r->sum_debit,
+                'c' => (float)$r->sum_credit,
+            ];
+        }
+
+        // Mutasi kumulatif s/d endDate (untuk Neraca, Laba Ditahan/Berjalan & Neraca Saldo)
+        $cumRows = $db->table('journal_entry_details jed')
+            ->select('jed.account_id, SUM(jed.debit) as sum_debit, SUM(jed.credit) as sum_credit')
+            ->join('journal_entries je', 'je.id = jed.journal_id')
+            ->where('je.entry_date <=', $endDate)
+            ->groupBy('jed.account_id')
+            ->get()->getResult();
+        $cumMap = [];
+        foreach ($cumRows as $r) {
+            $cumMap[(int)$r->account_id] = [
+                'd' => (float)$r->sum_debit,
+                'c' => (float)$r->sum_credit,
+            ];
+        }
+
+        $revenueAccounts   = [];
+        $cogsAccounts      = [];
+        $expenseAccounts   = [];
+        $assetAccounts     = [];
+        $currentAssets     = [];
+        $fixedAssets       = [];
+        $liabilityAccounts = [];
+        $equityAccounts    = [];
+        $trialBalanceRows  = [];
+
+        $totalRevenue = 0.0;
+        $totalCogs    = 0.0;
+        $totalExpense = 0.0;
+        $totalAsset   = 0.0;
+        $totalLiability = 0.0;
+        $totalEquity  = 0.0;
+        $cumRevenue   = 0.0;
+        $cumExpense   = 0.0;
+        $tbTotalDebit = 0.0;
+        $tbTotalCredit = 0.0;
+
+        $tarifCodes = ['424', '423', '415', '421', '422', '425'];
+        $tarifSplitBreakdown = [];
+
+        foreach ($accounts as $acc) {
+            $code = (string)$acc->code;
+            $aid  = (int)$acc->id;
+            $pm   = $periodMap[$aid] ?? ['d' => 0.0, 'c' => 0.0];
+            $cm   = $cumMap[$aid] ?? ['d' => 0.0, 'c' => 0.0];
+
+            // Trial Balance (Neraca Saldo kumulatif)
+            if ($cm['d'] != 0.0 || $cm['c'] != 0.0) {
+                $tbTotalDebit  += $cm['d'];
+                $tbTotalCredit += $cm['c'];
+                $tbObj = clone $acc;
+                $tbObj->mut_debit  = $cm['d'];
+                $tbObj->mut_credit = $cm['c'];
+                $trialBalanceRows[] = $tbObj;
+            }
+
+            if ($acc->type === 'revenue') {
+                // Saldo normal pendapatan = Kredit - Debit (kontra pendapatan spt Diskon otomatis negatif)
+                $periodBal = $pm['c'] - $pm['d'];
+                $cumBal    = $cm['c'] - $cm['d'];
+                $cumRevenue += $cumBal;
+
+                $obj = clone $acc;
+                $obj->balance = $periodBal;
+                $revenueAccounts[] = $obj;
+                $totalRevenue += $periodBal;
+
+                if (in_array($code, $tarifCodes, true) && abs($periodBal) > 0.0001) {
+                    $tarifSplitBreakdown[] = [
+                        'code'   => $code,
+                        'name'   => $acc->name,
+                        'amount' => $periodBal,
+                    ];
+                }
+            } elseif ($acc->type === 'expense') {
+                // Saldo normal beban/HPP = Debit - Kredit
+                $periodBal = $pm['d'] - $pm['c'];
+                $cumBal    = $cm['d'] - $cm['c'];
+                $cumExpense += $cumBal;
+
+                $obj = clone $acc;
+                $obj->balance = $periodBal;
+
+                // Perbaikan klasifikasi HPP: 5-xxx (Distributor) DAN 51xx (HPP Obat/Alkes/BMHP/Grosir)
+                $isCogs = str_starts_with($code, '5-') || str_starts_with($code, '51');
+                if ($isCogs) {
+                    $cogsAccounts[] = $obj;
+                    $totalCogs += $periodBal;
+                } else {
+                    $expenseAccounts[] = $obj;
+                    $totalExpense += $periodBal;
+                }
+            } elseif ($acc->type === 'asset') {
+                $bal = $cm['d'] - $cm['c'];
+                $obj = clone $acc;
+                $obj->balance = $bal;
+                $assetAccounts[] = $obj;
+                $totalAsset += $bal;
+
+                // Perbaikan klasifikasi Aset Lancar: 1, 1-1/1-2/1-3, 11xx-14xx (Kas, Bank, Piutang, Persediaan)
+                $isCurrent = $code === '1'
+                    || str_starts_with($code, '1-1')
+                    || str_starts_with($code, '1-2')
+                    || str_starts_with($code, '1-3')
+                    || preg_match('/^1[1-4]/', $code) === 1;
+                if ($isCurrent) {
+                    $currentAssets[] = $obj;
+                } else {
+                    $fixedAssets[] = $obj;
+                }
+            } elseif ($acc->type === 'liability') {
+                $bal = $cm['c'] - $cm['d'];
+                $obj = clone $acc;
+                $obj->balance = $bal;
+                $liabilityAccounts[] = $obj;
+                $totalLiability += $bal;
+            } elseif ($acc->type === 'equity') {
+                $bal = $cm['c'] - $cm['d'];
+                $obj = clone $acc;
+                $obj->balance = $bal;
+                $equityAccounts[] = $obj;
+                $totalEquity += $bal;
+            }
+        }
+
+        $grossProfit      = $totalRevenue - $totalCogs;
+        $netIncome        = $grossProfit - $totalExpense;
+        $retainedEarnings = $cumRevenue - $cumExpense;
+        $totalEquityWithNet = $totalEquity + $retainedEarnings;
+
+        return [
+            'revenueAccounts'     => $revenueAccounts,
+            'cogsAccounts'        => $cogsAccounts,
+            'expenseAccounts'     => $expenseAccounts,
+            'assetAccounts'       => $assetAccounts,
+            'currentAssets'       => $currentAssets,
+            'fixedAssets'         => $fixedAssets,
+            'liabilityAccounts'   => $liabilityAccounts,
+            'equityAccounts'      => $equityAccounts,
+            'totalRevenue'        => round($totalRevenue, 2),
+            'totalCogs'           => round($totalCogs, 2),
+            'grossProfit'         => round($grossProfit, 2),
+            'totalExpense'        => round($totalExpense, 2),
+            'netIncome'           => round($netIncome, 2),
+            'totalAsset'          => round($totalAsset, 2),
+            'totalLiability'      => round($totalLiability, 2),
+            'totalEquity'         => round($totalEquityWithNet, 2),
+            'retainedEarnings'    => round($retainedEarnings, 2),
+            'trialBalanceRows'    => $trialBalanceRows,
+            'tbTotalDebit'        => round($tbTotalDebit, 2),
+            'tbTotalCredit'       => round($tbTotalCredit, 2),
+            'tbDiff'              => round($tbTotalDebit - $tbTotalCredit, 2),
+            'tarifSplitBreakdown' => $tarifSplitBreakdown,
+        ];
+    }
+
     public function laporan()
     {
         $db = \Config\Database::connect('default');
@@ -1242,62 +1421,7 @@ class Accounting extends BaseController
         $startDate = $this->request->getGet('start_date') ?: date('Y-m-01');
         $endDate   = $this->request->getGet('end_date') ?: date('Y-m-d');
 
-        // 1. Fetch COA balances
-        $accounts = $db->table('accounts')->orderBy('code', 'ASC')->get()->getResult();
-
-        // 2. Classify accounts for financial statements
-        $revenueAccounts   = [];
-        $expenseAccounts   = [];
-        $cogsAccounts      = [];
-        $assetAccounts     = [];
-        $currentAssets     = [];
-        $fixedAssets       = [];
-        $liabilityAccounts = [];
-        $equityAccounts    = [];
-
-        $totalRevenue = 0;
-        $totalExpense = 0;
-        $totalCogs    = 0;
-        $totalAsset   = 0;
-        $totalLiability = 0;
-        $totalEquity = 0;
-
-        foreach ($accounts as $acc) {
-            $bal = (float)$acc->balance;
-            if ($acc->type === 'revenue') {
-                $revenueAccounts[] = $acc;
-                $totalRevenue += $bal;
-            } elseif ($acc->type === 'expense') {
-                if (str_starts_with($acc->code, '5-')) {
-                    $cogsAccounts[] = $acc;
-                    $totalCogs += $bal;
-                } else {
-                    $expenseAccounts[] = $acc;
-                    $totalExpense += $bal;
-                }
-            } elseif ($acc->type === 'asset') {
-                $assetAccounts[] = $acc;
-                $totalAsset += $bal;
-                if (str_starts_with($acc->code, '1-1') || str_starts_with($acc->code, '1-2') || str_starts_with($acc->code, '1-3')) {
-                    $currentAssets[] = $acc;
-                } else {
-                    $fixedAssets[] = $acc;
-                }
-            } elseif ($acc->type === 'liability') {
-                $liabilityAccounts[] = $acc;
-                $totalLiability += $bal;
-            } elseif ($acc->type === 'equity') {
-                $equityAccounts[] = $acc;
-                $totalEquity += $bal;
-            }
-        }
-
-        $grossProfit = $totalRevenue - $totalCogs;
-        $netIncome   = $grossProfit - $totalExpense;
-        
-        // Retained Earnings calculation for Balance Sheet
-        $retainedEarnings   = $netIncome;
-        $totalEquityWithNet = $totalEquity + $retainedEarnings;
+        $fs = $this->buildFinancialStatementsData($db, $startDate, $endDate);
 
         // 3. Arus Kas (Cash Flow Calculations)
         $cashInTotal = $db->table('cash_transactions')
@@ -1330,7 +1454,6 @@ class Accounting extends BaseController
                                ->getRow()->debit ?? 0;
 
         // 4. Breakdown per Unit Bisnis
-        // Poli Medis
         $klinikRevenue = $db->table('billing_transactions')
                             ->where('status', 'paid')
                             ->where('DATE(created_at) >=', $startDate)
@@ -1339,7 +1462,6 @@ class Accounting extends BaseController
                             ->get()
                             ->getRow()->total_services ?? 0;
 
-        // Apotek / Farmasi
         $apotekRevenue = $db->table('billing_transactions')
                             ->where('status', 'paid')
                             ->where('DATE(created_at) >=', $startDate)
@@ -1348,7 +1470,6 @@ class Accounting extends BaseController
                             ->get()
                             ->getRow()->total_medicines ?? 0;
 
-        // Resto Sehat & Gizi
         $restoSalesTotal = $db->table('restaurant_orders')
                               ->whereIn('payment_status', ['paid', 'billed_to_clinic'])
                               ->where('DATE(created_at) >=', $startDate)
@@ -1357,40 +1478,18 @@ class Accounting extends BaseController
                               ->get()
                               ->getRow()->grand_total ?? 0;
 
-        $data = [
-            'title'                  => 'Laporan Keuangan Terpadu & Akuntansi',
-            'active_menu'            => 'accounting-laporan',
-            'startDate'              => $startDate,
-            'endDate'                => $endDate,
-            'revenueAccounts'        => $revenueAccounts,
-            'cogsAccounts'           => $cogsAccounts,
-            'expenseAccounts'        => $expenseAccounts,
-            'totalRevenue'           => (float)$totalRevenue,
-            'totalCogs'              => (float)$totalCogs,
-            'grossProfit'            => (float)$grossProfit,
-            'totalExpense'           => (float)$totalExpense,
-            'netIncome'              => (float)$netIncome,
-            
-            'assetAccounts'          => $assetAccounts,
-            'currentAssets'          => $currentAssets,
-            'fixedAssets'            => $fixedAssets,
-            'liabilityAccounts'      => $liabilityAccounts,
-            'equityAccounts'         => $equityAccounts,
-            'totalAsset'             => (float)$totalAsset,
-            'totalLiability'         => (float)$totalLiability,
-            'totalEquity'            => (float)$totalEquityWithNet,
-            'retainedEarnings'       => (float)$retainedEarnings,
-
-            // Cash flow
-            'cashInTotal'            => (float)$cashInTotal + (float)$otherIncomeTotal,
-            'expensePaidTotal'       => (float)$expensePaidTotal,
-
-            // Business Unit Revenue
-            'klinikRevenue'          => (float)$klinikRevenue,
-            'apotekRevenue'          => (float)$apotekRevenue,
-            'restoRevenue'           => (float)$restoSalesTotal,
-            'restoSalesTotal'        => (float)$restoSalesTotal
-        ];
+        $data = array_merge($fs, [
+            'title'            => 'Laporan Keuangan Terpadu & Akuntansi',
+            'active_menu'      => 'accounting-laporan',
+            'startDate'        => $startDate,
+            'endDate'          => $endDate,
+            'cashInTotal'      => (float)$cashInTotal + (float)$otherIncomeTotal,
+            'expensePaidTotal' => (float)$expensePaidTotal,
+            'klinikRevenue'    => (float)$klinikRevenue,
+            'apotekRevenue'    => (float)$apotekRevenue,
+            'restoRevenue'     => (float)$restoSalesTotal,
+            'restoSalesTotal'  => (float)$restoSalesTotal
+        ]);
 
         return view('accounting/laporan', $data);
     }
@@ -1400,73 +1499,16 @@ class Accounting extends BaseController
         $db = \Config\Database::connect('default');
         $startDate = $this->request->getGet('start_date') ?: date('Y-m-01');
         $endDate   = $this->request->getGet('end_date') ?: date('Y-m-d');
-        $type      = $this->request->getGet('type') ?: 'all'; // 'labarugi', 'neraca', 'aruskas', 'all'
+        $type      = $this->request->getGet('type') ?: 'all';
 
-        $accounts = $db->table('accounts')->orderBy('code', 'ASC')->get()->getResult();
+        $fs = $this->buildFinancialStatementsData($db, $startDate, $endDate);
 
-        $revenueAccounts = [];
-        $cogsAccounts    = [];
-        $expenseAccounts = [];
-        $assetAccounts   = [];
-        $liabilityAccounts = [];
-        $equityAccounts  = [];
-
-        $totalRevenue = 0;
-        $totalCogs    = 0;
-        $totalExpense = 0;
-        $totalAsset   = 0;
-        $totalLiability = 0;
-        $totalEquity = 0;
-
-        foreach ($accounts as $acc) {
-            $bal = (float)$acc->balance;
-            if ($acc->type === 'revenue') {
-                $revenueAccounts[] = $acc;
-                $totalRevenue += $bal;
-            } elseif ($acc->type === 'expense') {
-                if (str_starts_with($acc->code, '5-')) {
-                    $cogsAccounts[] = $acc;
-                    $totalCogs += $bal;
-                } else {
-                    $expenseAccounts[] = $acc;
-                    $totalExpense += $bal;
-                }
-            } elseif ($acc->type === 'asset') {
-                $assetAccounts[] = $acc;
-                $totalAsset += $bal;
-            } elseif ($acc->type === 'liability') {
-                $liabilityAccounts[] = $acc;
-                $totalLiability += $bal;
-            } elseif ($acc->type === 'equity') {
-                $equityAccounts[] = $acc;
-                $totalEquity += $bal;
-            }
-        }
-
-        $grossProfit = $totalRevenue - $totalCogs;
-        $netIncome   = $grossProfit - $totalExpense;
-        $totalEquityWithNet = $totalEquity + $netIncome;
-
-        $data = [
-            'title'             => 'Cetak Laporan Keuangan Resmi - ' . clinic_setting('clinic_name', 'Gitria Klinik'),
-            'startDate'         => $startDate,
-            'endDate'           => $endDate,
-            'type'              => $type,
-            'revenueAccounts'   => $revenueAccounts,
-            'cogsAccounts'      => $cogsAccounts,
-            'expenseAccounts'   => $expenseAccounts,
-            'assetAccounts'     => $assetAccounts,
-            'liabilityAccounts' => $liabilityAccounts,
-            'equityAccounts'    => $equityAccounts,
-            'totalRevenue'      => $totalRevenue,
-            'totalCogs'         => $totalCogs,
-            'grossProfit'       => $grossProfit,
-            'totalExpense'      => $totalExpense,
-            'netIncome'         => $netIncome,
-            'totalAsset'        => $totalAsset,
-            'totalLiability'    => $totalLiability,
-            'totalEquity'       => $totalEquityWithNet
-        ];
+        $data = array_merge($fs, [
+            'title'     => 'Cetak Laporan Keuangan Resmi - ' . clinic_setting('clinic_name', 'Gitria Klinik'),
+            'startDate' => $startDate,
+            'endDate'   => $endDate,
+            'type'      => $type,
+        ]);
 
         return view('accounting/cetak_laporan', $data);
     }

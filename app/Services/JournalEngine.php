@@ -488,7 +488,7 @@ class JournalEngine
      *    5. Administrasi [421] = 10.9875% dari Sisa
      *    6. Konseling Farmasi [422] = 2.7475% dari Sisa
      */
-    public function postClinicSplitJournal($referenceId, $amount, $description, $paymentMethod = 'tunai', $doctorFeePercent = 66.67, $sourceModule = 'Kasir Utama', $doctorFeeNominal = null)
+    public function postClinicSplitJournal($referenceId, $amount, $description, $paymentMethod = 'tunai', $doctorFeePercent = 66.67, $sourceModule = 'Kasir Utama', $doctorFeeNominal = null, $tindakanId = null)
     {
         $amount = (float)$amount;
         if ($amount <= 0) return ['status' => 'error', 'message' => 'Amount must be greater than zero.'];
@@ -534,7 +534,31 @@ class JournalEngine
         }
 
         $credits = [];
-        if (!empty($dbRules)) {
+
+        // Prioritas 1: Pecahan Komponen Tarif Fleksibel per Tindakan (Sarana, BHP, Dokter, Paramedis, KSO, Manajemen)
+        if ($tindakanId && (int)$tindakanId > 0) {
+            try {
+                $tarifService = new \App\Services\TarifSplitService($this->db);
+                if ($tarifService->hasCustomSplit((int)$tindakanId)) {
+                    $splitItems = $tarifService->calculateSplit($amount, (int)$tindakanId);
+                    foreach ($splitItems as $si) {
+                        if ($si['amount'] <= 0) continue;
+                        $accId = $si['revenue_account_id'] ?: $this->getAccountId('425', '4-105');
+                        $credits[] = [
+                            'account_id'   => $accId,
+                            'name'         => $si['name'],
+                            'amount'       => $si['amount'],
+                            'pct'          => $si['percentage'],
+                            'formula_code' => $si['is_remainder'] ? 'DYNAMIC_OBAT_REMAINDER' : $si['code'],
+                        ];
+                    }
+                }
+            } catch (\Throwable $e) {
+                log_message('error', 'JournalEngine tarif split error: ' . $e->getMessage());
+            }
+        }
+
+        if (empty($credits) && !empty($dbRules)) {
             $hasFixedDocFee = ($doctorFeeNominal !== null && (float)$doctorFeeNominal > 0);
             $docPct = ($doctorFeePercent !== null && (float)$doctorFeePercent >= 0) ? (float)$doctorFeePercent : 66.67;
 
@@ -616,7 +640,7 @@ class JournalEngine
                     'formula_code' => $r->formula_code
                 ];
             }
-        } else {
+        } elseif (empty($credits)) {
             // Fallback if no rules found (Persis Excel Klien)
             $docNom = round($amount * 2 / 3, 2);
             $empNom = 10000.00;

@@ -254,6 +254,19 @@ if (!function_exists('clinic_latest_update_info')) {
                         }
                     }
 
+                    $hasV2160 = $db->table('system_updates')->where('version', 'v2.16.0')->countAllResults();
+                    if ($hasV2160 === 0 && class_exists(\App\Database\Seeds\UpdateV2160Seeder::class)) {
+                        try {
+                            ob_start();
+                            \Config\Database::seeder()->call(\App\Database\Seeds\UpdateV2160Seeder::class);
+                            ob_end_clean();
+                        } catch (\Throwable $se) {
+                            if (ob_get_level() > 0) {
+                                ob_end_clean();
+                            }
+                        }
+                    }
+
                     $row = $db->table('system_updates')
                               ->where('is_published', 1)
                               ->orderBy('release_date', 'DESC')

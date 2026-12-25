@@ -246,6 +246,11 @@ body.dark-mode .card-header {
                     <i class="fas fa-layer-group mr-1"></i> IV. Analisa Omset Unit Bisnis
                 </a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link font-weight-bold" href="#tab-neracasaldo" data-toggle="pill">
+                    <i class="fas fa-check-double mr-1"></i> V. Neraca Saldo (Trial Balance)
+                </a>
+            </li>
         </ul>
     </div>
 
@@ -660,6 +665,89 @@ body.dark-mode .card-header {
                                 </tr>
                             </tfoot>
                         </table>
+
+                        <?php if (!empty($tarifSplitBreakdown)): ?>
+                            <div class="mt-4">
+                                <h6 class="font-weight-bold text-teal mb-2"><i class="fas fa-chart-pie mr-1"></i> Rincian Pecahan Komponen Tarif Klinik (Periode <?= date('d/m/Y', strtotime($startDate)) ?> – <?= date('d/m/Y', strtotime($endDate)) ?>)</h6>
+                                <table class="table table-bordered table-sm mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 100px;">Kode COA</th>
+                                            <th>Komponen Pendapatan</th>
+                                            <th class="text-right" style="width: 200px;">Total Nilai</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php $tsTotal = 0; foreach ($tarifSplitBreakdown as $ts): $tsTotal += (float)$ts['amount']; ?>
+                                            <tr>
+                                                <td><code><?= esc($ts['code']) ?></code></td>
+                                                <td class="font-weight-bold"><?= esc($ts['name']) ?></td>
+                                                <td class="text-right font-monospace font-weight-bold text-teal">Rp <?= number_format((float)$ts['amount'], 2, ',', '.') ?></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="font-weight-bold">
+                                            <td colspan="2" class="text-right">TOTAL PECAHAN KOMPONEN TARIF:</td>
+                                            <td class="text-right font-monospace text-success">Rp <?= number_format($tsTotal, 2, ',', '.') ?></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: NERACA SALDO (TRIAL BALANCE) -->
+            <div class="tab-pane fade" id="tab-neracasaldo">
+                <div class="text-center mb-4 pb-2 border-bottom">
+                    <h5 class="font-weight-bold text-dark mb-1" style="letter-spacing: 0.5px;">NERACA SALDO (TRIAL BALANCE)</h5>
+                    <span class="text-teal font-weight-bold" style="font-size:14px;"><?= esc(clinic_setting('clinic_name', 'GITRIA KLINIK')) ?></span><br>
+                    <small class="text-muted font-weight-bold">Kumulatif s/d <?= date('d F Y', strtotime($endDate)) ?> &bull; Verifikasi Keseimbangan Double-Entry</small><br>
+                    <?php if (abs((float)($tbDiff ?? 0)) < 0.01): ?>
+                        <span class="badge badge-success mt-1 px-2 py-1"><i class="fas fa-check-circle mr-1"></i> SEIMBANG (Debit = Kredit)</span>
+                    <?php else: ?>
+                        <span class="badge badge-danger mt-1 px-2 py-1"><i class="fas fa-exclamation-triangle mr-1"></i> SELISIH: Rp <?= number_format(abs((float)($tbDiff ?? 0)), 2, ',', '.') ?></span>
+                    <?php endif; ?>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover table-sm mb-0" id="table-trial-balance">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 110px;">Kode COA</th>
+                                        <th>Nama Akun</th>
+                                        <th style="width: 110px;" class="text-center">Klasifikasi</th>
+                                        <th class="text-right" style="width: 180px;">Total Debit</th>
+                                        <th class="text-right" style="width: 180px;">Total Kredit</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php if (empty($trialBalanceRows)): ?>
+                                        <tr><td colspan="5" class="text-center text-muted py-4">Belum ada mutasi jurnal sampai tanggal ini.</td></tr>
+                                    <?php else: ?>
+                                        <?php foreach ($trialBalanceRows as $tb): ?>
+                                            <tr>
+                                                <td><code><?= esc($tb->code) ?></code></td>
+                                                <td class="font-weight-bold"><?= esc($tb->name) ?></td>
+                                                <td class="text-center"><span class="badge badge-light border text-uppercase"><?= esc($tb->type) ?></span></td>
+                                                <td class="text-right font-monospace"><?= $tb->mut_debit > 0 ? 'Rp ' . number_format($tb->mut_debit, 2, ',', '.') : '-' ?></td>
+                                                <td class="text-right font-monospace"><?= $tb->mut_credit > 0 ? 'Rp ' . number_format($tb->mut_credit, 2, ',', '.') : '-' ?></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="font-weight-bold" style="font-size: 13.5px;">
+                                        <td colspan="3" class="text-right">TOTAL NERACA SALDO:</td>
+                                        <td class="text-right font-monospace text-teal">Rp <?= number_format((float)($tbTotalDebit ?? 0), 2, ',', '.') ?></td>
+                                        <td class="text-right font-monospace text-teal">Rp <?= number_format((float)($tbTotalCredit ?? 0), 2, ',', '.') ?></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>

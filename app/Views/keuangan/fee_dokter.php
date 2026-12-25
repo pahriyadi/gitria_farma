@@ -108,12 +108,36 @@ body.dark-mode .modal-footer {
     </div>
     <div class="col-lg-6 col-md-12 text-lg-right">
         <div class="d-inline-flex flex-wrap align-items-center justify-content-lg-end" style="gap: 6px;">
+            <a href="<?= base_url('system/master-klinik#tarif-comp') ?>" class="btn btn-outline-primary btn-sm font-weight-bold shadow-sm" title="Kelola Pecahan Komponen Tarif (Sarana, BHP, Dokter, Paramedis, KSO, Manajemen)">
+                <i class="fas fa-chart-pie mr-1"></i> Komponen Tarif
+            </a>
             <a href="<?= base_url('system/master-klinik#doctor') ?>" class="btn btn-outline-teal btn-sm font-weight-bold shadow-sm" title="Kelola Tarif Jasa Medis &amp; Persentase Fee Dokter di Master Data">
                 <i class="fas fa-cog mr-1"></i> Pengaturan Tarif Fee
             </a>
             <button type="button" class="btn btn-teal btn-sm font-weight-bold shadow-sm" id="btnOpenSettlement" data-toggle="modal" data-target="#modalSettlement">
                 <i class="fas fa-money-bill-wave mr-1"></i> Proses Pembayaran Fee
             </button>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-4 mb-2 mb-md-0">
+        <div class="card fee-card p-3 h-100">
+            <div class="text-xs font-weight-bold text-uppercase" style="color: var(--fee-muted);">Alokasi Komponen Dokter</div>
+            <div class="h5 font-weight-bold text-teal mb-0">Rp <?= number_format((float)($componentFeeSummary['dokter'] ?? 0), 0, ',', '.') ?></div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-2 mb-md-0">
+        <div class="card fee-card p-3 h-100">
+            <div class="text-xs font-weight-bold text-uppercase" style="color: var(--fee-muted);">Alokasi Komponen Paramedis</div>
+            <div class="h5 font-weight-bold text-info mb-0">Rp <?= number_format((float)($componentFeeSummary['paramedis'] ?? 0), 0, ',', '.') ?></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card fee-card p-3 h-100">
+            <div class="text-xs font-weight-bold text-uppercase" style="color: var(--fee-muted);">Alokasi Manajemen &amp; Admin</div>
+            <div class="h5 font-weight-bold text-warning mb-0">Rp <?= number_format((float)($componentFeeSummary['manajemen'] ?? 0), 0, ',', '.') ?></div>
         </div>
     </div>
 </div>

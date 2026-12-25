@@ -1570,12 +1570,28 @@ class Keuangan extends BaseController
                           ->orderBy('doctor_fee_settlements.id', 'DESC')
                           ->get()->getResult();
 
+        // 4. Component-based Fee Allocations Summary (Dokter / Paramedis / Manajemen)
+        $componentFeeSummary = ['dokter' => 0.0, 'paramedis' => 0.0, 'manajemen' => 0.0];
+        if ($db->tableExists('fee_transactions') && $db->fieldExists('recipient_type', 'fee_transactions')) {
+            $cfRows = $db->table('fee_transactions')
+                ->select('recipient_type, SUM(amount) as total_amount')
+                ->groupBy('recipient_type')
+                ->get()->getResult();
+            foreach ($cfRows as $cf) {
+                $k = strtolower((string)($cf->recipient_type ?? 'dokter'));
+                if (isset($componentFeeSummary[$k])) {
+                    $componentFeeSummary[$k] = (float)$cf->total_amount;
+                }
+            }
+        }
+
         $data = [
-            'title'         => 'Rekapitulasi & Settlement Jasa Medis Dokter',
-            'active_menu'   => 'keuangan-fee-dokter',
-            'allDoctors'    => $allDoctors,
-            'unpaidDoctors' => $unpaidDoctors,
-            'settlements'   => $settlements
+            'title'               => 'Rekapitulasi & Settlement Jasa Medis Dokter',
+            'active_menu'         => 'keuangan-fee-dokter',
+            'allDoctors'          => $allDoctors,
+            'unpaidDoctors'       => $unpaidDoctors,
+            'settlements'         => $settlements,
+            'componentFeeSummary' => $componentFeeSummary
         ];
 
         return view('keuangan/fee_dokter', $data);

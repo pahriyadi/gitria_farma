@@ -38,6 +38,12 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link font-weight-bold py-3 text-truncate" id="tarif-comp-tab" data-toggle="tab" href="#tarif-comp" role="tab" aria-controls="tarif-comp" aria-selected="false">
+                                <i class="fas fa-chart-pie text-warning mr-1"></i> Komponen Tarif
+                                <span class="badge badge-pill badge-warning text-dark ml-1"><?= count($tarifComponents ?? []) ?></span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link font-weight-bold py-3 text-truncate" id="doctor-tab" data-toggle="tab" href="#doctor" role="tab" aria-controls="doctor" aria-selected="false">
                                 <i class="fas fa-user-md text-success mr-1"></i> 3. Dokter & Fee Medis
                                 <span class="badge badge-pill badge-success ml-1"><?= count($doctors) ?></span>
@@ -251,6 +257,11 @@
                                             </span>
                                         </td>
                                         <td class="text-center text-nowrap">
+                                            <?php if (($t->price ?? 0) > 0): $sc = $tindakanSplitCounts[$t->id] ?? 0; ?>
+                                                <button type="button" class="btn btn-outline-teal btn-xs font-weight-bold btn-open-tarif-split mr-1" data-id="<?= $t->id ?>" title="Atur Pecahan Komponen Tarif Tindakan Ini">
+                                                    <i class="fas fa-chart-pie mr-0.5"></i> <?= $sc > 0 ? $sc . ' Komponen' : 'Pecah Tarif' ?>
+                                                </button>
+                                            <?php endif; ?>
                                             <button class="btn btn-info btn-xs btn-edit-service" data-id="<?= $t->id ?>" data-code="<?= esc($t->code) ?>" data-name="<?= esc($t->name) ?>" data-desc="<?= esc($t->description) ?>" data-cat="<?= $t->category_id ?>" data-parent="<?= $t->parent_id ?>" data-price="<?= $t->price ?>" data-status="<?= $t->status ?>" data-toggle="modal" data-target="#serviceEditModal">
                                                 <i class="fas fa-edit"></i> Edit
                                             </button>
@@ -267,6 +278,90 @@
                         </table>
 </div>
 
+                    </div>
+
+                    <!-- ========================================== -->
+                    <!-- TAB KOMPONEN TARIF FLEKSIBEL               -->
+                    <!-- ========================================== -->
+                    <div class="tab-pane fade" id="tarif-comp" role="tabpanel" aria-labelledby="tarif-comp-tab">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 8px;">
+                            <div>
+                                <h5 class="font-weight-bold text-dark mb-0"><i class="fas fa-chart-pie text-teal mr-1"></i> Master Komponen Tarif Fleksibel</h5>
+                                <small class="text-muted">Atur pembagian seluruh aktivitas klinik (Jasa Sarana, BHP, Jasa Medis Dokter, Jasa Paramedis, KSO, Manajemen) beserta akun COA Pendapatan, Beban &amp; Utang Jasa.</small>
+                            </div>
+                            <button type="button" class="btn btn-teal btn-sm font-weight-bold shadow-sm" id="btnAddTarifComp" data-toggle="modal" data-target="#modalTarifComp">
+                                <i class="fas fa-plus mr-1"></i> Tambah Komponen Tarif
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover table-sm table-clean-grid mb-0">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 40px;" class="text-center">No</th>
+                                        <th style="width: 130px;">Kode</th>
+                                        <th>Nama Komponen &amp; Kelompok</th>
+                                        <th>Akun Pendapatan (COA)</th>
+                                        <th>Akun Beban / Utang Jasa</th>
+                                        <th style="width: 120px;" class="text-center">Default</th>
+                                        <th style="width: 90px;" class="text-center">Status</th>
+                                        <th style="width: 120px;" class="text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php $tcNo = 1; foreach (($tarifComponents ?? []) as $tc): ?>
+                                        <tr>
+                                            <td class="text-center font-weight-bold"><?= $tcNo++ ?></td>
+                                            <td><code><?= esc($tc->code) ?></code></td>
+                                            <td>
+                                                <strong class="text-dark"><?= esc($tc->name) ?></strong>
+                                                <?php if (!empty($tc->is_remainder)): ?>
+                                                    <span class="badge badge-info ml-1" title="Otomatis menyerap sisa rupiah agar total selalu 100% seimbang">Sisa Penyeimbang</span>
+                                                <?php endif; ?>
+                                                <div class="text-xs text-muted text-uppercase">Grup: <?= esc($tc->component_group) ?></div>
+                                            </td>
+                                            <td class="text-xs">
+                                                <?= !empty($tc->rev_code) ? '<strong>' . esc($tc->rev_code) . '</strong> ' . esc($tc->rev_name) : '<span class="text-muted">-</span>' ?>
+                                            </td>
+                                            <td class="text-xs">
+                                                <?php if (!empty($tc->exp_code)): ?><div><span class="badge badge-light border">Beban</span> <?= esc($tc->exp_code . ' ' . $tc->exp_name) ?></div><?php endif; ?>
+                                                <?php if (!empty($tc->pay_code)): ?><div><span class="badge badge-light border">Utang</span> <?= esc($tc->pay_code . ' ' . $tc->pay_name) ?></div><?php endif; ?>
+                                                <?php if (empty($tc->exp_code) && empty($tc->pay_code)): ?><span class="text-muted">-</span><?php endif; ?>
+                                            </td>
+                                            <td class="text-center font-weight-bold text-teal">
+                                                <?= $tc->default_calc_type === 'fixed' ? 'Rp ' . number_format((float)$tc->default_value, 0, ',', '.') : rtrim(rtrim(number_format((float)$tc->default_value, 2, '.', ''), '0'), '.') . '%' ?>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge badge-<?= !empty($tc->is_active) ? 'success' : 'secondary' ?>"><?= !empty($tc->is_active) ? 'AKTIF' : 'NONAKTIF' ?></span>
+                                            </td>
+                                            <td class="text-center text-nowrap">
+                                                <button type="button" class="btn btn-info btn-xs btn-edit-tarif-comp"
+                                                    data-id="<?= $tc->id ?>"
+                                                    data-code="<?= esc($tc->code) ?>"
+                                                    data-name="<?= esc($tc->name) ?>"
+                                                    data-group="<?= esc($tc->component_group) ?>"
+                                                    data-rev="<?= esc($tc->revenue_account_id ?? '') ?>"
+                                                    data-exp="<?= esc($tc->expense_account_id ?? '') ?>"
+                                                    data-pay="<?= esc($tc->payable_account_id ?? '') ?>"
+                                                    data-type="<?= esc($tc->default_calc_type) ?>"
+                                                    data-val="<?= (float)$tc->default_value ?>"
+                                                    data-rem="<?= (int)$tc->is_remainder ?>"
+                                                    data-active="<?= (int)$tc->is_active ?>"
+                                                    data-order="<?= (int)$tc->sort_order ?>"
+                                                    data-toggle="modal" data-target="#modalTarifComp">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <form action="<?= base_url('system/master-klinik/tarif-component') ?>" method="post" class="d-inline-block" onsubmit="return confirm('Hapus komponen tarif ini?');">
+                                                    <?= csrf_field() ?>
+                                                    <input type="hidden" name="action" value="delete">
+                                                    <input type="hidden" name="id" value="<?= $tc->id ?>">
+                                                    <button type="submit" class="btn btn-danger btn-xs"><i class="fas fa-trash"></i></button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
                     <!-- ========================================== -->
@@ -3775,4 +3870,275 @@ body.dark-mode .bg-light,
     background-color: #181b1f !important;
 }
 </style>
+<!-- Modal Tambah / Edit Komponen Tarif -->
+<div class="modal fade" id="modalTarifComp" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <form action="<?= base_url('system/master-klinik/tarif-component') ?>" method="post" class="modal-content" style="border-radius: 14px;">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" id="tc-action" value="create">
+            <input type="hidden" name="id" id="tc-id" value="">
+            <div class="modal-header py-2 border-bottom">
+                <h6 class="modal-title font-weight-bold mb-0"><i class="fas fa-chart-pie text-teal mr-1"></i> <span id="tc-modal-title">Tambah Komponen Tarif</span></h6>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="form-row">
+                    <div class="col-md-4 form-group mb-2">
+                        <label class="text-xs font-weight-bold">Kode Komponen <span class="text-danger">*</span></label>
+                        <input type="text" name="code" id="tc-code" class="form-control form-control-sm" placeholder="Contoh: JASA_ASISTEN" required>
+                    </div>
+                    <div class="col-md-5 form-group mb-2">
+                        <label class="text-xs font-weight-bold">Nama Komponen <span class="text-danger">*</span></label>
+                        <input type="text" name="name" id="tc-name" class="form-control form-control-sm" placeholder="Contoh: Jasa Asisten Dokter" required>
+                    </div>
+                    <div class="col-md-3 form-group mb-2">
+                        <label class="text-xs font-weight-bold">Kelompok</label>
+                        <select name="component_group" id="tc-group" data-native="true" class="form-control form-control-sm no-select2">
+                            <option value="sarana">Sarana</option>
+                            <option value="bhp">BHP / BMHP</option>
+                            <option value="dokter">Dokter</option>
+                            <option value="paramedis">Paramedis</option>
+                            <option value="kso">KSO Alat</option>
+                            <option value="manajemen">Manajemen</option>
+                            <option value="lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="col-md-4 form-group mb-2">
+                        <label class="text-xs font-weight-bold">Akun Pendapatan (COA)</label>
+                        <select name="revenue_account_id" id="tc-rev" data-native="true" class="form-control form-control-sm no-select2">
+                            <option value="">-- Pilih Akun --</option>
+                            <?php foreach (($accountsList ?? []) as $ac): ?>
+                                <option value="<?= $ac->id ?>"><?= esc($ac->code . ' - ' . $ac->name) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-4 form-group mb-2">
+                        <label class="text-xs font-weight-bold">Akun Beban Jasa (Opsional)</label>
+                        <select name="expense_account_id" id="tc-exp" data-native="true" class="form-control form-control-sm no-select2">
+                            <option value="">-- Tidak Ada --</option>
+                            <?php foreach (($accountsList ?? []) as $ac): ?>
+                                <option value="<?= $ac->id ?>"><?= esc($ac->code . ' - ' . $ac->name) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-4 form-group mb-2">
+                        <label class="text-xs font-weight-bold">Akun Utang Jasa Akrual (Opsional)</label>
+                        <select name="payable_account_id" id="tc-pay" data-native="true" class="form-control form-control-sm no-select2">
+                            <option value="">-- Tidak Ada --</option>
+                            <?php foreach (($accountsList ?? []) as $ac): ?>
+                                <option value="<?= $ac->id ?>"><?= esc($ac->code . ' - ' . $ac->name) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row align-items-center">
+                    <div class="col-md-3 form-group mb-0">
+                        <label class="text-xs font-weight-bold">Tipe Default</label>
+                        <select name="default_calc_type" id="tc-type" data-native="true" class="form-control form-control-sm no-select2">
+                            <option value="percentage">Persentase (%)</option>
+                            <option value="fixed">Nominal (Rp)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 form-group mb-0">
+                        <label class="text-xs font-weight-bold">Nilai Default</label>
+                        <input type="number" step="0.01" min="0" name="default_value" id="tc-val" class="form-control form-control-sm" value="0">
+                    </div>
+                    <div class="col-md-2 form-group mb-0">
+                        <label class="text-xs font-weight-bold">Urutan</label>
+                        <input type="number" name="sort_order" id="tc-order" class="form-control form-control-sm" value="10">
+                    </div>
+                    <div class="col-md-4 pt-3">
+                        <label class="mr-3 text-xs font-weight-bold" style="cursor:pointer;"><input type="checkbox" name="is_remainder" id="tc-rem" value="1" class="mr-1"> Sisa Penyeimbang</label>
+                        <label class="text-xs font-weight-bold" style="cursor:pointer;"><input type="checkbox" name="is_active" id="tc-active" value="1" checked class="mr-1"> Aktif</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2 border-top">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-sm btn-teal font-weight-bold"><i class="fas fa-save mr-1"></i> Simpan Komponen</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Pecah Komponen Tarif Per Tindakan -->
+<div class="modal fade" id="modalTindakanTarifSplit" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius: 14px;">
+            <div class="modal-header py-2 border-bottom">
+                <h6 class="modal-title font-weight-bold mb-0"><i class="fas fa-chart-pie text-teal mr-1"></i> Pecah Komponen Tarif: <span id="split-tindakan-name" class="text-teal">-</span></h6>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body p-3">
+                <input type="hidden" id="split-tindakan-id" value="">
+                <input type="hidden" id="split-tindakan-price" value="0">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 text-xs">
+                    <div>Harga Tarif: <strong id="split-tindakan-price-lbl" class="text-success h6 mb-0">Rp 0</strong> <span id="split-mode-badge" class="badge badge-light border ml-1">Default</span></div>
+                    <div>Total Alokasi: <strong id="split-total-lbl">Rp 0</strong> &bull; Sisa: <strong id="split-rem-lbl">Rp 0</strong> <span id="split-status-badge" class="badge badge-success ml-1">SEIMBANG</span></div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm mb-0" id="table-split-editor">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;" class="text-center">Pakai</th>
+                                <th>Komponen Tarif</th>
+                                <th style="width: 130px;">Tipe Hitung</th>
+                                <th style="width: 130px;">Nilai (% / Rp)</th>
+                                <th style="width: 140px;" class="text-right">Estimasi (Rp)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="split-editor-body"></tbody>
+                    </table>
+                </div>
+                <small class="text-muted d-block mt-2"><i class="fas fa-info-circle mr-1"></i> Selisih pembulatan atau sisa persentase otomatis masuk ke komponen <strong>Sisa Penyeimbang</strong> (Jasa Sarana) sehingga jurnal akuntansi selalu seimbang 100%.</small>
+            </div>
+            <div class="modal-footer py-2 border-top d-flex justify-content-between">
+                <button type="button" id="btn-reset-tarif-split" class="btn btn-sm btn-outline-warning text-dark font-weight-bold"><i class="fas fa-undo mr-1"></i> Reset ke Default</button>
+                <div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary mr-1" data-dismiss="modal">Batal</button>
+                    <button type="button" id="btn-save-tarif-split" class="btn btn-sm btn-teal font-weight-bold"><i class="fas fa-save mr-1"></i> Simpan Pecahan Tarif</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(function() {
+    // Auto-open tab from URL hash (e.g. #tarif-comp or #doctor)
+    if (window.location.hash) {
+        const $tabLink = $('.nav-tabs a[href="' + window.location.hash + '"]');
+        if ($tabLink.length) $tabLink.tab('show');
+    }
+
+    $('#btnAddTarifComp').on('click', function() {
+        $('#tc-modal-title').text('Tambah Komponen Tarif');
+        $('#tc-action').val('create');
+        $('#tc-id').val('');
+        $('#tc-code, #tc-name').val('');
+        $('#tc-group').val('lainnya');
+        $('#tc-rev, #tc-exp, #tc-pay').val('');
+        $('#tc-type').val('percentage');
+        $('#tc-val').val('0');
+        $('#tc-order').val('10');
+        $('#tc-rem').prop('checked', false);
+        $('#tc-active').prop('checked', true);
+    });
+
+    $(document).on('click', '.btn-edit-tarif-comp', function() {
+        const $b = $(this);
+        $('#tc-modal-title').text('Edit Komponen Tarif');
+        $('#tc-action').val('update');
+        $('#tc-id').val($b.data('id'));
+        $('#tc-code').val($b.data('code'));
+        $('#tc-name').val($b.data('name'));
+        $('#tc-group').val($b.data('group'));
+        $('#tc-rev').val($b.data('rev') || '');
+        $('#tc-exp').val($b.data('exp') || '');
+        $('#tc-pay').val($b.data('pay') || '');
+        $('#tc-type').val($b.data('type'));
+        $('#tc-val').val($b.data('val'));
+        $('#tc-order').val($b.data('order'));
+        $('#tc-rem').prop('checked', Number($b.data('rem')) === 1);
+        $('#tc-active').prop('checked', Number($b.data('active')) === 1);
+    });
+
+    function recalcSplitPreview() {
+        const price = parseFloat($('#split-tindakan-price').val()) || 0;
+        let total = 0;
+        $('#split-editor-body tr').each(function() {
+            const $tr = $(this);
+            const enabled = $tr.find('.split-chk').is(':checked');
+            const type = $tr.find('.split-type').val();
+            const val = parseFloat($tr.find('.split-val').val()) || 0;
+            let amt = 0;
+            if (enabled) {
+                amt = (type === 'fixed') ? Math.max(0, val) : Math.round(price * (Math.max(0, val) / 100));
+                total += amt;
+            }
+            $tr.find('.split-amt').text('Rp ' + amt.toLocaleString('id-ID'));
+        });
+        const rem = Math.round(price - total);
+        $('#split-total-lbl').text('Rp ' + Math.round(total).toLocaleString('id-ID'));
+        $('#split-rem-lbl').text('Rp ' + rem.toLocaleString('id-ID'));
+        const $badge = $('#split-status-badge');
+        if (rem === 0) {
+            $badge.removeClass('badge-warning badge-danger text-dark').addClass('badge-success').text('SEIMBANG');
+        } else if (rem > 0) {
+            $badge.removeClass('badge-success badge-danger').addClass('badge-warning text-dark').text('SISA KE SARANA');
+        } else {
+            $badge.removeClass('badge-success badge-warning text-dark').addClass('badge-danger').text('MELEBIHI TARIF');
+        }
+    }
+
+    $(document).on('click', '.btn-open-tarif-split', function() {
+        const id = $(this).data('id');
+        $.getJSON('<?= base_url('system/master-klinik/tarif-split-json') ?>/' + id, function(res) {
+            if (!res || res.status !== 'success') return;
+            $('#split-tindakan-id').val(res.tindakan.id);
+            $('#split-tindakan-price').val(res.tindakan.price);
+            $('#split-tindakan-name').text(res.tindakan.name);
+            $('#split-tindakan-price-lbl').text('Rp ' + Math.round(res.tindakan.price).toLocaleString('id-ID'));
+            $('#split-mode-badge').text(res.has_custom ? 'Kustom Tindakan Ini' : 'Template Default');
+
+            let html = '';
+            res.components.forEach(function(c) {
+                const ov = res.overrides && res.overrides[c.id] ? res.overrides[c.id] : null;
+                const checked = res.has_custom ? (ov !== null) : true;
+                const calcType = ov ? ov.calc_type : c.default_calc_type;
+                const val = ov ? ov.value : c.default_value;
+                const remTag = Number(c.is_remainder) === 1 ? ' <span class="badge badge-info">Sisa</span>' : '';
+                html += `<tr data-comp-id="${c.id}">
+                    <td class="text-center align-middle"><input type="checkbox" class="split-chk" ${checked ? 'checked' : ''}></td>
+                    <td class="align-middle"><strong>${c.name}</strong>${remTag}<div class="text-xs text-muted">${c.rev_code || '-'} ${c.rev_name || ''}</div></td>
+                    <td class="align-middle"><select data-native="true" class="form-control form-control-sm no-select2 split-type"><option value="percentage" ${calcType === 'percentage' ? 'selected' : ''}>Persentase (%)</option><option value="fixed" ${calcType === 'fixed' ? 'selected' : ''}>Nominal (Rp)</option></select></td>
+                    <td class="align-middle"><input type="number" step="0.01" min="0" class="form-control form-control-sm split-val" value="${val}"></td>
+                    <td class="text-right align-middle font-weight-bold text-teal split-amt">Rp 0</td>
+                </tr>`;
+            });
+            $('#split-editor-body').html(html);
+            recalcSplitPreview();
+            $('#modalTindakanTarifSplit').modal('show');
+        });
+    });
+
+    $(document).on('input change', '.split-chk, .split-type, .split-val', recalcSplitPreview);
+
+    function submitTarifSplit(mode) {
+        const payload = {
+            '<?= csrf_token() ?>': $('input[name="<?= csrf_token() ?>"]').first().val(),
+            tindakan_id: $('#split-tindakan-id').val(),
+            mode: mode,
+            items: {}
+        };
+        if (mode === 'save') {
+            $('#split-editor-body tr').each(function() {
+                const $tr = $(this);
+                const cid = $tr.data('comp-id');
+                payload.items[cid] = {
+                    enabled: $tr.find('.split-chk').is(':checked') ? 1 : 0,
+                    calc_type: $tr.find('.split-type').val(),
+                    value: $tr.find('.split-val').val()
+                };
+            });
+        }
+        $.post('<?= base_url('system/master-klinik/save-tarif-split') ?>', payload, function(res) {
+            if (res && res.status === 'success') {
+                $('#modalTindakanTarifSplit').modal('hide');
+                if (typeof toastr !== 'undefined') toastr.success(res.message);
+                setTimeout(() => location.reload(), 450);
+            } else {
+                alert((res && res.message) ? res.message : 'Gagal menyimpan pecahan tarif.');
+            }
+        }, 'json');
+    }
+
+    $('#btn-save-tarif-split').on('click', function() { submitTarifSplit('save'); });
+    $('#btn-reset-tarif-split').on('click', function() {
+        if (confirm('Kembalikan pecahan tarif tindakan ini ke template default?')) submitTarifSplit('reset');
+    });
+});
+</script>
 <?= $this->endSection() ?>
